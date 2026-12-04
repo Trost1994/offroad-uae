@@ -201,13 +201,13 @@ ul.srcl li{margin:6px 0}
 .sw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .sw button[aria-pressed=true] span{color:inherit;opacity:.7}
 /* home */
-.hhero{position:relative;background:var(--sea);cursor:pointer;overflow:hidden;padding-top:env(safe-area-inset-top)}
-.hfirst{display:flex;flex-direction:column;height:calc(100vh - var(--tabh) - env(safe-area-inset-bottom));height:calc(100svh - var(--tabh) - env(safe-area-inset-bottom));min-height:440px}
+.hhero{position:relative;background:var(--sea);cursor:pointer;overflow:hidden}
+.hfirst{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);background:var(--bg);background-image:linear-gradient(light-dark(#24170d,#0e0f11),light-dark(#24170d,#0e0f11));background-size:100% env(safe-area-inset-top);background-repeat:no-repeat;height:calc(100vh - var(--tabh) - env(safe-area-inset-bottom));height:calc(100svh - var(--tabh) - env(safe-area-inset-bottom));min-height:440px}
 .hfirst .hhero{flex:1;min-height:0}
 .hmap{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hfirst .hk{width:100%;flex:none}   /* flex item with auto margins would shrink to its content */
 .hk .kpis{margin:12px 0}
-.htitle{position:absolute;left:max(16px,calc(50% - 344px));top:calc(14px + env(safe-area-inset-top));right:16px;pointer-events:none;color:var(--mink)}
+.htitle{position:absolute;left:max(16px,calc(50% - 344px));top:14px;right:16px;pointer-events:none;color:var(--mink)}
 .htitle h1{font-size:clamp(46px,13vw,76px);line-height:.88;margin:0}
 .htitle p{margin:8px 0 0;font-weight:600;font-size:16px;max-width:15em;opacity:.88}
 .hcta{position:absolute;right:12px;bottom:12px;background:var(--ink);color:var(--bg);border-radius:22px;padding:9px 14px;font-weight:700;font-size:14px;display:inline-flex;gap:6px;align-items:center;box-shadow:var(--sh)}
