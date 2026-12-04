@@ -143,6 +143,8 @@ ul.pl li{margin:4px 0}
 .alert{background:color-mix(in srgb,var(--no) 12%,var(--bg));border-left:4px solid var(--no);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:15px}
 .src{font-size:13px;color:var(--mute);margin:14px 0}
 /* map */
+html.onmap{overscroll-behavior:none}
+html.onmap body{min-height:calc(100vh + 1px)}
 .mapv{position:fixed;left:0;right:0;top:0;bottom:calc(var(--tabh) + env(safe-area-inset-bottom));background:var(--sea);overflow:hidden;z-index:2}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .mtop{position:absolute;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;z-index:3}
@@ -927,7 +929,7 @@ function showView(v){
   $("#appbar").hidden = v==="map"||v==="detail"||v==="home";
   document.querySelectorAll(".tabs button").forEach(b=>b.toggleAttribute("aria-current", false));
   const tb=document.querySelector(`.tabs button[data-tab="${navOf(v==="detail"?tab:v)}"]`); if(tb) tb.setAttribute("aria-current","page");
-  document.body.style.overflow = v==="map"?"hidden":"";
+  document.documentElement.classList.toggle("onmap", v==="map"); if(v==="map") scrollTo(0,0);
 }
 function goTab(t){ if(t==="explore") t=EX; if(t==="routes"||t==="camps") EX=t; tab=t; detail=null; renderTab(t); showView(t); if(t==="map") mapShown(); else scrollTo(0, scrolls[t]||0); }
 function renderTab(t){ if(t==="home") renderHome(); else if(t==="routes") renderRoutes(); else if(t==="camps") renderCamps(); else if(t==="plan") renderPlan(); else if(t==="info") renderInfo(); else if(t==="map") draw(); }
@@ -1021,10 +1023,10 @@ function selLL(s){ if(s.t==="h") return HID[s.id].wp.map(w=>[w[1],w[2]]); if(s.t
 function focusLL(ll){ if(mapMode==="gl") glFit(ll); else tween(fitPts(ll.map(a=>P(a[0],a[1])))); }
 function select(s, zoom){ sel=s; showCard(); draw(); if(s&&zoom) focusLL(selLL(s)); }
 function applyPending(){ if(!pendingFocus) return; const f=pendingFocus; pendingFocus=null; if(f.sel) select(f.sel,true); else if(f.ll){ sel=null; showCard(); draw(); focusLL(f.ll); } }
-function svgMapShown(){ svg.removeAttribute("hidden"); $("#gl").hidden=true; $("#attr").hidden=true; requestAnimationFrame(()=>{ if(!mapInit){ mapInit=true; vb=fit(FULL); } setVB(); showCard(); applyPending(); }); }
+function svgMapShown(){ svg.removeAttribute("hidden"); $("#gl").hidden=true; $("#attr").hidden=true; requestAnimationFrame(()=>{ if(!mapInit||(meCentered&&!pendingFocus)){ mapInit=true; meCentered=false; vb=fit(FULL); } setVB(); showCard(); applyPending(); }); }
 function mapShown(){ renderMapChips();
   if(mapMode==="svg") return svgMapShown();
-  if(mapMode==="gl"){ requestAnimationFrame(()=>{ if(!GLM) return; GLM.resize(); if(glReady&&!glFitted){ glFitted=true; GLM.fitBounds(GLX.uae,{padding:glPad(),duration:0}); } showCard(); if(glReady){ glDraw(); applyPending(); } }); return; }
+  if(mapMode==="gl"){ requestAnimationFrame(()=>{ if(!GLM) return; GLM.resize(); if(glReady&&(!glFitted||(meCentered&&!pendingFocus))){ glFitted=true; meCentered=false; GLM.fitBounds(GLX.uae,{padding:glPad(),duration:0}); } showCard(); if(glReady){ glDraw(); applyPending(); } }); return; }
   if(mapMode==="wait") return;
   mapMode="wait"; $("#mload").hidden=false;
   loadGL().then(glFontsLoad).then(glInit).catch(glFail); }
@@ -1186,7 +1188,7 @@ function glDraw(){ if(!glReady||!GLM) return; const L=isDark()?LCD:LCL, z=glZoom
 function glPad(){ const h=$("#gl").clientHeight||600, w=$("#gl").clientWidth||390; let top=86, bottom=(mcard.hidden?0:mcard.offsetHeight+8)+28;
   if(top+bottom>h-80){ const k=(h-80)/(top+bottom); top*=k; bottom*=k; } return {top,bottom,left:Math.min(30,w*.08),right:Math.min(62,w*.16)}; }
 const glDur=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?0:650;
-function glBox(b,maxZoom=13.5){ if(GLM) GLM.fitBounds(b,{padding:glPad(),maxZoom,duration:glDur()}); }
+function glBox(b,maxZoom=13.5){ meCentered=false; if(GLM) GLM.fitBounds(b,{padding:glPad(),maxZoom,duration:glDur()}); }
 function glFit(ll){ let x0=180,y0=90,x1=-180,y1=-90; for(const [la,ln] of ll){ x0=Math.min(x0,ln); x1=Math.max(x1,ln); y0=Math.min(y0,la); y1=Math.max(y1,la); }
   const e=.004; glBox([[x0-e,y0-e],[x1+e,y1+e]]); }
 function glScale(){ if(!GLM) return; const mpp=40075016.686*Math.cos(GLM.getCenter().lat*Math.PI/180)/(512*2**GLM.getZoom());
@@ -1230,6 +1232,7 @@ function glInit(){ if(!webgl()) throw new Error("WebGL fehlt");
   GLM.on("move",glScale);
   GLM.on("zoom",()=>{ const z=GLM.getZoom()>=ZT; if(z!==glZoomed){ glZoomed=z; glDraw(); } glMinor(); });
   GLM.on("click",glClick);
+  GLM.on("dragstart",()=>{ meCentered=false; }); GLM.on("zoomstart",e=>{ if(e&&e.originalEvent) meCentered=false; });
   GLM.on("mousemove",e=>{ GLM.getCanvas().style.cursor=MS.on?"crosshair":glReady&&glHits(e.point).length?"pointer":""; });
   GLM.on("error",e=>console.warn("Karte:", e&&e.error&&e.error.message||e));
 }
@@ -1278,10 +1281,10 @@ function msPick(i){ const m=MSR[i]; if(!m) return; msClose(); $("#msq").value=""
   PIN=null; pinDraw(); renderMapChips(); mapFocus({t:m.k,id:m.id}); }
 $("#msq").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); msPick(0); } });
 /* GPS position – only outside Claude (the artifact viewer blocks location) */
-let ME=null, meWatch=null, meFollow=false;
+let ME=null, meWatch=null, meFollow=false, meCentered=false;
 const meDist=(a,b)=>ME?` · ${fmtKm(hav(ME.lat,ME.lng,a,b))} km von dir`:"";
 function meStop(){ if(meWatch!==null){ try{ navigator.geolocation.clearWatch(meWatch); }catch(_){} } meWatch=null; $("#zgps").setAttribute("aria-pressed","false"); }
-function meCenter(){ if(!ME) return; if(mapMode==="gl"&&GLM) GLM.easeTo({center:[ME.lng,ME.lat],zoom:Math.max(GLM.getZoom(),12.5),duration:glDur()}); else if(mapMode==="svg"){ const [x,y]=P(ME.lat,ME.lng); tween(fit({x:x-12,y:y-12,w:24,h:24})); } }
+function meCenter(){ if(!ME) return; if(mapMode==="gl"&&GLM) GLM.easeTo({center:[ME.lng,ME.lat],zoom:Math.max(GLM.getZoom(),12.5),duration:glDur()}); else if(mapMode==="svg"){ const [x,y]=P(ME.lat,ME.lng); tween(fit({x:x-12,y:y-12,w:24,h:24})); } meCentered=true; }
 function meCircle(){ const n=48,o=[],dl=ME.acc/111320,dg=ME.acc/(111320*Math.cos(ME.lat*Math.PI/180)); for(let i=0;i<=n;i++){ const a=2*Math.PI*i/n; o.push([ME.lng+dg*Math.cos(a),ME.lat+dl*Math.sin(a)]); } return o; }
 function meDraw(){ if(mapMode==="svg"){ if(view==="map") svgDraw(); return; } if(!GLM||!glReady) return; GLM.getSource("me").setData(FCx(ME?[Ftx("Polygon",[meCircle()],{k:"acc"}),Ftx("Point",[ME.lng,ME.lat],{k:"pt"})]:[])); }
 function meStart(){ if(!navigator.geolocation){ say("GPS nicht verfügbar"); return; } if(meWatch!==null){ meCenter(); return; }
