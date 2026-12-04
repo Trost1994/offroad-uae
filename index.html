@@ -229,6 +229,7 @@ ul.srcl li{margin:6px 0}
 .sobar{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:#24170d;color:#fff;min-height:54px;flex:none}
 .sobar b{font-family:var(--cond);font-size:20px}
 .sowrap{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.soedge{position:absolute;left:0;top:60px;bottom:0;width:24px;z-index:2}
 .sowrap iframe{display:block;width:100%;height:100%;border:0;background:#F6F1E7}
 .cheat svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
 .cheat b{display:block;font-family:var(--cond);font-size:22px;line-height:1.1}
@@ -406,7 +407,7 @@ ul.srcl li{margin:6px 0}
   <button data-tab="plan"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/></svg>Planung</button>
   <button data-tab="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Infos</button>
 </nav>
-<div class="sheetov" id="sheetov" role="dialog" aria-label="LC250 Wüsten-Cheat-Sheet" hidden><div class="sobar"><button class="back" data-act="cheatclose"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Zurück</button><b>LC250 Cheat-Sheet</b></div><div class="sowrap"><iframe id="sheetfr" title="LC250 Wüsten-Cheat-Sheet"></iframe></div></div>
+<div class="sheetov" id="sheetov" role="dialog" aria-label="LC250 Wüsten-Cheat-Sheet" hidden><div class="sobar"><button class="back" data-act="cheatclose"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Zurück</button><b>LC250 Cheat-Sheet</b></div><div class="sowrap"><iframe id="sheetfr" title="LC250 Wüsten-Cheat-Sheet"></iframe></div><div class="soedge" aria-hidden="true"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -948,8 +949,8 @@ for(const ev of ["touchstart","wheel"]) addEventListener(ev,()=>cancelAnimationF
 function goTab(t,sm="top"){ if(t==="explore") t=EX; if(t==="routes"||t==="camps") EX=t; tab=t; detail=null; renderTab(t); showView(t); if(t==="map") mapShown(); else if(sm==="top") scrollTopAnim(); }  // tab bar: animated scroll to the top
 function renderTab(t){ if(t==="home") renderHome(); else if(t==="routes") renderRoutes(); else if(t==="camps") renderCamps(); else if(t==="plan") renderPlan(); else if(t==="info") renderInfo(); else if(t==="map") draw(); }
 let stack=[];
-function openDetail(t,id){ if(detail) stack.push(detail); else scrolls[tab]=scrollY; detail={t,id}; renderDetail(); showView("detail"); scrollTo(0,0); }
-function closeDetail(){ detail=stack.pop()||null; if(detail){ renderDetail(); showView("detail"); scrollTo(0,0); } else { renderTab(tab); showView(tab); if(tab==="map") mapShown(); else scrollTo(0,scrolls[tab]||0); } }
+function openDetail(t,id){ cancelAnimationFrame(scrollAnim); if(detail) stack.push({...detail,y:scrollY}); else scrolls[tab]=scrollY; detail={t,id}; renderDetail(); showView("detail"); scrollTo(0,0); }
+function closeDetail(){ const prev=stack.pop()||null; if(prev){ detail={t:prev.t,id:prev.id}; renderDetail(); showView("detail"); scrollTo(0,prev.y||0); } else { detail=null; renderTab(tab); showView(tab); if(tab==="map") mapShown(); else scrollTo(0,scrolls[tab]||0); } }
 function rerender(){ if(view==="detail"){ const y=scrollY; renderDetail(); scrollTo(0,y); } else if(view==="plan") renderPlan(true); else renderTab(view); if(view==="map") showCard(); }
 
 /* ---------- map ---------- */
@@ -1371,6 +1372,34 @@ for(const [btn,box] of [["#rfbtn","#rmore"],["#cfbtn","#cmore"]]) $(btn).addEven
 let qt; $("#rq").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ F.q=e.target.value.trim().toLowerCase(); renderRoutes(); },120); });
 $("#cq").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ CF.q=e.target.value.trim().toLowerCase(); renderCamps(); },120); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("#sheetov").hidden){ $("#sheetov").hidden=true; return; } if(view==="detail") closeDetail(); else if(view==="map"){ if(!$("#msearch").hidden) msClose(); else if(!$("#mlayers").hidden) closeLayers(); else if(MS.on) measStop(); else if(sel){ sel=null; showCard(); draw(); } } } });
+/* ---------- swipe back from the left edge (detail pages, cheat sheet), like iOS ---------- */
+{ const EDGE=28; let g=null;
+  const W=()=>innerWidth||390, curve="cubic-bezier(.2,.8,.2,1)";
+  const slide=(el,x,ms,done)=>{ el.style.transition=`transform ${ms}ms ${curve}`; el.style.transform=x?`translate3d(${x}px,0,0)`:""; setTimeout(()=>{ el.style.transition=""; if(done) done(); },ms+30); };
+  function activate(){
+    if(g.kind==="sheet"){ g.el.style.boxShadow="-8px 0 24px rgb(0 0 0/.25)"; return; }
+    const d=g.el; g.y=scrollY; cancelAnimationFrame(scrollAnim);
+    d.style.cssText="position:fixed;inset:0;z-index:25;overflow:hidden;background:var(--bg);box-shadow:-8px 0 24px rgb(0 0 0/.22)"; d.scrollTop=g.y;
+    if(!stack.length){ const pv=$("#v-"+tab); g.pv=pv; pv.hidden=false; $("#appbar").hidden = tab==="map"||tab==="home"; scrollTo(0,scrolls[tab]||0); pv.style.transform=`translate3d(${-W()*.3}px,0,0)`; }
+    else document.body.style.background="var(--card2)"; }
+  function finish(commit){ const gg=g, d=gg.el, ms=commit?210:180; g=null;
+    if(gg.kind==="sheet"){ slide(d,commit?W():0,ms,()=>{ d.style.boxShadow=""; if(commit){ d.hidden=true; d.style.transform=""; } }); return; }
+    if(gg.pv){ gg.pv.style.transition=`transform ${ms}ms ${curve}`; gg.pv.style.transform=commit?"":`translate3d(${-W()*.3}px,0,0)`; }
+    slide(d,commit?W():0,ms,()=>{
+      if(gg.pv){ gg.pv.style.transition=""; gg.pv.style.transform=""; }
+      document.body.style.background=""; d.style.cssText="";
+      if(commit) closeDetail(); else { if(gg.pv){ gg.pv.hidden=true; $("#appbar").hidden=true; } scrollTo(0,gg.y); } }); }
+  addEventListener("touchstart",e=>{ if(g||e.touches.length!==1) return; const t=e.touches[0]; if(t.clientX>EDGE) return;
+    const ov=$("#sheetov"), kind=!ov.hidden?"sheet":view==="detail"?"detail":null; if(!kind) return;
+    g={kind,el:kind==="sheet"?ov:$("#v-detail"),x0:t.clientX,y0:t.clientY,on:false,x:0,lt:performance.now(),lx:t.clientX,v:0}; },{passive:true});
+  addEventListener("touchmove",e=>{ if(!g) return; const t=e.touches[0], dx=t.clientX-g.x0, dy=t.clientY-g.y0;
+    if(!g.on){ if(Math.abs(dy)>12&&Math.abs(dy)>dx){ g=null; return; } if(dx<10) return; g.on=true; activate(); }
+    if(e.cancelable) e.preventDefault();
+    const now=performance.now(); g.v=(t.clientX-g.lx)/Math.max(1,now-g.lt); g.lt=now; g.lx=t.clientX;
+    g.x=Math.max(0,dx); g.el.style.transform=`translate3d(${g.x}px,0,0)`; if(g.pv) g.pv.style.transform=`translate3d(${(g.x-W())*.3}px,0,0)`; },{passive:false});
+  addEventListener("touchend",()=>{ if(!g) return; if(!g.on){ g=null; return; } finish(g.x>W()*.33||(g.x>30&&g.v>.45)); },{passive:true});
+  addEventListener("touchcancel",()=>{ if(g&&g.on) finish(false); else g=null; },{passive:true});
+}
 document.addEventListener("input",e=>{ const id=e.target.id; if(id==="pf-n") PF.n=e.target.value; else if(id==="msq"){ clearTimeout(qt); qt=setTimeout(msRender,90); } });
 document.addEventListener("change",e=>{ const id=e.target.id;
   if(id==="pf-d"){ if(e.target.value) PF.d=e.target.value; renderPlanOut(); }
