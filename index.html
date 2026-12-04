@@ -938,7 +938,7 @@ function showView(v){
   const tb=document.querySelector(`.tabs button[data-tab="${navOf(v==="detail"?tab:v)}"]`); if(tb) tb.setAttribute("aria-current","page");
   document.documentElement.classList.toggle("onmap", v==="map"); if(v==="map") scrollTo(0,0);
 }
-function goTab(t){ if(t==="explore") t=EX; if(t==="routes"||t==="camps") EX=t; tab=t; detail=null; renderTab(t); showView(t); if(t==="map") mapShown(); else scrollTo(0, scrolls[t]||0); }
+function goTab(t){ if(t==="explore") t=EX; if(t==="routes"||t==="camps") EX=t; tab=t; detail=null; renderTab(t); showView(t); if(t==="map") mapShown(); else scrollTo(0,0); }  // tab bar always starts at the top
 function renderTab(t){ if(t==="home") renderHome(); else if(t==="routes") renderRoutes(); else if(t==="camps") renderCamps(); else if(t==="plan") renderPlan(); else if(t==="info") renderInfo(); else if(t==="map") draw(); }
 let stack=[];
 function openDetail(t,id){ if(detail) stack.push(detail); else scrolls[tab]=scrollY; detail={t,id}; renderDetail(); showView("detail"); scrollTo(0,0); }
