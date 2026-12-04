@@ -224,7 +224,12 @@ ul.srcl li{margin:6px 0}
 .tile svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tile b{font-weight:700;line-height:1.2}.tile small{display:block;color:var(--mute);font-size:13px;font-weight:500}
 .tile.hot{background:#a8481f;color:#fff}.tile.hot small{color:rgb(255 255 255/.82)}
-.cheat{display:flex;gap:14px;align-items:center;background:#a8481f;color:#fff;border-radius:16px;padding:14px 16px;text-decoration:none;margin:14px 0 6px}
+.cheat{display:flex;gap:14px;align-items:center;background:#a8481f;color:#fff;border-radius:16px;padding:14px 16px;text-decoration:none;margin:14px 0 6px;width:100%;text-align:left}
+.sheetov{position:fixed;inset:0;z-index:60;background:#F6F1E7;display:flex;flex-direction:column}
+.sobar{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:#24170d;color:#fff;min-height:54px;flex:none}
+.sobar b{font-family:var(--cond);font-size:20px}
+.sowrap{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.sowrap iframe{display:block;width:100%;height:100%;border:0;background:#F6F1E7}
 .cheat svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2;flex:none}
 .cheat b{display:block;font-family:var(--cond);font-size:22px;line-height:1.1}
 .cheat small{display:block;font-size:14px;opacity:.88}
@@ -401,6 +406,7 @@ ul.srcl li{margin:6px 0}
   <button data-tab="plan"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/></svg>Planung</button>
   <button data-tab="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Infos</button>
 </nav>
+<div class="sheetov" id="sheetov" role="dialog" aria-label="LC250 Wüsten-Cheat-Sheet" hidden><div class="sobar"><button class="back" data-act="cheatclose"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Zurück</button><b>LC250 Cheat-Sheet</b></div><div class="sowrap"><iframe id="sheetfr" title="LC250 Wüsten-Cheat-Sheet"></iframe></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -611,8 +617,9 @@ function savedHTML(){
 /* ---------- info ---------- */
 const refs = t => esc(t).replace(/\b([SRCH]\d{2})\b/g,(m,id)=>RID[id]||CID[id]||HID[id]?`<button class="ref" data-open="${id[0]==="C"?"c":id[0]==="H"?"h":"r"}:${id}">${id}</button>`:m);
 const CHEAT="https://claude.ai/artifact/LQgWniZ9xZdBm5PyLxufep";
+const cheatLink=(cls,inner)=>PWA?`<button class="${cls}" data-act="cheat">${inner}</button>`:`<a class="${cls}" href="${CHEAT}" target="_blank" rel="noopener">${inner}</a>`;
 function renderInfo(){
-  let h=`<a class="cheat" href="${CHEAT}" target="_blank" rel="noopener">${ICO.sheet}<span><b>LC250 Wüsten-Cheat-Sheet</b><small>Dein Spickzettel fürs Gelände – öffnet in Claude</small></span><span class="go" aria-hidden="true">→</span></a>`;
+  let h=cheatLink("cheat",`${ICO.sheet}<span><b>LC250 Wüsten-Cheat-Sheet</b><small>${PWA?"Dein Spickzettel fürs Gelände – auch offline":"Dein Spickzettel fürs Gelände – öffnet in Claude"}</small></span><span class="go" aria-hidden="true">→</span>`);
   h+=`<h2 style="margin-top:18px">Beste Strecken &amp; Camps</h2>`;
   for(const [cat,t] of [["Sand","Sand"],["Fels","Fels & Wadis"],["Camp","Camps"]]){
     const ps=A.picks.filter(p=>p.cat===cat); if(!ps.length) continue;
@@ -818,7 +825,7 @@ function renderHome(){
   h+=`<div class="gh"><h2>Schnell erreichbar</h2><span class="mute small">≤ 1 h · noch offen</span></div>`+(quick.length?quick.map(r=>routeRow(r)).join(""):`<p class="empty">Alle nahen Strecken gefahren – stark.</p>`);
   const bar=(l,d,n,c)=>`<div class="bar"><span>${l}</span><i><b style="width:${n?Math.round(d/n*100):0}%;background:${c}"></b></i><em>${d}/${n}</em></div>`;
   h+=`<div class="gh"><h2>Fortschritt</h2></div><div class="bars">${[1,2,3].map(l=>bar(`Stufe ${l}`,R.filter(r=>r.lvl===l&&isDone(r.id)).length,R.filter(r=>r.lvl===l).length,col(l))).join("")}${bar("Camps",dc,C.length,"var(--camp)")}</div>`;
-  h+=`<div class="gh"><h2>Schnellzugriff</h2></div><div class="tiles"><a class="tile hot" href="${CHEAT}" target="_blank" rel="noopener">${ICO.sheet}<span><b>LC250 Cheat-Sheet</b><small>Spickzettel fürs Gelände</small></span></a>
+  h+=`<div class="gh"><h2>Schnellzugriff</h2></div><div class="tiles">${cheatLink("tile hot",`${ICO.sheet}<span><b>LC250 Cheat-Sheet</b><small>Spickzettel fürs Gelände</small></span>`)}
     <button class="tile" data-tab="plan">${ICO.cal}<span><b>Tour planen</b><small>Zeitplan, Licht, Tanken</small></span></button>
     <button class="tile" data-goto="info:i-pack">${ICO.bag}<span><b>Packliste</b><small>Bergen, Sicherheit, Camp</small></span></button>
     <button class="tile" data-goto="info:i-rules">${ICO.rules}<span><b>Regeln &amp; Strafen</b><small>Was in welchem Emirat gilt</small></span></button></div>`;
@@ -1326,6 +1333,8 @@ document.addEventListener("click",e=>{
     else if(a==="mundo"){ MS.pts.pop(); measDraw(); }
     else if(a==="mclr"){ MS.pts=[]; measDraw(); }
     else if(a==="mdone") measStop();
+    else if(a==="cheat"){ const f=$("#sheetfr"); if(!f.getAttribute("src")) f.setAttribute("src","cheatsheet.html"); $("#sheetov").hidden=false; }
+    else if(a==="cheatclose") $("#sheetov").hidden=true;
     else if(a==="bkcopy") copy(JSON.stringify({app:"offroad-uae",...S}));
     else if(a==="bkopen"){ BKO=!BKO; renderPlanLists(); if(BKO) requestAnimationFrame(()=>{ const t=$("#bkin"); if(t) t.focus(); }); }
     else if(a==="bkapply") bkApply();
@@ -1348,7 +1357,7 @@ document.addEventListener("click",e=>{
 for(const [btn,box] of [["#rfbtn","#rmore"],["#cfbtn","#cmore"]]) $(btn).addEventListener("click",()=>{ const m=$(box); m.hidden=!m.hidden; $(btn).setAttribute("aria-expanded",String(!m.hidden)); });
 let qt; $("#rq").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ F.q=e.target.value.trim().toLowerCase(); renderRoutes(); },120); });
 $("#cq").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ CF.q=e.target.value.trim().toLowerCase(); renderCamps(); },120); });
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(view==="detail") closeDetail(); else if(view==="map"){ if(!$("#msearch").hidden) msClose(); else if(!$("#mlayers").hidden) closeLayers(); else if(MS.on) measStop(); else if(sel){ sel=null; showCard(); draw(); } } } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("#sheetov").hidden){ $("#sheetov").hidden=true; return; } if(view==="detail") closeDetail(); else if(view==="map"){ if(!$("#msearch").hidden) msClose(); else if(!$("#mlayers").hidden) closeLayers(); else if(MS.on) measStop(); else if(sel){ sel=null; showCard(); draw(); } } } });
 document.addEventListener("input",e=>{ const id=e.target.id; if(id==="pf-n") PF.n=e.target.value; else if(id==="msq"){ clearTimeout(qt); qt=setTimeout(msRender,90); } });
 document.addEventListener("change",e=>{ const id=e.target.id;
   if(id==="pf-d"){ if(e.target.value) PF.d=e.target.value; renderPlanOut(); }

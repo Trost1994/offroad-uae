@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LC250 Wüsten-Cheat-Sheet</title>
+<link rel="stylesheet" href="cheatfonts.css">
+<style>
+/* Offline-Kopie des Design-Canvas „LC250 Wüsten-Cheat-Sheet“ (Stand 10/2026): gleiche Inhalte, auf dem Handy einspaltig. */
+:root{--acc:#8A4B22;--ink:#1C1A17;--mut:#5A5248;--mut2:#4F473D;--line:#CBBBA0;--line2:#DDD0B9;--pan:#EBE0CB;--warn:#B23A12;--ok:#1D5C63}
+html{font-size:15px;-webkit-text-size-adjust:100%}
+@media(min-width:760px){html{font-size:12px}}
+*{box-sizing:border-box}
+body{margin:0;background:#F6F1E7;color:var(--ink);font-family:'Barlow Semi Condensed','Arial Narrow',sans-serif;line-height:1.3}
+a{color:var(--acc)}a:hover{color:#5E3215}
+.sheet{position:relative;max-width:794px;margin:0 auto;padding:22px 16px 60px;display:flex;flex-direction:column;gap:14px;overflow:hidden;font-size:1rem}
+@media(min-width:760px){.sheet{padding:40px 40px 56px;gap:11px}}
+.topbar{position:absolute;left:0;top:0;right:0;height:6px;background:var(--acc)}
+.dunes{position:absolute;left:0;bottom:0;width:100%;height:36px;display:block}
+svg.ill{display:block;max-width:100%;height:auto}
+header{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:stretch}
+.hd{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.kick{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1.08rem;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+h1{margin:0;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:800;font-size:clamp(34px,10vw,46px);line-height:.95;letter-spacing:-.01em}
+.car{margin:2px 0 0;font-size:1.04rem;color:var(--mut2)}
+.sos{margin:3px 0 0;display:flex;align-items:center;gap:6px;font-size:1.04rem;font-weight:700}
+.sos svg{flex:none;width:1.17em;height:1.17em}
+aside{flex:1 1 240px;max-width:100%;background:var(--pan);border-radius:6px;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+@media(min-width:760px){aside{flex:0 0 262px}}
+.ah{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1.17rem;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:1.04rem}
+.rules li{display:flex;gap:7px;align-items:center}
+.badge{flex:none;width:1.42em;height:1.42em;border-radius:50%;background:var(--acc);color:#fff;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.96em;font-weight:600;display:flex;align-items:center;justify-content:center}
+.cols{display:flex;flex-direction:column;gap:14px}
+.col{display:contents}
+@media(min-width:760px){.cols{flex-direction:row;gap:16px;align-items:flex-start}.col{display:flex;flex-direction:column;gap:10px;flex:1 1 0;min-width:0}}
+section{display:flex;flex-direction:column;gap:6px}
+.o1{order:1}.o2{order:2}.o3{order:3}.o4{order:4}.o5{order:5}.o6{order:6}
+.sh{margin:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1.42rem;letter-spacing:.06em;text-transform:uppercase;line-height:1.1}
+.sh .num{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:1.08rem;font-weight:600;letter-spacing:0;color:var(--acc)}
+.sh .sub{font-family:'Barlow Semi Condensed','Arial Narrow',sans-serif;font-size:1rem;font-weight:500;letter-spacing:0;text-transform:none;color:var(--mut)}
+.sh .rule{flex:1 1 30px;height:1px;background:var(--line);align-self:center}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th{text-align:left;font-weight:700;font-size:1rem;padding:3px 5px;background:var(--pan);border-bottom:1px solid var(--line)}
+td{padding:3px 5px;border-bottom:1px solid var(--line2);vertical-align:top}
+.v{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:600;font-size:1rem;white-space:nowrap}
+.psi{color:var(--mut)}
+.g{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:600}
+.k{font-weight:700}
+.note{margin:0;color:var(--mut)}
+.note b{color:var(--ink)}
+.press{display:flex;gap:10px;align-items:center}
+.press p{margin:0;flex:1;color:var(--mut2)}
+.press p b{color:var(--ink)}
+ul.b{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+ul.b li{position:relative;padding-left:13px}
+ul.b li::before{content:"";position:absolute;left:1px;top:.5em;width:6px;height:6px;border-radius:1px;background:var(--acc)}
+ul.w li::before{background:var(--warn)}
+ol.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+ol.steps li{display:flex;gap:7px;align-items:flex-start}
+.step{flex:none;width:1.3em;height:1.3em;margin-top:.05em;border:1.5px solid var(--acc);border-radius:50%;color:var(--acc);font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.92em;font-weight:600;display:flex;align-items:center;justify-content:center}
+.lks{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.lk{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--line2)}
+.lkn{flex:none;width:6.2em;font-weight:700}
+.lkt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ln{display:flex;gap:4px}
+.tag{flex:none;width:2em;font-weight:700}
+.on{color:var(--ok)}.off{color:var(--warn)}
+.safe{background:#F4E5DA;border:1px solid #DDB29C;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:5px}
+.safe .gh{color:var(--warn)}
+.gh{margin:0;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1.08rem;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.prose{margin:0}
+.check{margin-top:4px}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:760px){.grid4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.grid4>div{display:flex;flex-direction:column;gap:3px}
+ul.cl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+ul.cl li{display:flex;align-items:center;gap:6px}
+.box{flex:none;width:.75em;height:.75em;border:1.3px solid var(--mut);border-radius:2px}
+.foot{margin:6px 0 0;font-size:.92rem;color:var(--mut)}
+</style>
+</head>
+<body>
+<main class="sheet">
+<div class="topbar"></div>
+<svg class="dunes" viewBox="0 0 794 36" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 36 L0 22 C 90 10, 170 8, 250 18 C 330 28, 400 6, 500 8 C 600 10, 680 24, 794 14 L794 36 Z" fill="#EADCC2"></path>
+<path d="M0 36 L0 30 C 120 22, 210 20, 300 28 C 380 34, 470 18, 560 20 C 660 22, 720 32, 794 26 L794 36 Z" fill="#DCC7A0"></path>
+</svg>
+
+<header>
+<div class="hd">
+<div class="kick">Field Card · Erste Wüstenfahrt · Stand 10/2026</div>
+<h1>Wüste mit dem LC250</h1>
+<p class="car">Land Cruiser 250 Adventure · GCC-Spec 2.4 T · Serienzustand</p>
+<p class="sos"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 1.8h2.6l1.4 3.4-1.8 1.1a8.5 8.5 0 0 0 4.3 4.3l1.1-1.8 3.4 1.4v2.6a1.2 1.2 0 0 1-1.2 1.2C7.4 14 2 8.6 2 3a1.2 1.2 0 0 1 1.2-1.2z" fill="none" stroke="#B23A12" stroke-width="1.5" stroke-linejoin="round"></path></svg><span>Notruf UAE: 999 Polizei · 998 Rettung · 997 Feuerwehr</span></p>
+</div>
+<aside>
+<div class="ah">4 goldene Regeln</div>
+<ol class="rules">
+<li><span class="badge">1</span><span><b>Nie allein</b> – mind. 2 Fahrzeuge</span></li>
+<li><span class="badge">2</span><span><b>Luft raus</b> vor dem Sand</span></li>
+<li><span class="badge">3</span><span><b>Gerade hoch,</b> gerade runter</span></li>
+<li><span class="badge">4</span><span>Festgefahren? <b>Sofort Gas weg</b></span></li>
+</ol>
+</aside>
+</header>
+
+<div class="cols">
+<div class="col">
+
+<section class="o1">
+<h2 class="sh"><span class="num">01</span>Reifendruck<span class="sub">Startwerte · 265/65 R18</span><span class="rule"></span></h2>
+<table>
+<thead><tr><th style="width:27%">Situation</th><th style="width:38%">Druck</th><th>Einsatz</th></tr></thead>
+<tbody>
+<tr><td class="k">Straße</td><td><span class="v">2,3 bar</span> <span class="psi">33 psi</span></td><td>Kalt, lt. Türaufkleber</td></tr>
+<tr><td class="k">Schotter</td><td><span class="v">1,8 bar</span> <span class="psi">26 psi</span></td><td>Wadi; ≈ Straße −20 %</td></tr>
+<tr><td class="k">Dünen</td><td><span class="v">1,2 bar</span> <span class="psi">17 psi</span></td><td>Startwert für Sand &amp; Dünen</td></tr>
+<tr><td class="k">Weichsand</td><td><span class="v">1,0 bar</span> <span class="psi">15 psi</span></td><td>Minimum, nur Schritttempo</td></tr>
+</tbody>
+</table>
+<p class="note">Nach der Wüste: warm auf ~2,5 bar, kalt auf 2,3 bar prüfen.</p>
+<div class="press">
+<svg class="ill" width="150" height="62" viewBox="0 0 150 62" aria-hidden="true" style="flex:none">
+<path d="M2 46 L148 46" fill="none" stroke="#8C7E6A" stroke-width="1.5"></path>
+<circle cx="30" cy="24" r="21" fill="none" stroke="#1C1A17" stroke-width="2.5"></circle>
+<circle cx="30" cy="24" r="9" fill="none" stroke="#1C1A17" stroke-width="1.5"></circle>
+<path d="M24 46 L36 46" fill="none" stroke="#8A4B22" stroke-width="4" stroke-linecap="round"></path>
+<path d="M58 24 L76 24 M72 20 L77 24 L72 28" fill="none" stroke="#5A5248" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="M86.5 34 A 21.5 21.5 0 1 1 123.5 34 C 126 40 124 46 117 46 L 93 46 C 86 46 84 40 86.5 34 Z" fill="none" stroke="#1C1A17" stroke-width="2.5" stroke-linejoin="round"></path>
+<circle cx="105" cy="24" r="9" fill="none" stroke="#1C1A17" stroke-width="1.5"></circle>
+<path d="M91 46 L119 46" fill="none" stroke="#8A4B22" stroke-width="4" stroke-linecap="round"></path>
+<text x="30" y="60" fill="#1C1A17" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" text-anchor="middle">Straße</text>
+<text x="105" y="60" fill="#1C1A17" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" text-anchor="middle">Sand</text>
+</svg>
+<p>Weniger Druck = <b>längere Aufstandsfläche</b>: Der Reifen schwimmt auf, statt sich einzugraben.</p>
+</div>
+<ul class="b">
+<li>Abgelassen <b>max. 40 km/h</b>, nicht ruckartig lenken – der Reifen kann von der Felge springen.</li>
+<li>Nach ~30 Min. nachmessen – Hitze hebt den Druck um ~0,2 bar.</li>
+</ul>
+</section>
+
+<section class="o3">
+<h2 class="sh"><span class="num">03</span>Sperren &amp; SDM<span class="sub">wann an, wann aus</span><span class="rule"></span></h2>
+<div class="lks">
+<div class="lk"><div class="lkn">Mitteldiff-Sperre</div><div class="lkt">
+<div class="ln"><span class="tag on">An</span><span>Weicher Sand, Dünen, Räder drehen durch</span></div>
+<div class="ln"><span class="tag off">Aus</span><span>Asphalt &amp; harter Boden (Verspannung)</span></div>
+</div></div>
+<div class="lk"><div class="lkn">Hinterachs-Sperre</div><div class="lkt">
+<div class="ln"><span class="tag on">An</span><span>Nur festgefahren / Hinterrad dreht frei – L4, im Stand einlegen, geradeaus</span></div>
+<div class="ln"><span class="tag off">Aus</span><span>Sobald frei (ABS/VSC/TRAC/DAC aus)</span></div>
+</div></div>
+<div class="lk"><div class="lkn">SDM (Stabi entkoppelt)</div><div class="lkt">
+<div class="ln"><span class="tag on">An</span><span>Ruppige Piste, Wadi, Verschränkung</span></div>
+<div class="ln"><span class="tag off">Aus</span><span>Dünen &amp; Schräglagen; koppelt ab 30 km/h selbst wieder</span></div>
+</div></div>
+</div>
+</section>
+
+<section class="o5">
+<h2 class="sh"><span class="num">05</span>Fahren im Sand<span class="rule"></span></h2>
+<svg class="ill" width="349" height="84" viewBox="0 0 349 84" aria-hidden="true">
+<path d="M150 84 C 220 62, 290 52, 349 48 L349 84 Z" fill="#EEE3CC"></path>
+<path d="M0 80 C 60 70, 120 40, 166 18 Q 172 15 178 18 C 196 36, 218 62, 238 80 L349 80 L349 84 L0 84 Z" fill="#E1CDA6"></path>
+<path d="M0 80 C 60 70, 120 40, 166 18 Q 172 15 178 18 C 196 36, 218 62, 238 80 L349 80" fill="none" stroke="#B0915F" stroke-width="1.2"></path>
+<path d="M36 64 L124 22 M115.1 21.8 L124 22 L118.5 29" fill="none" stroke="#1D5C63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+<text x="6" y="14" fill="#1D5C63" font-family="'Barlow Semi Condensed', sans-serif" font-size="12" font-weight="700">Gerade hoch,</text>
+<text x="6" y="28" fill="#1D5C63" font-family="'Barlow Semi Condensed', sans-serif" font-size="12" font-weight="700">Schwung halten</text>
+<circle cx="172" cy="17" r="2.5" fill="#8A4B22"></circle>
+<text x="172" y="9" fill="#8A4B22" font-family="'Barlow Semi Condensed', sans-serif" font-size="12" font-weight="700" text-anchor="middle">Kuppe: vorher Gas weg</text>
+<path d="M194 22 L236 62 M227.4 59.4 L236 62 L233 53.6" fill="none" stroke="#1D5C63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+<text x="250" y="62" fill="#1D5C63" font-family="'Barlow Semi Condensed', sans-serif" font-size="12" font-weight="700">Gerade runter,</text>
+<text x="250" y="76" fill="#1D5C63" font-family="'Barlow Semi Condensed', sans-serif" font-size="12" font-weight="700">Motorbremse</text>
+<text x="250" y="12" fill="#B23A12" font-family="'Barlow Semi Condensed', sans-serif" font-size="12" font-weight="700">Nie quer am Hang</text>
+<path d="M252 47 L344 29" fill="none" stroke="#8C7E6A" stroke-width="1.5"></path>
+<g transform="rotate(-11 298 31)">
+<rect x="284" y="24" width="28" height="10" rx="2" fill="none" stroke="#1C1A17" stroke-width="1.6"></rect>
+<path d="M288 24 L291 18 L305 18 L308 24" fill="none" stroke="#1C1A17" stroke-width="1.6" stroke-linejoin="round"></path>
+<rect x="285" y="33" width="6" height="5" fill="#1C1A17"></rect>
+<rect x="305" y="33" width="6" height="5" fill="#1C1A17"></rect>
+</g>
+<path d="M318 20 Q 332 20 332 34 M328.5 30.5 L332 34.5 L335 30" fill="none" stroke="#B23A12" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+<ul class="b">
+<li><b>Konvoi:</b> Lead wählt die Linie, Abstand halten, Hintermann im Spiegel behalten.</li>
+<li>Gleichmäßig Gas, am Hang nicht schalten; kleine Lenkbewegungen, weite Bögen, wenden möglichst bergab.</li>
+<li><b>Unbekannte Kuppe</b> erst zu Fuß ansehen – dahinter kann eine Abbruchkante liegen.</li>
+<li><b>Hang nicht geschafft:</b> nicht durchdrehen lassen. Stopp, R, gerade rückwärts runter – nie am Hang wenden.</li>
+<li>Anhalten nur eben oder bergab ausgerichtet. Früh starten: kühler Sand trägt besser; Temperaturanzeige im Blick.</li>
+</ul>
+</section>
+
+</div>
+<div class="col">
+
+<section class="o2">
+<h2 class="sh"><span class="num">02</span>Welcher Modus wann<span class="rule"></span></h2>
+<table>
+<thead><tr><th style="width:33%">Situation</th><th style="width:16%">4WD</th><th>Einstellung</th></tr></thead>
+<tbody>
+<tr><td>Schotterpiste</td><td class="g">H4</td><td>MTS <b>Dirt</b> oder Auto</td></tr>
+<tr><td>Dünen (normal)</td><td class="g">H4</td><td>MTS <b>Sand</b> · M-Modus, 2./3. Gang</td></tr>
+<tr><td>Steil bergauf, tiefer Sand</td><td class="g">L4</td><td>MTS <b>Sand</b>, gleichmäßig Gas</td></tr>
+<tr><td>Steile Abfahrt</td><td class="g">L4</td><td>M1–2: Motorbremse statt Bremse; rutscht das Heck → sanft Gas</td></tr>
+<tr><td>Elektronik bremst Schwung</td><td class="g">H4/L4</td><td><b>VSC OFF</b> kurz drücken (im Stand) = nur TRAC aus</td></tr>
+</tbody>
+</table>
+<div style="display:flex;flex-direction:column;gap:2px">
+<p class="note"><b>H4 ↔ L4</b> im Stand (Bremse, N) · <b>L4</b> bis ~30 km/h</p>
+<p class="note"><b>Crawl</b> (Stufe Hi) im Sand nur als Befreiungsversuch</p>
+<p class="note"><b>PKSB-Taste</b> in Dünen aus – kann vor Sandwänden bremsen</p>
+</div>
+</section>
+
+<section class="o4">
+<h2 class="sh"><span class="num">04</span>Festgefahren – Reihenfolge<span class="rule"></span></h2>
+<ol class="steps">
+<li><span class="step">1</span><span><b>Sofort Gas weg</b> – jede Radumdrehung gräbt tiefer. Aussteigen, ansehen.</span></li>
+<li><span class="step">2</span><span>Räder gerade, rückwärts in der eigenen, verdichteten Spur versuchen.</span></li>
+<li><span class="step">3</span><span>Mehr Luft raus: bis 1,0 bar (15 psi) – nicht tiefer.</span></li>
+<li><span class="step">4</span><span>Freischaufeln: Rampe vor allen 4 Rädern, Sand unter Chassis &amp; Differenzial weg.</span></li>
+<li><span class="step">5</span><span>Recovery-Boards fest vor die Räder, L4, sanft Gas – nicht auf den Boards durchdrehen.</span></li>
+<li><span class="step">6</span><span>L4 + Mitteldiff-Sperre, TRAC aus, ggf. Hinterachssperre.</span></li>
+<li><span class="step">7</span><span>Zweites Auto zieht mit kinetischem Seil.</span></li>
+</ol>
+<div class="safe">
+<div class="gh">Bergen mit Seil – Sicherheit</div>
+<svg class="ill" width="327" height="44" viewBox="0 0 327 44" aria-hidden="true">
+<path d="M0 40 L327 40" fill="none" stroke="#8C7E6A" stroke-width="1.2"></path>
+<rect x="70" y="2" width="186" height="36" rx="4" fill="#B23A12" fill-opacity="0.08" stroke="#B23A12" stroke-width="1.2" stroke-dasharray="4 3"></rect>
+<text x="163" y="16" fill="#B23A12" font-family="'Barlow Semi Condensed', sans-serif" font-size="12" font-weight="700" text-anchor="middle">Gefahrenzone – Abstand halten</text>
+<path d="M64 26 L263 26" fill="none" stroke="#1C1A17" stroke-width="2"></path>
+<rect x="154" y="22" width="18" height="8" rx="2" fill="#8A4B22"></rect>
+<g transform="translate(4 12)">
+<path d="M0 20 L0 12 L8 10 L16 2 L44 2 L50 10 L58 11 L60 14 L60 20 Z" fill="#3B362F"></path>
+<circle cx="14" cy="20" r="5" fill="#1C1A17"></circle>
+<circle cx="46" cy="20" r="5" fill="#1C1A17"></circle>
+</g>
+<path d="M4 40 C 10 31, 26 31, 32 40 Z M36 40 C 42 31, 58 31, 64 40 Z" fill="#D9C39B"></path>
+<g transform="translate(263 12)">
+<path d="M0 20 L0 12 L8 10 L16 2 L44 2 L50 10 L58 11 L60 14 L60 20 Z" fill="#3B362F"></path>
+<circle cx="14" cy="20" r="5" fill="#1C1A17"></circle>
+<circle cx="46" cy="20" r="5" fill="#1C1A17"></circle>
+</g>
+</svg>
+<ul class="b w">
+<li>Nur Werks-Bergehaken – nie Kugelkopf oder Zurröse.</li>
+<li>Soft-Shackles; Dämpfer oder Jacke mittig aufs Seil.</li>
+<li>Zuschauer seitlich, ≥ 1,5× Seillänge Abstand; ein Kommandogeber.</li>
+<li>Haken: 2× vorn, 1× hinten. Vorn per Seilbrücke über beide ziehen.</li>
+</ul>
+</div>
+</section>
+
+<section class="o6">
+<h2 class="sh"><span class="num">06</span>Vor &amp; nach der Tour<span class="rule"></span></h2>
+<p class="prose"><b>Vorher:</b> Route &amp; Rückkehrzeit an Außenstehende · Sandsturm-Warnung (NCM) prüfen · Schutzgebiete (DDCR, Al Marmoom) tabu, Sharjah-Regeln prüfen. <b>Unterwegs:</b> bei halbem Tank umkehren. <b>Danach:</b> aufpumpen, Sand aus Radkästen, Unterboden waschen.</p>
+</section>
+
+</div>
+</div>
+
+<section class="check">
+<h2 class="sh"><span class="num">07</span>Ausrüstung – Checkliste<span class="rule"></span></h2>
+<div class="grid4">
+<div>
+<h3 class="gh">Reifen &amp; Fahrzeug</h3>
+<ul class="cl">
+<li><span class="box"></span>Digitaler Druckprüfer</li>
+<li><span class="box"></span>Schnell-Ablassventile</li>
+<li><span class="box"></span>12-V-Kompressor (getestet)</li>
+<li><span class="box"></span>Reifen-Flickset</li>
+<li><span class="box"></span>Wagenheber + Sand-Platte</li>
+<li><span class="box"></span>Tank voll (110 L)</li>
+</ul>
+</div>
+<div>
+<h3 class="gh">Bergung</h3>
+<ul class="cl">
+<li><span class="box"></span>Recovery-Boards (2–4)</li>
+<li><span class="box"></span>Schaufel, langer Stiel</li>
+<li><span class="box"></span>Kinetisches Seil ≥ 8 t</li>
+<li><span class="box"></span>Soft-Shackles + Dämpfer</li>
+<li><span class="box"></span>Arbeitshandschuhe</li>
+<li><span class="box"></span>Werks-Bergehaken finden</li>
+</ul>
+</div>
+<div>
+<h3 class="gh">Navi &amp; Sicherheit</h3>
+<ul class="cl">
+<li><span class="box"></span>Offline-Karte + GPS-Track</li>
+<li><span class="box"></span>Satelliten-Messenger</li>
+<li><span class="box"></span>Funkgeräte für Konvoi</li>
+<li><span class="box"></span>Powerbank + Kabel</li>
+<li><span class="box"></span>Erste-Hilfe-Set</li>
+<li><span class="box"></span>Feuerlöscher + Sandflagge</li>
+</ul>
+</div>
+<div>
+<h3 class="gh">Versorgung</h3>
+<ul class="cl">
+<li><span class="box"></span>Wasser ≥ 5 L pro Person</li>
+<li><span class="box"></span>Elektrolyte &amp; Snacks</li>
+<li><span class="box"></span>Kühlbox</li>
+<li><span class="box"></span>Hut, Brille, Sonnencreme</li>
+<li><span class="box"></span>Sonnensegel / Schatten</li>
+<li><span class="box"></span>Stirnlampe + Müllbeutel</li>
+</ul>
+</div>
+</div>
+<p class="foot">Offline-Kopie des Cheat-Sheets aus Claude · Stand 10/2026</p>
+</section>
+</main>
+</body>
+</html>
