@@ -726,7 +726,7 @@ function shareText(ds,t,rid,cid,note){ const x=tripCalc(ds,t,rid,cid); if(!x) re
 const freshPF = () => ({d:nextSat(), t:"07:00", r:"", c:"", n:"", edit:null});
 let PF=freshPF(), PX=null, PDEL=null;
 function planWith(k,id){ PF={...freshPF()}; if(k==="r"&&RID[id]){ PF.r=id; PF.c=RID[id].camps[0]||""; } else if(k==="c"&&CID[id]){ PF.c=id; PF.r=CID[id].route_ids[0]||""; }
-  stack=[]; goTab("plan"); requestAnimationFrame(()=>{ const f=$("#p-form"); if(f) f.scrollIntoView({block:"start"}); }); }
+  stack=[]; goTab("plan","none"); requestAnimationFrame(()=>{ const f=$("#p-form"); if(f) f.scrollIntoView({block:"start"}); }); }
 const routeOpts = sel => [1,2,3].map(l=>`<optgroup label="Stufe ${l} · ${LV[l]}">${R.filter(r=>r.lvl===l).map(r=>`<option value="${r.id}"${r.id===sel?" selected":""}>${r.id} ${esc(r.name)}</option>`).join("")}</optgroup>`).join("");
 function campOpts(rid,sel){ const r=RID[rid], on=r?r.camps:[], o=c=>`<option value="${c.id}"${c.id===sel?" selected":""}>${c.id} ${esc(c.name)}</option>`;
   let h=on.length?`<optgroup label="An der Strecke ${r.id}">${on.map(id=>o(CID[id])).join("")}</optgroup>`:"";
@@ -936,9 +936,16 @@ function showView(v){
   $("#appbar").hidden = v==="map"||v==="detail"||v==="home";
   document.querySelectorAll(".tabs button").forEach(b=>b.toggleAttribute("aria-current", false));
   const tb=document.querySelector(`.tabs button[data-tab="${navOf(v==="detail"?tab:v)}"]`); if(tb) tb.setAttribute("aria-current","page");
-  document.documentElement.classList.toggle("onmap", v==="map"); if(v==="map") scrollTo(0,0);
+  document.documentElement.classList.toggle("onmap", v==="map"); if(v==="map"){ cancelAnimationFrame(scrollAnim); scrollTo(0,0); }
 }
-function goTab(t){ if(t==="explore") t=EX; if(t==="routes"||t==="camps") EX=t; tab=t; detail=null; renderTab(t); showView(t); if(t==="map") mapShown(); else scrollTo(0,0); }  // tab bar always starts at the top
+let scrollAnim=0;
+function scrollTopAnim(){ cancelAnimationFrame(scrollAnim); const y0=scrollY; if(y0<2) return;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ scrollTo(0,0); return; }
+  const dur=Math.min(380,160+y0/14), t0=performance.now();   // quick: ~0.2–0.4 s, ease-out
+  const step=n=>{ const k=Math.min(1,(n-t0)/dur), e=1-Math.pow(1-k,3); scrollTo(0,Math.round(y0*(1-e))); if(k<1) scrollAnim=requestAnimationFrame(step); };
+  scrollAnim=requestAnimationFrame(step); }
+for(const ev of ["touchstart","wheel"]) addEventListener(ev,()=>cancelAnimationFrame(scrollAnim),{passive:true});
+function goTab(t,sm="top"){ if(t==="explore") t=EX; if(t==="routes"||t==="camps") EX=t; tab=t; detail=null; renderTab(t); showView(t); if(t==="map") mapShown(); else if(sm==="top") scrollTopAnim(); }  // tab bar: animated scroll to the top
 function renderTab(t){ if(t==="home") renderHome(); else if(t==="routes") renderRoutes(); else if(t==="camps") renderCamps(); else if(t==="plan") renderPlan(); else if(t==="info") renderInfo(); else if(t==="map") draw(); }
 let stack=[];
 function openDetail(t,id){ if(detail) stack.push(detail); else scrolls[tab]=scrollY; detail={t,id}; renderDetail(); showView("detail"); scrollTo(0,0); }
@@ -1319,7 +1326,7 @@ document.addEventListener("click",e=>{
   const tb=t.closest("[data-tab]"); if(tb){ stack=[]; goTab(tb.dataset.tab); return; }
   const ex=t.closest("[data-ex]"); if(ex){ goTab(ex.dataset.ex); return; }
   const pl=t.closest("[data-plan]"); if(pl){ const [k,id]=pl.dataset.plan.split(":"); planWith(k,id); return; }
-  const gt=t.closest("[data-goto]"); if(gt){ const [tg,anc]=gt.dataset.goto.split(":"); stack=[]; goTab(tg); requestAnimationFrame(()=>{ const el=document.getElementById(anc); if(el) el.scrollIntoView({block:"start"}); }); return; }
+  const gt=t.closest("[data-goto]"); if(gt){ const [tg,anc]=gt.dataset.goto.split(":"); stack=[]; goTab(tg,"none"); requestAnimationFrame(()=>{ const el=document.getElementById(anc); if(el) el.scrollIntoView({block:"start"}); }); return; }
   const pa=t.closest("[data-pact]"); if(pa){ const a=pa.dataset.pact; if(a==="save") planSave(); else if(a==="share") copy(shareText(PF.d,PF.t,PF.r,PF.c,PF.n)); else if(a==="map") mapFocus(PF.r?{t:"r",id:PF.r}:{t:"c",id:PF.c}); else if(a==="reset"){ PF=freshPF(); renderPlan(); } return; }
   const ta=t.closest("[data-tact]"); if(ta){ tripAct(ta.dataset.tact,ta.dataset.tid); return; }
   const ckb=t.closest("[data-ck]"); if(ckb){ const [id,k]=ckb.dataset.ck.split("|"), tr=S.trips.find(x=>x.id===id); if(tr){ tr.ck=tr.ck.includes(k)?tr.ck.filter(x=>x!==k):[...tr.ck,k]; tr.u=Date.now(); commit(); } return; }
