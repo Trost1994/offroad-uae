@@ -79,6 +79,12 @@ h3{font-size:21px}
 .search{display:flex;gap:8px;margin:4px 0 6px}
 .search input{flex:1;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px}
 .search input:focus{border-color:var(--ink);outline:0}
+.sbox{position:relative;flex:1;min-width:0;display:flex}
+.sbox input{flex:1;width:100%;min-width:0;padding-right:46px!important;-webkit-appearance:none;appearance:none}
+.sbox input::-webkit-search-cancel-button,.sbox input::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.sx{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;box-shadow:0 0 0 1px rgb(0 0 0/.16),0 1px 3px rgb(0 0 0/.2)}
+.sx::before{content:"";position:absolute;inset:-9px}
+.sx svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
 .fbtn{min-height:46px;padding:0 14px;border-radius:12px;background:var(--card);font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .fbtn em{font-style:normal;background:var(--ink);color:var(--bg);border-radius:10px;padding:0 7px;font-size:13px}
 .more{background:var(--card);border-radius:16px;padding:6px 12px 6px;margin:4px 0 8px}
@@ -329,7 +335,7 @@ ul.srcl li{margin:6px 0}
   </div></div>
   <div class="wrap">
     <div class="seg" style="margin-top:14px" id="rseg1"></div>
-    <div class="search"><input type="search" id="rq" placeholder="Suchen: Name, Ort, Oryx, Pools …" aria-label="Strecken durchsuchen"><button class="fbtn" id="rfbtn" aria-expanded="false">Filter <em id="rfn" hidden>0</em></button></div>
+    <div class="search"><div class="sbox"><input type="search" id="rq" placeholder="Suchen: Name, Ort, Oryx, Pools …" aria-label="Strecken durchsuchen"><button class="sx" type="button" aria-label="Suche löschen" hidden><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><button class="fbtn" id="rfbtn" aria-expanded="false">Filter <em id="rfn" hidden>0</em></button></div>
     <div class="more" id="rmore" hidden>
       <div class="lab">Anfahrt ab Dubai</div><div class="seg" id="rseg2"></div>
       <div class="lab">Eigenschaften</div><div class="seg" id="rseg3"></div>
@@ -347,7 +353,7 @@ ul.srcl li{margin:6px 0}
   <div class="mload" id="mload" hidden><i></i><span>Karte lädt …</span></div>
   <div class="attr" id="attr" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende · Overture Maps · Relief: AWS Terrain Tiles</div>
   <div class="mtop"><div class="seg" id="mchips"></div></div>
-  <div class="msearch" id="msearch" hidden><div class="msbar"><input type="search" id="msq" placeholder="Ort, Strecke oder Camp" aria-label="Karte durchsuchen" autocomplete="off" enterkeyhint="search"><button class="btn g" data-act="msclose">Fertig</button></div><div class="msres" id="msres" role="listbox" aria-label="Suchergebnisse"></div></div>
+  <div class="msearch" id="msearch" hidden><div class="msbar"><div class="sbox"><input type="search" id="msq" placeholder="Ort, Strecke oder Camp" aria-label="Karte durchsuchen" autocomplete="off" enterkeyhint="search"><button class="sx" type="button" aria-label="Suche löschen" hidden><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><button class="btn g" data-act="msclose">Fertig</button></div><div class="msres" id="msres" role="listbox" aria-label="Suchergebnisse"></div></div>
   <div class="mpanel" id="mlayers" hidden></div>
   <div class="mmeas" id="mmeas" hidden><div class="mv" aria-live="polite">Tippe auf die Karte, um Punkte zu setzen</div><div class="btns"><button class="btn g" data-act="mundo">Letzten Punkt weg</button><button class="btn g" data-act="mclr">Neu</button><button class="btn k" data-act="mdone">Fertig</button></div></div>
   <div class="scale" id="scale"><span>10 km</span><i></i></div>
@@ -374,7 +380,7 @@ ul.srcl li{margin:6px 0}
   </div></div>
   <div class="wrap">
     <div class="seg" style="margin-top:14px" id="cseg1"></div>
-    <div class="search"><input type="search" id="cq" placeholder="Suchen: Sterne, Aussicht, Wadi …" aria-label="Camps durchsuchen"><button class="fbtn" id="cfbtn" aria-expanded="false">Filter <em id="cfn" hidden>0</em></button></div>
+    <div class="search"><div class="sbox"><input type="search" id="cq" placeholder="Suchen: Sterne, Aussicht, Wadi …" aria-label="Camps durchsuchen"><button class="sx" type="button" aria-label="Suche löschen" hidden><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><button class="fbtn" id="cfbtn" aria-expanded="false">Filter <em id="cfn" hidden>0</em></button></div>
     <div class="more" id="cmore" hidden>
       <div class="lab">Zufahrt</div><div class="seg" id="cseg2"></div>
       <div class="lab">Anfahrt ab Dubai</div><div class="seg" id="cseg3"></div>
@@ -408,6 +414,7 @@ ul.srcl li{margin:6px 0}
   <button data-tab="info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Infos</button>
 </nav>
 <div class="sheetov" id="sheetov" role="dialog" aria-label="LC250 Wüsten-Cheat-Sheet" hidden><div class="sobar"><button class="back" data-act="cheatclose"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Zurück</button><b>LC250 Cheat-Sheet</b></div><div class="sowrap"><iframe id="sheetfr" title="LC250 Wüsten-Cheat-Sheet"></iframe></div><div class="soedge" aria-hidden="true"></div></div>
+<div id="vhprobe" aria-hidden="true" style="position:absolute;left:0;top:0;width:1px;height:100dvh;visibility:hidden;pointer-events:none"></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -1318,8 +1325,10 @@ if(PWA&&navigator.geolocation) $("#zgps").hidden=false;
 
 
 /* ---------- events ---------- */
+document.addEventListener("pointerdown",e=>{ if(e.target.closest&&e.target.closest(".sx")) e.preventDefault(); });  // keep keyboard state
 document.addEventListener("click",e=>{
   const t=e.target;
+  const sx=t.closest(".sx"); if(sx){ const inp=sx.parentElement.querySelector("input"); inp.value=""; inp.dispatchEvent(new Event("input",{bubbles:true})); sx.hidden=true; return; }
   if(t.closest("a[href]")) return;
   const cp=t.closest("[data-copy]"); if(cp){ copy(cp.dataset.copy); return; }
   const fv=t.closest("[data-fav]"); if(fv){ toggleFav(fv.dataset.fav); return; }
@@ -1400,6 +1409,14 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("#sheetov")
   addEventListener("touchend",()=>{ if(!g) return; if(!g.on){ g=null; return; } finish(g.x>W()*.33||(g.x>30&&g.v>.45)); },{passive:true});
   addEventListener("touchcancel",()=>{ if(g&&g.on) finish(false); else g=null; },{passive:true});
 }
+document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest(".sbox")){ const b=e.target.parentElement.querySelector(".sx"); if(b) b.hidden=!e.target.value; } });
+/* iOS home-screen apps keep the viewport shrunk after the keyboard closes, so fixed bars float up.
+   Fix (cederhook, dev.to): after an input loses focus, force WebKit to re-measure by toggling display on full-height elements. */
+{ let peak=innerHeight; addEventListener("resize",()=>{ peak=Math.max(peak,innerHeight); });
+  addEventListener("orientationchange",()=>{ setTimeout(()=>{ peak=innerHeight; },400); });
+  const remeasure=()=>{ if(peak-innerHeight<=4) return; const y=scrollY, els=[$("#vhprobe"),$("#v-"+view)].filter(Boolean);
+    for(const el of els) el.style.display="none"; void document.body.offsetHeight; for(const el of els) el.style.display=""; scrollTo(0,y); };
+  document.addEventListener("focusout",e=>{ if(e.target.matches&&e.target.matches("input,textarea,select")){ setTimeout(remeasure,140); setTimeout(remeasure,600); } }); }
 document.addEventListener("input",e=>{ const id=e.target.id; if(id==="pf-n") PF.n=e.target.value; else if(id==="msq"){ clearTimeout(qt); qt=setTimeout(msRender,90); } });
 document.addEventListener("change",e=>{ const id=e.target.id;
   if(id==="pf-d"){ if(e.target.value) PF.d=e.target.value; renderPlanOut(); }
