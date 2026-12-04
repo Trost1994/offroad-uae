@@ -1030,10 +1030,10 @@ function selLL(s){ if(s.t==="h") return HID[s.id].wp.map(w=>[w[1],w[2]]); if(s.t
 function focusLL(ll){ if(mapMode==="gl") glFit(ll); else tween(fitPts(ll.map(a=>P(a[0],a[1])))); }
 function select(s, zoom){ sel=s; showCard(); draw(); if(s&&zoom) focusLL(selLL(s)); }
 function applyPending(){ if(!pendingFocus) return; const f=pendingFocus; pendingFocus=null; if(f.sel) select(f.sel,true); else if(f.ll){ sel=null; showCard(); draw(); focusLL(f.ll); } }
-function svgMapShown(){ svg.removeAttribute("hidden"); $("#gl").hidden=true; $("#attr").hidden=true; requestAnimationFrame(()=>{ if(!mapInit||(meCentered&&!pendingFocus)){ mapInit=true; meCentered=false; vb=fit(FULL); } setVB(); showCard(); applyPending(); }); }
+function svgMapShown(){ svg.removeAttribute("hidden"); $("#gl").hidden=true; $("#attr").hidden=true; requestAnimationFrame(()=>{ const auto=!pendingFocus; if(!mapInit||(meCentered&&auto)){ mapInit=true; meCentered=false; vb=fit(FULL); } setVB(); showCard(); applyPending(); meAutoOpen(auto); }); }
 function mapShown(){ renderMapChips();
   if(mapMode==="svg") return svgMapShown();
-  if(mapMode==="gl"){ requestAnimationFrame(()=>{ if(!GLM) return; GLM.resize(); if(glReady&&(!glFitted||(meCentered&&!pendingFocus))){ glFitted=true; meCentered=false; GLM.fitBounds(GLX.uae,{padding:glPad(),duration:0}); } showCard(); if(glReady){ glDraw(); applyPending(); } }); return; }
+  if(mapMode==="gl"){ requestAnimationFrame(()=>{ if(!GLM) return; GLM.resize(); const auto=!pendingFocus; if(glReady&&(!glFitted||(meCentered&&auto))){ glFitted=true; meCentered=false; GLM.fitBounds(GLX.uae,{padding:glPad(),duration:0}); } showCard(); if(glReady){ glDraw(); applyPending(); meAutoOpen(auto); } }); return; }
   if(mapMode==="wait") return;
   mapMode="wait"; $("#mload").hidden=false;
   loadGL().then(glFontsLoad).then(glInit).catch(glFail); }
@@ -1219,7 +1219,7 @@ function glSet(id,f){ const go=d=>{ GJ[id]=d; try{ const s=GLM&&GLM.getSource(id
 function glLoadData(){ for(const [id,f] of Object.entries(GJF)) glSet(id,f); if(minorOn) glSet("minor","roads_minor.json"); }
 function glMinor(){ if(glReady && !minorOn && GLM && GLM.getZoom()>=9){ minorOn=true; glSet("minor","roads_minor.json"); } }
 function glOnReady(){ if(glReady) return; glReady=true; GLM.once("render",()=>{ $("#mload").hidden=true; }); glZoomed=GLM.getZoom()>=ZT; $("#attr").hidden=false;
-  glLoadData(); glScale(); glMinor(); document.querySelectorAll(".glonly").forEach(b=>b.hidden=false); pinDraw(); measDraw(); meDraw(); if(view==="map"){ glFitted=true; showCard(); glDraw(); applyPending(); } else glDraw(); }
+  glLoadData(); glScale(); glMinor(); document.querySelectorAll(".glonly").forEach(b=>b.hidden=false); pinDraw(); measDraw(); meDraw(); if(view==="map"){ const auto=!pendingFocus; glFitted=true; showCard(); glDraw(); applyPending(); meAutoOpen(auto); } else glDraw(); }
 // glyphs (Latin 0–255) ship as base64 in glyphs.json and are served through a custom protocol
 let glFonts=null, glProto=false;
 async function glFontsLoad(){ if(glFonts) return; const r=await fetch(BASEURL+"glyphs.json"); if(!r.ok) throw new Error("glyphs "+r.status); const j=await r.json(); const out={};
@@ -1239,7 +1239,7 @@ function glInit(){ if(!webgl()) throw new Error("WebGL fehlt");
   GLM.on("move",glScale);
   GLM.on("zoom",()=>{ const z=GLM.getZoom()>=ZT; if(z!==glZoomed){ glZoomed=z; glDraw(); } glMinor(); });
   GLM.on("click",glClick);
-  GLM.on("dragstart",()=>{ meCentered=false; }); GLM.on("zoomstart",e=>{ if(e&&e.originalEvent) meCentered=false; });
+  GLM.on("dragstart",()=>{ meCentered=false; meFollow=false; }); GLM.on("zoomstart",e=>{ if(e&&e.originalEvent){ meCentered=false; meFollow=false; } });
   GLM.on("mousemove",e=>{ GLM.getCanvas().style.cursor=MS.on?"crosshair":glReady&&glHits(e.point).length?"pointer":""; });
   GLM.on("error",e=>console.warn("Karte:", e&&e.error&&e.error.message||e));
 }
@@ -1288,16 +1288,22 @@ function msPick(i){ const m=MSR[i]; if(!m) return; msClose(); $("#msq").value=""
   PIN=null; pinDraw(); renderMapChips(); mapFocus({t:m.k,id:m.id}); }
 $("#msq").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); msPick(0); } });
 /* GPS position – only outside Claude (the artifact viewer blocks location) */
-let ME=null, meWatch=null, meFollow=false, meCentered=false;
+let ME=null, meWatch=null, meFollow=false, meCentered=false, meZ=11;  // zoom 11 = scale bar "5 km"
 const meDist=(a,b)=>ME?` · ${fmtKm(hav(ME.lat,ME.lng,a,b))} km von dir`:"";
 function meStop(){ if(meWatch!==null){ try{ navigator.geolocation.clearWatch(meWatch); }catch(_){} } meWatch=null; $("#zgps").setAttribute("aria-pressed","false"); }
-function meCenter(){ if(!ME) return; if(mapMode==="gl"&&GLM) GLM.easeTo({center:[ME.lng,ME.lat],zoom:Math.max(GLM.getZoom(),12.5),duration:glDur()}); else if(mapMode==="svg"){ const [x,y]=P(ME.lat,ME.lng); tween(fit({x:x-12,y:y-12,w:24,h:24})); } meCentered=true; }
+function meCenter(z, jump){ if(!ME) return; if(mapMode==="gl"&&GLM){ const o={center:[ME.lng,ME.lat],zoom:z??Math.max(GLM.getZoom(),meZ)}; jump?GLM.jumpTo(o):GLM.easeTo({...o,duration:glDur()}); }
+  else if(mapMode==="svg"){ const [x,y]=P(ME.lat,ME.lng), w=0.12*B.kx*B.scale, box={x:x-w/2,y:y-w/2,w,h:w}; if(jump){ vb=fit(box); setVB(); } else tween(fit(box)); } meCentered=true; }
+// opening the map (tab bar or Home) starts on the own position at scale "5 km"; opened for a route/camp/search, it only shows the dot
+function meAutoOpen(follow){ if(!PWA||!navigator.geolocation) return;
+  if(follow&&ME&&Date.now()-ME.t<180000) meCenter(meZ,true); else if(follow) meFollow=true;
+  meWatchStart(); }
 function meCircle(){ const n=48,o=[],dl=ME.acc/111320,dg=ME.acc/(111320*Math.cos(ME.lat*Math.PI/180)); for(let i=0;i<=n;i++){ const a=2*Math.PI*i/n; o.push([ME.lng+dg*Math.cos(a),ME.lat+dl*Math.sin(a)]); } return o; }
 function meDraw(){ if(mapMode==="svg"){ if(view==="map") svgDraw(); return; } if(!GLM||!glReady) return; GLM.getSource("me").setData(FCx(ME?[Ftx("Polygon",[meCircle()],{k:"acc"}),Ftx("Point",[ME.lng,ME.lat],{k:"pt"})]:[])); }
-function meStart(){ if(!navigator.geolocation){ say("GPS nicht verfügbar"); return; } if(meWatch!==null){ meCenter(); return; }
-  meFollow=true; $("#zgps").setAttribute("aria-pressed","true"); if(!ME) say("Suche GPS …"); else meCenter();
-  meWatch=navigator.geolocation.watchPosition(p=>{ ME={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.min(p.coords.accuracy||50,5000)}; meDraw(); if(meFollow){ meFollow=false; meCenter(); } if(view==="map"&&sel) showCard(); },
-    e=>{ say(e.code===1?"Standort nicht erlaubt – in den iOS-Einstellungen freigeben":"Kein GPS-Signal"); meStop(); },{enableHighAccuracy:true,maximumAge:5000,timeout:45000}); }
+function meWatchStart(){ if(meWatch!==null) return; $("#zgps").setAttribute("aria-pressed","true");
+  meWatch=navigator.geolocation.watchPosition(p=>{ ME={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.min(p.coords.accuracy||50,5000),t:Date.now()}; meDraw(); if(meFollow){ meFollow=false; if(view==="map") meCenter(meZ); } if(view==="map"&&sel) showCard(); },
+    e=>{ if(e.code===1) say("Standort nicht erlaubt – in den iOS-Einstellungen freigeben"); else if(meFollow) say("Kein GPS-Signal"); meFollow=false; meStop(); },{enableHighAccuracy:true,maximumAge:10000,timeout:45000}); }
+function meStart(){ if(!navigator.geolocation){ say("GPS nicht verfügbar"); return; } if(ME){ meCenter(); if(meWatch===null) meWatchStart(); return; }
+  meFollow=true; say("Suche GPS …"); meWatchStart(); }
 $("#zgps").onclick=meStart;
 if(PWA&&navigator.geolocation) $("#zgps").hidden=false;
 
