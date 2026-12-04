@@ -205,6 +205,7 @@ ul.srcl li{margin:6px 0}
 .hfirst{display:flex;flex-direction:column;height:calc(100vh - var(--tabh) - env(safe-area-inset-bottom));height:calc(100svh - var(--tabh) - env(safe-area-inset-bottom));min-height:440px}
 .hfirst .hhero{flex:1;min-height:0}
 .hmap{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hfirst .hk{width:100%;flex:none}   /* flex item with auto margins would shrink to its content */
 .hk .kpis{margin:12px 0}
 .htitle{position:absolute;left:max(16px,calc(50% - 344px));top:calc(14px + env(safe-area-inset-top));right:16px;pointer-events:none;color:var(--mink)}
 .htitle h1{font-size:clamp(46px,13vw,76px);line-height:.88;margin:0}
@@ -826,6 +827,15 @@ function fitHero(){ const el=document.querySelector("#homew .hhero"), sv=el&&el.
   else { vw=ch*w/hh; vx=(HX0+HX1)/2-vw/2; if(HL&&vw<=2040) vx=Math.min(Math.max(vx,-640),1405-vw); }   // wide screen: full height, kept inside the outline data
   sv.setAttribute("viewBox",`${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`); }
 const heroRO=new ResizeObserver(()=>fitHero());
+// First screen = exactly down to the tab bar. Measured, not 100svh: iOS home-screen apps report the viewport ~1 status bar too short.
+let HFH=0;
+function sizeHome(){ const hf=document.querySelector("#homew .hfirst"), tb=document.querySelector(".tabs"); if(!hf||!tb||view!=="home") return;
+  if(window.visualViewport&&innerHeight-visualViewport.height>120) return;   // keyboard open: keep the last value
+  const h=Math.round(tb.getBoundingClientRect().top-(hf.getBoundingClientRect().top+scrollY));
+  if(h>300) HFH=h; if(HFH) hf.style.height=HFH+"px"; }
+const sizeHomeSoon=()=>requestAnimationFrame(sizeHome);
+for(const ev of ["resize","orientationchange","pageshow","load"]) addEventListener(ev,sizeHomeSoon);
+new ResizeObserver(sizeHomeSoon).observe(document.querySelector(".tabs"));
 function isoWeek(ds){ const t=utcOf(ds); const d=(t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-d+3); const f=new Date(Date.UTC(t.getUTCFullYear(),0,4)); return 1+Math.round(((t-f)/864e5-3+((f.getUTCDay()+6)%7))/7); }
 let homeHTML="";
 function renderHome(){
@@ -854,7 +864,7 @@ function renderHome(){
     <button class="tile" data-goto="info:i-pack">${ICO.bag}<span><b>Packliste</b><small>Bergen, Sicherheit, Camp</small></span></button>
     <button class="tile" data-goto="info:i-rules">${ICO.rules}<span><b>Regeln &amp; Strafen</b><small>Was in welchem Emirat gilt</small></span></button></div>`;
   h+=`<p class="src">Licht und Mond berechnet für Dubai (±2 Min.) · ${R.reduce((s,r)=>s+r.wp.length,0)} geprüfte Wegpunkte · Stand Dezember 2026</p></div>`;
-  $("#homew").innerHTML=h; fitHero(); const hh=document.querySelector("#homew .hhero"); if(hh) heroRO.observe(hh); }
+  $("#homew").innerHTML=h; sizeHome(); fitHero(); setTimeout(sizeHome,350); const hh=document.querySelector("#homew .hhero"); if(hh) heroRO.observe(hh); }
 
 /* ---------- detail ---------- */
 let detail=null;
@@ -961,6 +971,7 @@ function showView(v){
   document.querySelectorAll(".tabs button").forEach(b=>b.toggleAttribute("aria-current", false));
   const tb=document.querySelector(`.tabs button[data-tab="${navOf(v==="detail"?tab:v)}"]`); if(tb) tb.setAttribute("aria-current","page");
   document.documentElement.classList.toggle("onmap", v==="map"); if(v==="map"){ cancelAnimationFrame(scrollAnim); scrollTo(0,0); }
+  if(v==="home") sizeHome();
 }
 let scrollAnim=0;
 function scrollTopAnim(){ cancelAnimationFrame(scrollAnim); const y0=scrollY; if(y0<2) return;
