@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Offroad UAE">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180-0e1ecfab.png">
+<link rel="icon" type="image/png" href="icon-192-0e1ecfab.png">
 <meta name="theme-color" content="#F2F2EF" id="themec">
 <link rel="stylesheet" href="maplibre-gl.css">
 <style>
@@ -1999,7 +1999,7 @@ renderHome();
 #lock .mark i{width:10px;height:10px;border-radius:50%;background:#C2501A;display:block}
 #lock svg{display:block;margin-bottom:20px}
 </style><div class="box">
-<img src="icon-192.png" alt="" width="84" height="84" style="display:block;border-radius:19px;margin-bottom:22px">
+<img src="icon-192-0e1ecfab.png" alt="" width="84" height="84" style="display:block;border-radius:19px;margin-bottom:22px">
 <div class="mark"><i></i>Offroad UAE</div>
 <h1>Privater Atlas</h1><p>Mit Passwort entsperren. Danach läuft die App auf diesem Gerät auch offline.</p>
 <form id="lockf" autocomplete="on"><input type="text" name="username" value="offroad-uae" autocomplete="username" hidden><input id="lockpw" type="password" autocomplete="current-password" placeholder="Passwort" aria-label="Passwort" required inputmode="numeric">
@@ -2021,7 +2021,9 @@ renderHome();
       start(A,key); }
     catch(e){ lock(e&&e.message==="load"?"Keine Verbindung – beim ersten Start wird Internet gebraucht.":"Passwort falsch."); }
     b.disabled=false; b.textContent="Entsperren"; });
-  (async()=>{ if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  (async()=>{ if("serviceWorker" in navigator){ const had=!!navigator.serviceWorker.controller, t0=Date.now(); let re=false;
+      navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(had&&!re&&Date.now()-t0<120000){ re=true; location.reload(); } });
+      navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}); }
     if(!window.crypto||!crypto.subtle){ lock("Dieser Browser kann die Daten nicht entschlüsseln."); return; }
     let raw=null; try{ raw=localStorage.getItem(KEYK); }catch(_){}
     if(raw){ try{ const key=await crypto.subtle.importKey("raw",ub(raw),{name:"AES-GCM"},false,["decrypt"]); start(await open(key),key); return; }
