@@ -1154,8 +1154,8 @@ const exSwitch = a => `<button data-ex="routes" aria-pressed="${a==="routes"}">S
 let EX="routes";
 function renderRouteFilters(){
   const n=(F.cat!=="all"?1:0)+(F.drive?1:0)+(F.camp?1:0)+(F.lc?1:0)+(F.todo?1:0)+(F.fav?1:0)+(F.sort!=="num"?1:0);
-  $("#rchips").innerHTML = [1,2,3].map(l=>chip("data-rlv",l,LVS[l],F.lv.has(l)&&F.lv.size<3,sig(l,11))).join("") +
-    `<button class="chip" id="rfbtn" aria-expanded="${!$("#rmore").hidden}">${ic("filter")}Filter${n?` <em>${n}</em>`:""}</button>` + chip("data-rtog","today",todayLabel(),F.today,ic("sun"),"sun");
+  $("#rchips").innerHTML = [1,2,3].map(l=>chip("data-rlv",l,LVS[l],F.lv.has(l)&&F.lv.size<3,sig(l,11))).join("") + chip("data-rtog","today",todayLabel(),F.today,ic("sun"),"sun") +
+    `<button class="chip" id="rfbtn" aria-expanded="${!$("#rmore").hidden}">${ic("filter")}Filter${n?` <em>${n}</em>`:""}</button>`;
   $("#rseg1").innerHTML = [["all","Alle"],["sand","Sand"],["rock","Fels"]].map(([v,l])=>chip("data-rcat",v,l,F.cat===v)).join("");
   $("#rseg2").innerHTML = DRIVES.map(([v,l])=>chip("data-rdrive",v,l,F.drive===v)).join("");
   $("#rseg3").innerHTML = [["camp","Mit Camp"],["lc","LC250 Serie ok"],["todo","Noch nicht gefahren"],["fav","Gemerkt"]].map(([k,l])=>chip("data-rtog",k,l,F[k])).join("");
@@ -1163,8 +1163,8 @@ function renderRouteFilters(){
 }
 function renderCampFilters(){
   const n=(CF.acc.size<3?1:0)+(CF.drive?1:0)+(CF.nopermit?1:0)+(CF.fav?1:0)+(CF.sort!=="num"?1:0);
-  $("#cchips").innerHTML = [["0","Wüste"],["1","Berg und Wadi"]].map(([v,l])=>chip("data-cgrp",v,l,CF.grp===v)).join("") +
-    `<button class="chip" id="cfbtn" aria-expanded="${!$("#cmore").hidden}">${ic("filter")}Filter${n?` <em>${n}</em>`:""}</button>` + chip("data-ctog","today",LDAY()===uaeToday()?"Heute erreichbar":"Morgen erreichbar",CF.today,ic("sun"),"sun");
+  $("#cchips").innerHTML = [["0","Wüste"],["1","Berg und Wadi"]].map(([v,l])=>chip("data-cgrp",v,l,CF.grp===v)).join("") + chip("data-ctog","today",LDAY()===uaeToday()?"Heute erreichbar":"Morgen erreichbar",CF.today,ic("sun"),"sun") +
+    `<button class="chip" id="cfbtn" aria-expanded="${!$("#cmore").hidden}">${ic("filter")}Filter${n?` <em>${n}</em>`:""}</button>`;
   $("#cseg2").innerHTML = [1,2,3].map(l=>chip("data-cacc",l,LV[l],CF.acc.has(l),sig(l,11))).join("");
   $("#cseg3").innerHTML = DRIVES.map(([v,l])=>chip("data-cdrive",v,l,CF.drive===v)).join("");
   $("#cseg4").innerHTML = chip("data-ctog","nopermit","Ohne Genehmigungspflicht",CF.nopermit)+chip("data-ctog","fav","Gemerkt",CF.fav);
