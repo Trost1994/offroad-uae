@@ -1353,9 +1353,12 @@ function logHTML(){ const dr=R.filter(r=>isDone(r.id)), ds=dr.filter(r=>r.cat===
     ${BKO?`<textarea id="bkin" rows="4" style="width:100%;margin-top:10px;border-radius:12px;border:0;background:var(--sub);color:var(--ink);padding:10px;font:13px/1.4 var(--cond)" placeholder="Backup hier einfügen"></textarea><button class="btn p full sm" style="margin-top:8px" data-act="bkapply">${ic("check")}Übernehmen (wird zusammengeführt)</button>`:""}</div>`;
   return h; }
 const routeOpts = sel => [1,2,3].map(l=>`<optgroup label="${LV[l]}">${R.filter(r=>r.lvl===l).map(r=>`<option value="${r.id}"${r.id===sel?" selected":""}>${r.id} ${esc(short(r.name))}</option>`).join("")}</optgroup>`).join("");
-function campOpts(rid,sel){ const r=RID[rid], on=r?r.camps:[], o=c=>`<option value="${c.id}"${c.id===sel?" selected":""}>${c.id} ${esc(c.name)}</option>`;
-  let h=on.length?`<optgroup label="An der Strecke ${r.id}">${on.map(id=>o(CID[id])).join("")}</optgroup>`:"";
-  for(const [g,t] of [[0,"Wüste"],[1,"Berg und Wadi"]]) h+=`<optgroup label="${t}">${C.filter(c=>c.grp===g&&!on.includes(c.id)).map(o).join("")}</optgroup>`; return h; }
+function campOpts(rid,sel){ const r=RID[rid], o=(c,pre="",post="")=>`<option value="${c.id}"${c.id===sel?" selected":""}>${pre}${c.id} ${esc(c.name)}${post}</option>`;
+  if(r){ // with a route: every camp, nearest first – drive time from the end of the route (as in the timeline), then km
+    const tc=(C2.tc||{})[r.id]||{}, e=rEnd(r), est=c=>{ if(tc[c.id]) return tc[c.id]; const d=hav(e[0],e[1],c.lat,c.lng); return [Math.max(5,Math.ceil(d*1.4/50*12)*5),Math.round(d*1.4)]; };
+    const list=C.map(c=>[c,est(c)]).sort((a,b)=>a[1][0]-b[1][0]||a[1][1]-b[1][1]);
+    return `<optgroup label="Nächste zuerst – Fahrzeit ab Ende ${r.id}">${list.map(([c,t])=>o(c,`${fmtDur(t[0])}, ${t[1]} km · `,r.camps.includes(c.id)?" · an der Strecke":"")).join("")}</optgroup>`; }
+  let h=""; for(const [g,t] of [[0,"Wüste"],[1,"Berg und Wadi"]]) h+=`<optgroup label="${t}">${C.filter(c=>c.grp===g).map(c=>o(c)).join("")}</optgroup>`; return h; }
 function renderPlanForm(){ const w=$("#pformw"); if(!w) return;
   w.innerHTML=`<div class="gh" id="p-form" style="margin-top:22px"><h2>${PF.edit?"Tour bearbeiten":"Tour planen"}</h2></div><div class="card pform">
     <div class="frow"><label>Datum<input type="date" id="pf-d" value="${esc(PF.d)}"></label><label>Abfahrt Dubai<input type="time" id="pf-t" step="60" value="${esc(PF.t)}"></label></div>
