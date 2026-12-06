@@ -1047,11 +1047,19 @@ function tripCalc(ds,t,rid,cid){ const r=RID[rid]||null, c=CID[cid]||null; if(!r
   const loc=r?[r.wp[0][1],r.wp[0][2]]:[c.lat,c.lng], sun=sunAt(ds,loc[0],loc[1]), mo=moonAt(ds);
   const du=r?durH(r.dur):{h:0}, multi=!!du.days, dur=multi?0:Math.round((du.h||0)*60), drive=r?r.min:c.min, dep=hm(t), arr=dep+drive, end=arr+dur, buf=c?45:30;
   const offRoute=!!(r&&c&&!r.camps.includes(c.id));
-  return {r,c,loc,sun,mo,du,multi,dur,drive,dep,arr,end,buf,offRoute,latest:sun.set-buf-dur-drive,margin:sun.set-buf-end}; }
+  // drive from the end of the route to the camp: road network (OSRM/OpenStreetMap) plus the stretch off the road, precomputed; else a rough estimate
+  let tc=r&&c?(((C2.tc||{})[r.id]||{})[c.id]||null):null, rough=false;
+  if(r&&c&&!tc){ const e=rEnd(r), d=hav(e[0],e[1],c.lat,c.lng); tc=[Math.max(5,Math.ceil(d*1.4/50*12)*5),Math.round(d*1.4),0]; rough=true; }
+  const toCamp=tc?tc[0]:0, campArr=end+toCamp;
+  return {r,c,loc,sun,mo,du,multi,dur,drive,dep,arr,end,buf,offRoute,toCamp,tcKm:tc?tc[1]:0,tcOff:tc?tc[2]:0,tcSand:!!(tc&&tc[3]),tcRough:rough,campArr,
+    latest:sun.set-buf-dur-drive-toCamp,margin:sun.set-buf-(r&&c?campArr:end)}; }
+// last point of a route (end, else the last waypoint on the line, else its last point)
+const rEnd = r => { const s=r.wp.filter(w=>"swe".includes(w[3])), w=s.length?s[s.length-1]:r.wp[r.wp.length-1]; return [w[1],w[2]]; };
 function shareText(ds,t,rid,cid,note){ const x=tripCalc(ds,t,rid,cid); if(!x) return "";
   const L=[`Offroad-Tour · ${fmtDay(ds,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}`];
   if(x.r) L.push(`Strecke: ${x.r.id} ${x.r.name} (${catName(x.r)} · ${LV[x.r.lvl]} · ${x.r.dur})`);
   L.push(`Abfahrt Dubai: ${fmtMin(x.dep)} · ${x.r?"am Start":"am Camp"} ca. ${fmtMin(x.arr)}`);
+  if(x.r&&x.c&&!x.multi) L.push(`Strecke fertig ca. ${fmtMin(x.end)} · Fahrt zum Camp ca. ${fmtDur(x.toCamp)} (${x.tcKm} km) · am Camp ca. ${fmtMin(x.campArr)}`);
   if(x.r) L.push(`Start: ${gPin(x.loc[0],x.loc[1])}`);
   if(x.c) L.push(`Camp: ${x.c.id} ${x.c.name} – ${gPin(x.c.lat,x.c.lng)}`);
   L.push(`Sonnenuntergang: ${fmtMin(x.sun.set)}${x.multi?"":` · spätestens losfahren: ${fmtMin(x.latest)}`}`);
@@ -1366,7 +1374,8 @@ function renderPlanOut(){ const box=$("#pout"); if(!box) return; const x=tripCal
   ev.push([x.dep,"car","Abfahrt Dubai",`Anfahrt ${fmtDur(x.drive)}, geschätzt ab Zentrum`]);
   if(x.r) ev.push([x.arr,"tire",`Start ${x.r.id}`,esc(x.r.wp[0][0])]);
   if(x.r&&!x.multi) ev.push([x.end,"flag","Strecke geschafft",`Dauer laut Atlas ${esc(x.r.dur)}, gerechnet mit ${fmtDur(x.dur)}`]);
-  if(x.c&&!x.multi) ev.push([x.r?x.end:x.arr,"tent",`Camp ${x.c.id}`,esc(x.c.name)+(x.offRoute?" · liegt nicht an dieser Strecke, Fahrzeit dorthin nicht eingerechnet":"")]);
+  if(x.r&&x.c&&!x.multi) ev.push([x.end,"car",`Fahrt zum Camp ${x.c.id}`,x.tcSand?`ca. ${fmtDur(x.toCamp)} · ${x.tcKm} km querfeldein durch den Sand · geschätzt (Luftlinie + 30 %, 18 km/h)`:`ca. ${fmtDur(x.toCamp)} · ${x.tcKm} km${x.tcOff>=1?`, davon ca. ${x.tcOff} km abseits der Straße`:""}${x.tcRough?" · grob geschätzt (Luftlinie)":" · geschätzt nach OpenStreetMap-Straßennetz"}`]);
+  if(x.c&&!x.multi) ev.push([x.r?x.campArr:x.arr,"tent",`Camp ${x.c.id}`,esc(x.c.name)]);
   if(sd.g2) ev.push([sd.g2,"sun","Goldene Stunde",`bis ${fmtMin(sd.set)}`]);
   ev.push([sd.set,"sunset","Sonnenuntergang",place]);
   ev.push([x.sun.dusk,"moon","Ende der Dämmerung","danach dunkel"]);
@@ -1382,7 +1391,7 @@ function renderPlanOut(){ const box=$("#pout"); if(!box) return; const x=tripCal
   else v=vchip("no",`${fmtHM(-x.margin)} zu spät – spätestens ${fmtMin(x.latest)} losfahren`,"sunset");
   let h=`<div class="pday">${esc(fmtDay(PF.d,{weekday:"long",day:"numeric",month:"long"}))}</div><div class="psub">${x.r?`${x.r.id} ${esc(short(x.r.name))}`:""}${x.r&&x.c?", danach ":""}${x.c?`Camp ${x.c.id}`:""}</div><div style="margin-top:9px">${v}</div>
     <ol class="tl">${tl}</ol>
-    <p class="small mute" style="margin:10px 0 0">${x.multi?"":`Spätester Start für Tageslicht: <b class="cnd" style="color:var(--ink);font-weight:600">${fmtMin(x.latest)}</b> (mit ${x.buf} min Puffer für ${x.c?"den Camp-Aufbau":"den Rückweg zum Asphalt"}).`}</p>`;
+    <p class="small mute" style="margin:10px 0 0">${x.multi?"":`Spätester Start für Tageslicht: <b class="cnd" style="color:var(--ink);font-weight:600">${fmtMin(x.latest)}</b> (${x.r&&x.c?`inkl. ${fmtDur(x.toCamp)} Fahrt zum Camp, `:""}mit ${x.buf} min Puffer für ${x.c?"den Camp-Aufbau":"den Rückweg zum Asphalt"}).`}</p>`;
   h+=`<div class="card"><div class="lm">${moonSVG(x.mo.phase,x.mo.frac)}<div><b style="font-weight:600">${moonName(x.mo.phase)} · ${Math.round(x.mo.frac*100)} %</b><div class="small ${sky[0]}">${sky[1]}</div></div></div>
     <div style="margin-top:12px">${vchip(sea[0],sea[1],sea[0]==="ok"?"check":"sun")}</div></div>`;
   if(fu) h+=`<div class="card"><h3>Tanken vor dem Start</h3><div class="wp" style="padding-bottom:0"><span class="plt">${ic("fuel",' style="width:16px;height:16px;stroke-width:1.8"')}</span><div class="m"><b>${esc(fu.n)}</b><span>${fmtKm(fu.km)} km Luftlinie vom ${x.r?"Start":"Camp"} · nächste Tankstelle laut OpenStreetMap</span></div>${ext(gNav(fu.lat,fu.lng),"ib p",ic("nav"),"Navigation zur Tankstelle")}</div></div>`;
