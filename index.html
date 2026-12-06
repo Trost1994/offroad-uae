@@ -908,7 +908,7 @@ const LE=(()=>{ let W=null, jid=0, dead=false; const wait={}, ready={}, loading=
     if(!loading[name]) loading[name]=decode(name,q).then(g=>{ W.postMessage({t:"dem",id:name,w:g.w,h:g.h,data:g.d},[g.d.buffer]); ready[name]=1; }).catch(e=>{ delete loading[name]; throw e; });
     return loading[name]; }
   function run(o){ return new Promise((ok,no)=>{ if(!worker()) return no(new Error("worker")); const id=++jid; wait[id]={ok,no}; W.postMessage({t:"go",jid:id,...o}); }); }
-  return {ensure,run}; })();
+  return {ensure,run,bytes}; })();
 const DEMKEY = PWA && typeof DK!=="undefined" ? DK : null;
 // relief exaggeration by height range: flat dune fields need more to read as relief
 const exagFor = (lo,hi) => { const r=hi-lo; return r<150?2.4:r<400?1.8:1.4; };
@@ -933,18 +933,35 @@ function paint(cv,v){ if(!cv||!v) return; const cw=cv.clientWidth||v.w, ch=cv.cl
   if(v.bmp instanceof ImageData) g.putImageData(v.bmp,-sx,-sy); else g.drawImage(v.bmp,sx,sy,sw,sh,0,0,sw,sh); cv.classList.add("on"); }
 const DEMOF = id => { let d=C2.dem[id]; if(d&&d.ref) return {...C2.dem[d.ref],name:d.ref,ref:d.ref}; return d?{...d,name:id}:null; };
 const ctrOf = o => { const k=kindOf(o); if(k==="c") return [o.lat,o.lng]; const w=o.wp[0]; return [w[1],w[2]]; };
-// thumbnails: one queue, rendered in list order
+// thumbnails: satellite picture of the area (Sentinel-2 cloudless 2023, EOX) with the route drawn in; one queue, in list order
+const SATC=new Map();   // id -> ImageBitmap, most recently used last
+async function satBmp(id){ let b=SATC.get(id); if(b){ SATC.delete(id); SATC.set(id,b); return b; }
+  const buf=await LE.bytes("sat_"+id); b=await createImageBitmap(new Blob([buf],{type:"image/webp"}));
+  SATC.set(id,b); while(SATC.size>48){ const k=SATC.keys().next().value, o=SATC.get(k); SATC.delete(k); try{ o&&o.close&&o.close(); }catch(_){} } return b; }
+function drawThumb(cv,id,bmp){ const t=C2.th.items[id], o=OBJ(id); if(!t||!o) return;
+  const dpr=Math.min(3,window.devicePixelRatio||1), cw=Math.max(8,Math.round((cv.clientWidth||64)*dpr)), ch=Math.max(8,Math.round((cv.clientHeight||64)*dpr));
+  if(cv.width!==cw||cv.height!==ch){ cv.width=cw; cv.height=ch; } const g=cv.getContext("2d");
+  const S=bmp.width, ar=cw/ch; let sw=S, sh=S, sx=0, sy=0; if(ar>1){ sh=S/ar; sy=(S-sh)/2; } else if(ar<1){ sw=S*ar; sx=(S-sw)/2; }
+  g.drawImage(bmp,sx,sy,sw,sh,0,0,cw,ch);
+  const [l0,a0,l1,a1]=t.bb, k=cw/sw, u=dpr*Math.min(1.4,Math.max(.8,Math.min(cw,ch)/dpr/64));   // marks scale gently with the picture size
+  const X=lng=>((lng-l0)/(l1-l0)*S-sx)*k, Y=lat=>((myN(lat)-myN(a1))/(myN(a0)-myN(a1))*S-sy)*k;
+  const cs=getComputedStyle(document.documentElement), kind=kindOf(o), col=kind==="r"?(cs.getPropertyValue("--l"+o.lvl).trim()||"#1B2230"):"#1B2230";
+  const dot=(x,y,r,fill,ring,rw)=>{ g.beginPath(); g.arc(x,y,r,0,7); g.fillStyle=fill; g.fill(); g.lineWidth=rw; g.strokeStyle=ring; g.stroke(); };
+  if(kind==="c"){ const x=X(o.lng), y=Y(o.lat), s=6.5*u; g.beginPath(); g.moveTo(x,y-s); g.lineTo(x+s*1.05,y+s*.72); g.lineTo(x-s*1.05,y+s*.72); g.closePath();
+    g.lineJoin="round"; g.lineWidth=2.4*u; g.strokeStyle="#FFFFFF"; g.stroke(); g.fillStyle=col; g.fill(); }
+  else { const pts=linePts(o).map(([w])=>[X(w[2]),Y(w[1])]);
+    if((kind==="h"||o.line)&&pts.length>1){ g.lineJoin="round"; g.lineCap="round"; g.beginPath(); pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
+      g.setLineDash([]); g.lineWidth=5*u; g.strokeStyle="rgba(255,255,255,.92)"; g.stroke(); if(kind==="h") g.setLineDash([3.2*u,2.6*u]); g.lineWidth=2.8*u; g.strokeStyle=col; g.stroke(); g.setLineDash([]);
+      dot(pts[0][0],pts[0][1],3.7*u,col,"#FFFFFF",1.7*u); const e=pts[pts.length-1]; dot(e[0],e[1],3.2*u,"#FFFFFF",col,1.9*u); }
+    else for(const w of o.wp.filter(w=>w[3]==="p"||w[3]==="s")) dot(X(w[2]),Y(w[1]),3.6*u,col,"#FFFFFF",1.7*u); }
+  cv.dataset.done=id+UIMODE; cv.classList.add("on"); }
 const TQ=[]; let tqRun=false;
-function thumbs(root){ (root||document).querySelectorAll("canvas[data-th]").forEach(cv=>{ const id=cv.dataset.th, t=C2.th.items[id]; if(!t) return;
-    const hit=LCACHE.get("th:"+id), o=OBJ(id); if(!o) return; const [lat,lng]=ctrOf(o);
-    if(hit&&hit.k===LKEY(lightFor(lat,lng))){ paint(cv,hit); return; }
-    TQ.push(cv); });
+function thumbs(root){ (root||document).querySelectorAll("canvas[data-th]").forEach(cv=>{ const id=cv.dataset.th; if(!C2.th.items[id]||!OBJ(id)||cv.dataset.done===id+UIMODE) return;
+    const b=SATC.get(id); if(b){ drawThumb(cv,id,b); return; } if(!TQ.includes(cv)) TQ.push(cv); });
   if(!tqRun) tqNext(); }
 async function tqNext(){ const cv=TQ.shift(); if(!cv){ tqRun=false; return; } tqRun=true;
-  try{ if(cv.isConnected){ const id=cv.dataset.th, t=C2.th.items[id], s=C2.th.s, o=OBJ(id), [lat,lng]=ctrOf(o), x=(t.i%C2.th.cols)*s, y=Math.floor(t.i/C2.th.cols)*s;
-      const v=await lit("thumbs",{ck:"th:"+id,lat,lng,q:C2.th.q,crop:[x,y,s,s],f:2,cell:t.cell,pal:t.pal,exag:exagFor(t.lo,t.hi),soft:8});
-      document.querySelectorAll(`canvas[data-th="${id}"]`).forEach(c=>paint(c,v)); } }
-  catch(e){ console.warn("Licht:",e&&e.message); TQ.length=0; tqRun=false; return; }
+  try{ if(cv.isConnected){ const id=cv.dataset.th, b=await satBmp(id); document.querySelectorAll(`canvas[data-th="${id}"]`).forEach(c=>drawThumb(c,id,b)); } }
+  catch(e){ console.warn("Satellitenbild:",e&&e.message); }
   setTimeout(tqNext,0); }
 const thumbEl = (id,cls="thumb") => `<canvas class="${cls}" data-th="${id}" width="2" height="2" aria-hidden="true"></canvas>`;
 
@@ -1139,6 +1156,7 @@ function carCard(){ const c=carGet();
 function carSet(){ if(!navigator.geolocation){ say("GPS nicht verfügbar"); return; } say("Suche GPS …");
   navigator.geolocation.getCurrentPosition(p=>{ const c={lat:p.coords.latitude,lng:p.coords.longitude,t:Date.now()}; try{ localStorage.setItem(CARK,JSON.stringify(c)); }catch(_){} ME={lat:c.lat,lng:c.lng,acc:Math.min(p.coords.accuracy||50,5000),t:Date.now()}; say("Auto-Position gemerkt"); if(view==="home") renderHome(); },
     e=>say(e.code===1?"Standort nicht erlaubt – in den iOS-Einstellungen freigeben":"Kein GPS-Signal. Geh ins Freie oder warte 30 Sekunden."),{enableHighAccuracy:true,timeout:30000,maximumAge:5000}); }
+const SATSRC=`<p class="src">Vorschaubilder: Sentinel-2 cloudless 2023 © EOX, enthält modifizierte Copernicus-Sentinel-Daten (CC BY-NC-SA 4.0).</p>`;
 
 /* ---------- Entdecken: filters ---------- */
 const F = {cat:"all", lv:new Set([1,2,3]), drive:0, camp:false, lc:false, todo:false, fav:false, q:"", sort:"num", today:false};
@@ -1182,7 +1200,7 @@ function renderRoutes(){
       h+=`<div class="gh" style="margin-top:20px"><h2 style="display:flex;align-items:center;gap:8px">${sig(l,13)}${LV[l]}</h2><span>${g.length}</span></div>`+g.map(x=>routeRow(x[0])).join(""); } }
   else { const g=F.sort==="num"?rs:[...rs].sort(F.sort==="late"?byLate:F.sort==="drive"?(a,b)=>a[0].min-b[0].min||a[0].lvl-b[0].lvl:(a,b)=>a[0].name.localeCompare(b[0].name,"de")); h=g.map(x=>routeRow(x[0])).join(""); }
   h+=`<div class="two" style="margin-top:18px"><button class="btn s sm" data-act="rmap"${rs.length?"":" disabled"}>${ic("karte")}Auf Karte</button><button class="btn s sm" data-goto="info:i-legend">${ic("infos")}Legende</button></div>`;
-  $("#rlist").innerHTML=h; thumbs($("#rlist")); }
+  $("#rlist").innerHTML=h+(rs.length?SATSRC:""); thumbs($("#rlist")); }
 function renderCamps(){
   $("#csw").innerHTML=exSwitch("camps"); renderCampFilters();
   const LD=LDAY(); let cs=C.filter(cMatch).map(c=>[c,lstate(c,LD)]); if(CF.today) cs=cs.filter(([c,s])=>s.fits);
@@ -1193,7 +1211,7 @@ function renderCamps(){
   $("#cinfo").innerHTML=`<span>${SLC[CF.sort]}${LD!==uaeToday()?", Zeiten für morgen":""}</span><span>${cs.length} Camps</span>`;
   let h=cs.length?cs.map(x=>campRow(x[0])).join(""):`<p class="empty">Kein Camp passt. Filter lockern oder Suche leeren.</p>`;
   h+=`<div class="two" style="margin-top:18px"><button class="btn s sm" data-act="cmap"${cs.length?"":" disabled"}>${ic("karte")}Auf Karte</button><button class="btn s sm" data-goto="info:i-rules">${ic("rules")}Regeln</button></div>
-    <p class="src">„Start bis“ = späteste Abfahrt in Dubai, um 45 Minuten vor Sonnenuntergang am Camp zu sein – Zeit zum Aufbauen im Hellen.</p>`;
+    <p class="src">„Start bis“ = späteste Abfahrt in Dubai, um 45 Minuten vor Sonnenuntergang am Camp zu sein – Zeit zum Aufbauen im Hellen.</p>${SATSRC}`;
   $("#clist").innerHTML=h; thumbs($("#clist")); }
 
 /* ---------- detail: terrain header in today's light, sheet with light window ---------- */
@@ -1443,7 +1461,7 @@ function renderInfo(){
     <div class="rule"><b>Datenqualität</b>A = offiziell/aktuell (2024–2026) · B = Buch (Nov. 2025) oder aktueller Bericht · C = ältere Einzelquelle, vor Ort prüfen.</div></div>`;
   h+=`<h2>Quellen</h2><div class="card small"><ul class="srcl">${A.sources.map(s=>`<li>${/^https:\/\//.test(s[1])?`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}</li>`).join("")}</ul></div>
   ${PWA?`<div class="card small"><b style="font-weight:600">Offline-App</b><p style="margin:6px 0 10px">Läuft ohne Netz vom Home-Bildschirm. Updates lädt sie automatisch, sobald sie mit Internet geöffnet wird.</p><button class="btn s full sm" data-act="lock">Auf diesem Gerät sperren</button></div>`:""}
-  <p class="src">Grundkarte: © OpenStreetMap-Mitwirkende (ODbL), über Overture Maps Foundation (Release 2026-11-18) · Relief und Geländebilder: AWS Terrain Tiles (SRTM u. a.) · Kartenbibliothek MapLibre GL JS 5.24.1 · Schrift IBM Plex (SIL Open Font License).</p>
+  <p class="src">Grundkarte: © OpenStreetMap-Mitwirkende (ODbL), über Overture Maps Foundation (Release 2026-11-18) · Relief und Geländebilder: AWS Terrain Tiles (SRTM u. a.) · Vorschaubilder: Sentinel-2 cloudless 2023 © EOX IT Services GmbH, enthält modifizierte Copernicus-Sentinel-Daten 2023 (CC BY-NC-SA 4.0; zugeschnitten, Strecken eingezeichnet) · Kartenbibliothek MapLibre GL JS 5.24.1 · Schrift IBM Plex (SIL Open Font License).</p>
   <p class="src">Daten identisch mit Atlas-PDF, GPX und KML · Stand Dezember 2026 · ${R.length} Strecken, ${C.length} Camps, ${R.reduce((s,r)=>s+r.wp.length,0)} Wegpunkte.</p>`;
   $("#infow").innerHTML=h; thumbs($("#infow"));
 }
