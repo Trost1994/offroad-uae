@@ -395,6 +395,42 @@ ul.srcl li{margin:6px 0}
 .tabs button svg.i{width:25px;height:25px}
 .tabs button[aria-current=page]{color:var(--acc);font-weight:600}
 .tabs button[aria-current=page]::before{content:"";position:absolute;top:3px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
+/* Fotos vor Ort */
+.phs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px -20px 10px;padding:0 20px;scroll-padding:0 20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.phs::-webkit-scrollbar{display:none}
+.ph{position:relative;flex:0 0 auto;width:min(74vw,320px);aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--sub);scroll-snap-align:start;padding:0;border:0;cursor:zoom-in}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s}
+.ph img[src]{opacity:1}
+.ph.err::after{content:"Foto nicht geladen";position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.phd{position:absolute;left:8px;bottom:8px;background:rgba(16,20,27,.74);color:#fff;font:600 12px/1 var(--sans);padding:5px 7px;border-radius:7px}
+.phs.mini{margin:6px -16px 2px;padding:0 16px;scroll-padding:0 16px}
+.phs.mini .ph{width:136px;border-radius:11px}
+.phs.mini .phd{left:6px;bottom:6px;font-size:11px;padding:4px 6px}
+.phmini{margin:0 0 14px}
+.phmini+.phmini{margin-top:-4px}
+.phh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.phh b{font-weight:600;font-size:14px}
+.phh a.lnk{display:inline-flex;align-items:center;gap:5px;font:600 14px/1 var(--sans);color:var(--acc);text-decoration:none;white-space:nowrap;padding:8px 0}
+.phh a.lnk svg.i{width:16px;height:16px}
+.phv{position:fixed;inset:0;z-index:65;background:#10141B;color:#fff;display:flex;flex-direction:column}
+.phv[hidden]{display:none}
+.phtop{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 8px) 12px 6px 20px;min-height:52px;font:600 14px/1 var(--sans);color:#C9CED8}
+.phstage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
+.phstage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.phb{width:46px;height:46px;border-radius:23px;border:0;background:rgba(255,255,255,.13);color:#fff;display:grid;place-items:center;cursor:pointer}
+.phb svg.i{width:24px;height:24px}
+.phb.pv,.phb.nx{position:absolute;top:50%;transform:translateY(-50%)}
+.phb.pv{left:10px}.phb.nx{right:10px}
+.phv.one .phb.pv,.phv.one .phb.nx{display:none}
+.phcap{padding:12px 20px calc(env(safe-area-inset-bottom) + 18px);font-size:13.5px;line-height:1.45;color:#C9CED8;max-width:720px}
+.phcap b{display:block;color:#fff;font-weight:600;font-size:15px;margin-bottom:4px}
+.phcap span{display:block}
+.phcap a{color:#F2B48C}
+.phb:focus-visible,.phcap a:focus-visible,.ph:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+html.phlock,html.phlock body{overflow:hidden}
+.k .phc{display:inline-flex;align-items:center;gap:3px;color:var(--mute);font-weight:500}
+.k .phc svg.i{width:13px;height:13px}
+@media(hover:hover){.phb:hover{background:rgba(255,255,255,.22)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(min-width:760px){.pk{flex-basis:290px}}
 </style>
@@ -708,6 +744,10 @@ const I = {
  tent:'<path d="M3 19.5 12 5l9 14.5z"/><path d="m12 19.5-2.8-5.2h5.6z"/>',
  moon:'<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>',
  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+ cam:'<path d="M3.8 8.3h3.4l1.7-2.6h6.2l1.7 2.6h3.4v10.4H3.8z"/><circle cx="12" cy="13.3" r="3.3"/>',
+ close:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+ chl:'<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
+ chr:'<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
  nav:'<path d="M12 3.5 19 20l-7-3.6L5 20z"/>',
  sunrise:'<path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 9V5M9.8 7 12 4.8 14.2 7"/>',
  sunset:'<path d="M3 18h18"/><path d="M7 18a5 5 0 0 1 10 0"/><path d="M12 4.8V9M9.8 6.8 12 9l2.2-2.2"/>',
@@ -1025,14 +1065,15 @@ const vchip = (k,t,i) => `<span class="vd ${k}">${ic(i)}${t}</span>`;
 /* ---------- list rows ---------- */
 function stBits(id){ const f=isFav(id), d=isDone(id); if(!f&&!d) return ""; return `<span class="stx">${f?`<svg class="i" viewBox="0 0 24 24" role="img" aria-label="Gemerkt">${I.mark}</svg>`:""}${d?`<svg class="i" viewBox="0 0 24 24" role="img" aria-label="${CID[id]?"Übernachtet":HID[id]?"Gewandert":"Gefahren"} ${fmtDate(doneAt(id))}">${I.check}</svg>`:""}</span>`; }
 const durShort = s => String(s).replace("Halber Tag bis ganzer Tag","½–1 Tag").replace("Halber Tag","½ Tag").replace("Ganzer Tag","1 Tag").replace("Tagestour","1 Tag").replace(" + Camp"," + Camp");
+const phCount = id => { const n=((C2.ph||{})[id]||[]).length; return n?`<span class="phc" title="${n} ${n===1?"Foto":"Fotos"} vor Ort">${ic("cam")}${n}</span>`:""; };
 function routeRow(r,sm){ const st=lstate(r);
-  return `<button class="row${sm?" sm":""}" data-open="r:${r.id}">${thumbEl(r.id)}<div><div class="k">${sig(r.lvl,10)}${r.id}<span>${sm?esc(r.drive)+" Anfahrt":LV[r.lvl]+(r.cat==="rock"?" · Fels":" · Sand")}</span>${stBits(r.id)}</div>
+  return `<button class="row${sm?" sm":""}" data-open="r:${r.id}">${thumbEl(r.id)}<div><div class="k">${sig(r.lvl,10)}${r.id}<span>${sm?esc(r.drive)+" Anfahrt":LV[r.lvl]+(r.cat==="rock"?" · Fels":" · Sand")}</span>${phCount(r.id)}${stBits(r.id)}</div>
     <div class="nm">${esc(short(r.name))}</div>${sm?"":`<div class="mt">${AR(r.id)?`<span class="ar">${esc(AR(r.id))}</span>`:""}<span>${ic("car")}${esc(r.drive)}</span><span>${ic("clock")}${esc(durShort(r.dur))}</span></div>`}</div>${ltHTML(st)}</button>`; }
 function campRow(c,sm){ const st=lstate(c);
-  return `<button class="row${sm?" sm":""}" data-open="c:${c.id}">${thumbEl(c.id)}<div><div class="k">${ic("tent",' style="width:12px;height:12px;stroke-width:2"')}${c.id}<span>${esc(c.type)}</span>${stBits(c.id)}</div>
+  return `<button class="row${sm?" sm":""}" data-open="c:${c.id}">${thumbEl(c.id)}<div><div class="k">${ic("tent",' style="width:12px;height:12px;stroke-width:2"')}${c.id}<span>${esc(c.type)}</span>${phCount(c.id)}${stBits(c.id)}</div>
     <div class="nm">${esc(c.name)}</div>${sm?"":`<div class="mt">${AR(c.id)?`<span class="ar">${esc(AR(c.id))}</span>`:""}<span>${ic("car")}${esc(c.drive)}</span><span class="${c.legal[0]==="ok"?"ok":c.legal[0]==="no"?"no":c.legal[0]==="warn"?"wa":""}">${LEGAL[c.legal[0]]}</span></div>`}</div>${ltHTML(st)}</button>`; }
 function hikeRow(h,sm){ const st=lstate(h);
-  return `<button class="row${sm?" sm":""}" data-open="h:${h.id}">${thumbEl(h.id)}<div><div class="k">${ic("walk",' style="width:12px;height:12px;stroke-width:2"')}${h.id}<span>Wanderung</span>${stBits(h.id)}</div>
+  return `<button class="row${sm?" sm":""}" data-open="h:${h.id}">${thumbEl(h.id)}<div><div class="k">${ic("walk",' style="width:12px;height:12px;stroke-width:2"')}${h.id}<span>Wanderung</span>${phCount(h.id)}${stBits(h.id)}</div>
     <div class="nm">${esc(h.name)}</div>${sm?"":`<div class="mt">${AR(h.id)?`<span class="ar">${esc(AR(h.id))}</span>`:""}<span>${ic("car")}${esc(h.drive)}</span><span>${esc(h.len)}</span></div>`}</div>${ltHTML(st)}</button>`; }
 const rowFor = (o,sm) => o.wp&&o.cat ? routeRow(o,sm) : o.wp ? hikeRow(o,sm) : campRow(o,sm);
 
@@ -1273,7 +1314,7 @@ function routeDetail(r){
     ${profile(r.id)?`<div class="prof">${profile(r.id)}</div>`:""}
     <div class="cta">${ext(gNav(st[1],st[2]),"btn p",ic("nav")+(one?"Navigation starten":"Zum Start navigieren"))}<button class="btn s" data-fav="${r.id}" aria-pressed="${isFav(r.id)}" aria-label="${isFav(r.id)?"Aus Merkliste entfernen":"Merken"}">${ic("mark")}</button></div>
     <p class="lead">${esc(r.txt)}</p>
-    <div class="two"><button class="btn s sm" data-act="dmap">${ic("karte")}Auf Karte</button><button class="btn s sm" data-plan="r:${r.id}">${ic("cal")}Tour planen</button></div>`;
+    <div class="two"><button class="btn s sm" data-act="dmap">${ic("karte")}Auf Karte</button><button class="btn s sm" data-plan="r:${r.id}">${ic("cal")}Tour planen</button></div>${photosHTML(r)}`;
   if(L.length) h+=`<div class="sec"><h2>In Google Maps</h2><div class="legs">${L.map((seg,k)=>ext(gRoute(seg.map(([w])=>w)),"btn s full",ic("route")+(L.length===1?`Ganze Strecke, ${seg.length} Punkte`:`Teil ${k+1}: Wegpunkt ${seg[0][1]+1} bis ${seg[seg.length-1][1]+1}`))).join("")}</div>
     <p class="small mute" style="margin:10px 0 0">Google routet nur über bekannte Straßen und Pisten – im Gelände den Wegpunkten folgen. Pro Link höchstens drei Zwischenstopps${L.length>1?", daher in Teilen":""}.</p></div>`;
   h+=`<div class="sec"><h2>Wegpunkte</h2>${r.wp.map((w,i)=>wpRow(w,i)).join("")}<button class="btn s full sm" style="margin-top:10px" data-copy="${esc(allCoords(r))}">${ic("copy")}Alle Koordinaten kopieren</button></div>`;
@@ -1295,7 +1336,7 @@ function campDetail(c){
     <div class="cta">${ext(gNav(c.lat,c.lng),"btn p",ic("nav")+"Navigation starten")}<button class="btn s" data-fav="${c.id}" aria-pressed="${isFav(c.id)}" aria-label="${isFav(c.id)?"Aus Merkliste entfernen":"Merken"}">${ic("mark")}</button></div>
     <p class="lead">${esc(c.txt)}</p><div>${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`;
   if(c.flood) h+=`<div class="alert"><b>Wadi-Lage:</b> bei Regenprognose nicht hier campen – Sturzflutgefahr.</div>`;
-  h+=`<div class="two"><button class="btn s sm" data-act="dmap">${ic("karte")}Auf Karte</button><button class="btn s sm" data-plan="c:${c.id}">${ic("cal")}Tour planen</button></div>`;
+  h+=`<div class="two"><button class="btn s sm" data-act="dmap">${ic("karte")}Auf Karte</button><button class="btn s sm" data-plan="c:${c.id}">${ic("cal")}Tour planen</button></div>`+photosHTML(c);
   h+=`<div class="sec"><h2>Koordinaten</h2><div class="wp"><span class="plt">${ic("tent",' style="width:16px;height:16px;stroke-width:2"')}</span><div class="m"><b>${esc(c.name)}</b><button class="co" data-copy="${f6(c.lat)}, ${f6(c.lng)}">${f6(c.lat)}, ${f6(c.lng)}</button></div>${ext(gNav(c.lat,c.lng),"ib p",ic("nav"),"Navigation zum Camp")}${ext(gPin(c.lat,c.lng),"ib",ic("pin"),"Camp in Google Maps zeigen")}</div></div>`;
   h+=`<div class="sec"><h2>Fakten</h2><dl class="facts"><div><dt>Rechtslage (${esc(c.emi)})</dt><dd class="${c.legal[0]==="ok"?"ok":c.legal[0]==="no"?"no":c.legal[0]==="warn"?"wa":""}">${esc(c.legal[1])}</dd></div><div><dt>Zufahrt</dt><dd>${LV[c.access]} (${LVF[c.access]})</dd></div><div><dt>Platz</dt><dd>${esc(c.cap)}</dd></div><div><dt>Region</dt><dd>${esc(c.region)}</dd></div></dl></div>`;
   const rs=c.route_ids.map(id=>RID[id]);
@@ -1311,7 +1352,7 @@ function hikeDetail(hk){
     ${lightWindow(hk)}
     <div class="facts3"><div><b>${esc(hk.drive)}</b><span>Anfahrt, ${hk.km} km</span></div><div><b style="font-size:16px;white-space:normal">${esc(hk.len)}</b><span>Länge</span></div><div><b>${elev(hk.id)||"–"}</b><span>Höhe</span></div></div>
     <div class="cta">${ext(gNav(st[1],st[2]),"btn p",ic("nav")+"Zum Start navigieren")}<button class="btn s" data-fav="${hk.id}" aria-pressed="${isFav(hk.id)}" aria-label="Merken">${ic("mark")}</button></div>
-    <p class="lead">${esc(hk.txt)}</p><p class="small"><b style="font-weight:600">Anfahrt:</b> ${esc(hk.car)}</p>`;
+    <p class="lead">${esc(hk.txt)}</p><p class="small"><b style="font-weight:600">Anfahrt:</b> ${esc(hk.car)}</p>${photosHTML(hk)}`;
   if(hk.warn.length) h+=`<div class="alert"><b>Achtung</b><ul class="pl">${hk.warn.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
   h+=`<div class="sec"><h2>Wegpunkte</h2>${hk.wp.map((w,i)=>wpRow(w,i)).join("")}<button class="btn s full sm" style="margin-top:10px" data-copy="${esc(hk.wp.map((w,i)=>`${hk.id}-${i+1} ${w[0]}: ${f6(w[1])}, ${f6(w[2])}`).join("\n"))}">${ic("copy")}Alle Koordinaten kopieren</button>${ext(gPin(end[1],end[2]),"btn s full sm",ic("pin")+"Ziel in Google Maps")}</div>`;
   if(hk.combo_ids.length) h+=`<div class="sec"><h2>Passt zu</h2>${hk.combo_ids.map(id=>routeRow(RID[id])).join("")}</div>`;
@@ -1325,7 +1366,7 @@ function hikeOverlay(hk,u){ let h=""; const pts=hk.wp.filter(w=>"swe".includes(w
 function renderDetail(){ if(!detail) return; const v=$("#v-detail"), o=OBJ(detail.id); if(!o) return;
   v.innerHTML = detail.t==="r"?routeDetail(o):detail.t==="h"?hikeDetail(o):campDetail(o);
   const d=DEMOF(o.id); if(d){ const old=LCACHE.get("dh:"+d.name); if(old) paint($("#v-detail .dh canvas"),old); headerPaint(o); }
-  thumbs(v); dbarSolid(); }
+  thumbs(v); phLoad(v); dbarSolid(); }
 function dbarSolid(){ const b=$("#dbar"); if(!b||view!=="detail") return; const dh=$("#v-detail .dh"), lim=(dh?dh.offsetHeight:200)-70; b.classList.toggle("solid",scrollY>lim); }
 addEventListener("scroll",()=>{ if(view==="detail") dbarSolid(); },{passive:true});
 async function shareObj(o){ const k=kindOf(o), [lat,lng]=ctrOf(o), title=`${o.id} ${short(o.name)}`;
@@ -1392,14 +1433,14 @@ function renderPlanOut(){ const box=$("#pout"); if(!box) return; const x=tripCal
   if(x.multi) v=vchip("in","Mehrtägige Tour – Licht gilt für den Starttag","clock");
   else if(x.margin>=0) v=vchip("ok",`${x.c?"Camp erreicht":"Strecke fertig"} ${fmtHM(x.margin+x.buf)} vor Sonnenuntergang`,"check");
   else v=vchip("no",`${fmtHM(-x.margin)} zu spät – spätestens ${fmtMin(x.latest)} losfahren`,"sunset");
-  let h=`<div class="pday">${esc(fmtDay(PF.d,{weekday:"long",day:"numeric",month:"long"}))}</div><div class="psub">${x.r?`${x.r.id} ${esc(short(x.r.name))}`:""}${x.r&&x.c?", danach ":""}${x.c?`Camp ${x.c.id}`:""}</div><div style="margin-top:9px">${v}</div>
+  let h=(x.c?photosMini(x.c,`Camp ${x.c.id} – so sieht es aus`):"")+(x.r?photosMini(x.r,`Strecke ${x.r.id}`):"")+`<div class="pday">${esc(fmtDay(PF.d,{weekday:"long",day:"numeric",month:"long"}))}</div><div class="psub">${x.r?`${x.r.id} ${esc(short(x.r.name))}`:""}${x.r&&x.c?", danach ":""}${x.c?`Camp ${x.c.id}`:""}</div><div style="margin-top:9px">${v}</div>
     <ol class="tl">${tl}</ol>
     <p class="small mute" style="margin:10px 0 0">${x.multi?"":`Spätester Start für Tageslicht: <b class="cnd" style="color:var(--ink);font-weight:600">${fmtMin(x.latest)}</b> (${x.r&&x.c?`inkl. ${fmtDur(x.toCamp)} Fahrt zum Camp, `:""}mit ${x.buf} min Puffer für ${x.c?"den Camp-Aufbau":"den Rückweg zum Asphalt"}).`}</p>`;
   h+=`<div class="card"><div class="lm">${moonSVG(x.mo.phase,x.mo.frac)}<div><b style="font-weight:600">${moonName(x.mo.phase)} · ${Math.round(x.mo.frac*100)} %</b><div class="small ${sky[0]}">${sky[1]}</div></div></div>
     <div style="margin-top:12px">${vchip(sea[0],sea[1],sea[0]==="ok"?"check":"sun")}</div></div>`;
   if(fu) h+=`<div class="card"><h3>Tanken vor dem Start</h3><div class="wp" style="padding-bottom:0"><span class="plt">${ic("fuel",' style="width:16px;height:16px;stroke-width:1.8"')}</span><div class="m"><b>${esc(fu.n)}</b><span>${fmtKm(fu.km)} km Luftlinie vom ${x.r?"Start":"Camp"} · nächste Tankstelle laut OpenStreetMap</span></div>${ext(gNav(fu.lat,fu.lng),"ib p",ic("nav"),"Navigation zur Tankstelle")}</div></div>`;
   h+=`<div class="pacts"><button class="btn p wide" data-pact="save">${ic("check")}${PF.edit?"Änderungen speichern":"Tour speichern"}</button><button class="btn s sm" data-pact="share">${ic("share")}Text kopieren</button>${ext(gNav(x.loc[0],x.loc[1]),"btn s sm",ic("nav")+(x.r?"Zum Start":"Zum Camp"))}<button class="btn s sm" data-pact="map">${ic("karte")}Auf Karte</button><button class="btn s sm" data-pact="reset">${PF.edit?"Abbrechen":"Zurücksetzen"}</button></div>`;
-  box.innerHTML=h; }
+  box.innerHTML=h; phLoad(box); }
 function packHTML(t){ return `<div class="pack">${A.checklist.map(([g,xs],gi)=>`<div class="lab">${esc(g)}</div>${xs.map((x,i)=>{ const k=gi+"-"+i, on=t.ck.includes(k); return `<button class="ck" role="checkbox" aria-checked="${on}" data-ck="${t.id}|${k}"><i></i><span>${esc(x)}</span></button>`; }).join("")}`).join("")}</div>`; }
 const packTotal = () => A.checklist.reduce((s,g)=>s+g[1].length,0);
 function tripCard(t,past){ const r=t.r?BYKEY[t.r]:null, c=t.c?BYKEY[t.c]:null, x=tripCalc(t.d,t.t,r&&r.id,c&&c.id), n=dayDiff(uaeToday(),t.d);
@@ -1439,6 +1480,7 @@ function tripAct(a,id){ const t=S.trips.find(x=>x.id===id); if(!t) return;
 const refs = t => esc(t).replace(/\b([SRCH]\d{2})\b/g,(m,id)=>RID[id]||CID[id]||HID[id]?`<button class="ref" data-open="${id[0]==="C"?"c":id[0]==="H"?"h":"r"}:${id}">${id}</button>`:m);
 const CHEAT="https://claude.ai/artifact/LQgWniZ9xZdBm5PyLxufep";
 const cheatLink=(cls,inner)=>PWA?`<button class="${cls}" data-act="cheat">${inner}</button>`:`<a class="${cls}" href="${CHEAT}" target="_blank" rel="noopener">${inner}</a>`;
+const phTotal = () => new Set(Object.values(C2.ph||{}).flat().map(p=>p[0])).size;
 function renderInfo(){
   const loc=sunLoc(), sl=lightAt(loc.lat,loc.lng), MN={day:"Tag",golden:"Goldene Stunde",blue:"Blaue Stunde",night:"Nacht"};
   let h=`<div class="ph"><h1>Infos</h1></div>`;
@@ -1472,8 +1514,8 @@ function renderInfo(){
     <div class="rule"><b>Arabische Namen</b>Aus OpenStreetMap/Overture, nur wo ein Ort aus dem Namen im Umkreis von 8 km liegt oder der Name gut bekannt ist.</div>
     <div class="rule"><b>Datenqualität</b>A = offiziell/aktuell (2024–2026) · B = Buch (Nov. 2025) oder aktueller Bericht · C = ältere Einzelquelle, vor Ort prüfen.</div></div>`;
   h+=`<h2>Quellen</h2><div class="card small"><ul class="srcl">${A.sources.map(s=>`<li>${/^https:\/\//.test(s[1])?`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}</li>`).join("")}</ul></div>
-  ${PWA?`<div class="card small"><b style="font-weight:600">Offline-App</b><p style="margin:6px 0 10px">Läuft ohne Netz vom Home-Bildschirm. Updates lädt sie automatisch, sobald sie mit Internet geöffnet wird.</p><button class="btn s full sm" data-act="lock">Auf diesem Gerät sperren</button></div>`:""}
-  <p class="src">Grundkarte: © OpenStreetMap-Mitwirkende (ODbL), über Overture Maps Foundation (Release 2026-11-18) · Relief und Geländebilder: AWS Terrain Tiles (SRTM u. a.) · Vorschaubilder: Sentinel-2 cloudless 2023 © EOX IT Services GmbH, enthält modifizierte Copernicus-Sentinel-Daten 2023 (CC BY-NC-SA 4.0; zugeschnitten, Strecken eingezeichnet) · Kartenbibliothek MapLibre GL JS 5.24.1 · Schrift IBM Plex (SIL Open Font License).</p>
+  ${PWA?`<div class="card small"><b style="font-weight:600">Offline-App</b><p style="margin:6px 0 10px">Läuft ohne Netz vom Home-Bildschirm. Updates lädt sie automatisch, sobald sie mit Internet geöffnet wird.</p><button class="btn s full sm" data-act="lock">Auf diesem Gerät sperren</button>${phTotal()?`<p style="margin:14px 0 10px">Fotos vor Ort lädt die App erst beim Ansehen. Für unterwegs ohne Netz ${phTotal()===1?"das Foto":`alle ${phTotal()} Fotos`} vorab speichern:</p><button class="btn s full sm" data-act="phoff">${ic("cam")}Fotos offline speichern</button>`:""}</div>`:""}
+  <p class="src">Grundkarte: © OpenStreetMap-Mitwirkende (ODbL), über Overture Maps Foundation (Release 2026-11-18) · Relief und Geländebilder: AWS Terrain Tiles (SRTM u. a.) · Vorschaubilder: Sentinel-2 cloudless 2023 © EOX IT Services GmbH, enthält modifizierte Copernicus-Sentinel-Daten 2023 (CC BY-NC-SA 4.0; zugeschnitten, Strecken eingezeichnet) · Fotos vor Ort: Wikimedia Commons, freie Lizenzen; Urheber und Lizenz stehen beim jeweiligen Foto (verkleinert) · Kartenbibliothek MapLibre GL JS 5.24.1 · Schrift IBM Plex (SIL Open Font License).</p>
   <p class="src">Daten identisch mit Atlas-PDF, GPX und KML · Stand Dezember 2026 · ${R.length} Strecken, ${C.length} Camps, ${R.reduce((s,r)=>s+r.wp.length,0)} Wegpunkte.</p>`;
   $("#infow").innerHTML=h; thumbs($("#infow"));
 }
@@ -1840,6 +1882,56 @@ function glTheme(){ const k=isDark(); if(k===themeKey) return; themeKey=k; if(!G
   const re=()=>{ try{ glLoadData(); glDraw(); pinDraw(); measDraw(); meDraw(); }catch(_){ GLM.once("idle",re); } }; re(); }
 setTimeout(()=>{ if(!mapMode && webgl()) loadGL().catch(()=>{}); },1500);
 window.__app={get GLM(){return GLM},get glReady(){return glReady},get sel(){return sel},get mapMode(){return mapMode},get S(){return S},get PF(){return PF},get LIGHT(){return LIGHT},get UIMODE(){return UIMODE},R,RID,mapFocus,tripCalc,lstate,LDAY}; // test hook
+// ---- Fotos vor Ort: frei lizenzierte Fotos (Wikimedia Commons) in der App, alles andere über die Web-Bildersuche
+// C2.ph[id] = [[datei, titel, urheber, lizenz, seite, km], ...]   C2.pq[id] = Suchbegriff für Google Bilder
+const PHO = id => (C2.ph&&C2.ph[id])||[];
+const phQ = o => (C2.pq&&C2.pq[o.id])||`${short(o.name).split(/ – | → /)[0]} ${String(o.region||"").split(" · ")[0]} UAE`;
+const gImg = q => "https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q);
+const phWhere = k => k==="c"?"vom Camp":k==="h"?"von der Wanderung":"von der Strecke";
+const phKm = (d,k) => d<0.15?(k==="c"?"am Camp":"am Weg"):`${fmtKm(d)} km`;
+const PHU = new Map();
+async function phSrc(f){ let u=PHU.get(f); if(u) return u; const b=await LE.bytes(f); u=URL.createObjectURL(new Blob([b],{type:"image/webp"})); PHU.set(f,u); return u; }
+function phLoad(root){ (root||document).querySelectorAll("img[data-phf]:not([src])").forEach(im=>{
+  phSrc(im.dataset.phf).then(u=>{ im.src=u; },()=>{ const b=im.closest(".ph"); if(b) b.classList.add("err"); }); }); }
+const phWeb = (o,cls,lab) => ext(gImg(phQ(o)),cls,ic("cam")+(lab||"Fotos im Web"),`Fotos von ${short(o.name)} in der Google-Bildersuche`);
+function phTiles(o,cls){ const L=PHO(o.id), k=kindOf(o);
+  return `<div class="phs${cls?" "+cls:""}">${L.map((p,i)=>`<button class="ph" data-ph="${o.id}:${i}" aria-label="Foto ${i+1} von ${L.length} groß zeigen: ${esc(p[1])}"><img data-phf="${p[0]}" alt="" decoding="async"><span class="phd">${phKm(p[5],k)}</span></button>`).join("")}</div>`; }
+function photosHTML(o){ const L=PHO(o.id), k=kindOf(o);
+  if(!L.length) return `<div class="sec"><h2>Fotos vor Ort</h2><p class="small mute" style="margin:0 0 10px">Für diesen Spot gibt es keine frei lizenzierten Fotos. Die Web-Bildersuche zeigt meist Blog- und Instagram-Bilder.</p>${phWeb(o,"btn s sm full")}</div>`;
+  const far=Math.max(...L.map(p=>p[5]));
+  return `<div class="sec"><h2>Fotos vor Ort</h2>${phTiles(o)}<p class="small mute" style="margin:0 0 10px">${L.length===1?"Ein freies Foto":`${L.length} freie Fotos`} von Wikimedia Commons, ${far<0.15?"direkt am Spot":`bis ${fmtKm(far)} km ${phWhere(k)} entfernt`}. Tippen zeigt Vollbild und Urheber.</p>${phWeb(o,"btn s sm full","Mehr Fotos im Web")}</div>`; }
+function photosMini(o,label){ const L=PHO(o.id);
+  return `<div class="phmini"><div class="phh"><b>${label}</b>${phWeb(o,"lnk")}</div>${L.length?phTiles(o,"mini"):`<p class="small mute" style="margin:2px 0 0">Keine freien Fotos – „Fotos im Web“ zeigt Blog- und Instagram-Bilder.</p>`}</div>`; }
+// Vollbild
+document.body.insertAdjacentHTML("beforeend",`<div id="phv" class="phv" role="dialog" aria-modal="true" aria-label="Foto vor Ort" hidden>
+  <div class="phtop"><span id="phv-n" aria-live="polite"></span><button class="phb" data-phv="close" aria-label="Foto schließen">${ic("close")}</button></div>
+  <div class="phstage"><img id="phv-img" alt=""><button class="phb pv" data-phv="prev" aria-label="Vorheriges Foto">${ic("chl")}</button><button class="phb nx" data-phv="next" aria-label="Nächstes Foto">${ic("chr")}</button></div>
+  <div id="phv-cap" class="phcap"></div></div>`);
+let PV=null;
+function phOpen(id,i,opener){ const L=PHO(id); if(!L.length) return; PV={id,i:Math.max(0,Math.min(i,L.length-1)),opener};
+  $("#phv").hidden=false; document.documentElement.classList.add("phlock"); phShow(); $("#phv [data-phv=close]").focus(); }
+function phClose(){ const v=$("#phv"); if(v.hidden) return; v.hidden=true; document.documentElement.classList.remove("phlock");
+  const o=PV&&PV.opener; PV=null; $("#phv-img").removeAttribute("src"); if(o&&o.isConnected) o.focus(); }
+function phStep(d){ if(!PV) return; const n=PHO(PV.id).length; if(n<2) return; PV.i=(PV.i+d+n)%n; phShow(); }
+async function phShow(){ const L=PHO(PV.id), p=L[PV.i], o=OBJ(PV.id), k=kindOf(o), im=$("#phv-img"), key=PV.id+":"+PV.i;
+  $("#phv").classList.toggle("one",L.length<2); $("#phv-n").textContent=L.length>1?`${PV.i+1} / ${L.length}`:"";
+  $("#phv-cap").innerHTML=`<b>${esc(p[1])}</b><span>${esc(o.id)} ${esc(short(o.name))}: ${p[5]<0.15?(k==="c"?"direkt am Camp":"direkt am Weg"):`${fmtKm(p[5])} km ${phWhere(k)} entfernt`}</span><span>Foto: ${esc(p[2]||"unbekannt")}, ${esc(p[3])}, über Wikimedia Commons (verkleinert). ${ext(p[4],"","Original und Lizenz")}</span>`;
+  im.removeAttribute("src"); im.alt=p[1];
+  try{ const u=await phSrc(p[0]); if(PV&&PV.id+":"+PV.i===key) im.src=u; }catch(_){ say("Foto konnte nicht geladen werden"); } }
+$("#phv").addEventListener("click",e=>{ const b=e.target.closest("[data-phv]"); if(b){ const a=b.dataset.phv; a==="close"?phClose():phStep(a==="next"?1:-1); return; }
+  if(e.target.classList.contains("phstage")) phClose(); });
+let phX=null;
+$("#phv").addEventListener("touchstart",e=>{ phX=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null; },{passive:true});
+$("#phv").addEventListener("touchend",e=>{ if(!phX) return; const t=e.changedTouches[0], dx=t.clientX-phX[0], dy=t.clientY-phX[1]; phX=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4) phStep(dx<0?1:-1); else if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.6) phClose(); },{passive:true});
+document.addEventListener("keydown",e=>{ if(!PV) return;
+  if(e.key==="Escape"){ e.preventDefault(); e.stopImmediatePropagation(); phClose(); } else if(e.key==="ArrowRight") phStep(1); else if(e.key==="ArrowLeft") phStep(-1);
+  else if(e.key==="Tab"){ const f=[...$("#phv").querySelectorAll("button,a")].filter(x=>x.offsetParent!==null); if(!f.length) return;
+    const i=f.indexOf(document.activeElement); if(e.shiftKey&&i<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&i===f.length-1){ e.preventDefault(); f[0].focus(); } } });
+// alle Fotos fürs Offline-Lesen laden (nur Offline-App)
+async function phOffline(btn){ const fs=[...new Set(Object.values(C2.ph||{}).flat().map(p=>p[0]))]; let n=0, bad=0; btn.disabled=true;
+  for(const f of fs){ try{ const r=await fetch(BASEURL+"dem/"+f+DEMX); if(!r.ok) bad++; }catch(_){ bad++; } n++; btn.textContent=`Fotos werden gespeichert … ${n} / ${fs.length}`; }
+  btn.disabled=false; btn.textContent=bad?`${fs.length-bad} von ${fs.length} Fotos gespeichert`:fs.length===1?"Das Foto ist offline gespeichert":`Alle ${fs.length} Fotos offline gespeichert`; }
 
 /* ---------- map tools: search, layers, measuring ---------- */
 let PIN=null, MSR=[];
@@ -1904,6 +1996,7 @@ document.addEventListener("click",e=>{
   const t=e.target;
   const sx=t.closest(".sx"); if(sx){ const inp=sx.parentElement.querySelector("input"); inp.value=""; inp.dispatchEvent(new Event("input",{bubbles:true})); sx.hidden=true; return; }
   if(t.closest("a[href]")) return;
+  const phb=t.closest("[data-ph]"); if(phb){ const [id,i]=phb.dataset.ph.split(":"); phOpen(id,+i,phb); return; }
   const cp=t.closest("[data-copy]"); if(cp){ copy(cp.dataset.copy); return; }
   const fv=t.closest("[data-fav]"); if(fv){ toggleFav(fv.dataset.fav); return; }
   const dn=t.closest("[data-done]"); if(dn){ toggleDone(dn.dataset.done); return; }
@@ -1920,7 +2013,7 @@ document.addEventListener("click",e=>{
   const msi=t.closest("[data-msi]"); if(msi){ msPick(+msi.dataset.msi); return; }
   const ly=t.closest("[data-lay]"); if(ly){ setLayer(ly.dataset.lay, ly.getAttribute("aria-checked")!=="true"); return; }
   const op=t.closest("[data-open]"); if(op){ const [k,id]=op.dataset.open.split(":"); openDetail(k,id); return; }
-  const ac=t.closest("[data-act]"); if(ac){ const a=ac.dataset.act;
+  const ac=t.closest("[data-act]"); if(ac){ const a=ac.dataset.act; if(a==="phoff"){ phOffline(ac); return; }
     if(a==="back") closeDetail();
     else if(a==="dmap" && detail) mapFocus({t:detail.t,id:detail.id});
     else if(a==="share" && detail) shareObj(OBJ(detail.id));
