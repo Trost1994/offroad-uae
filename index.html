@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180-55697222.png">
 <link rel="icon" type="image/png" href="icon-192-55697222.png">
+<meta name="claude:search" content="Offroad-Atlas und Tourenplaner für Wüsten- und Bergstrecken in den Vereinigten Arabischen Emiraten. Man stöbert in Strecken, Camps und Wanderungen, plant einen Tag mit Lichtfenster bis Sonnenuntergang und schaltet die Karte zwischen Relief- und Satellitenansicht um. Sandfarbene Oberfläche mit orangen Akzenten, Fotos vor Ort und Höhenprofilen; ähnlich einer Overlanding- oder Navigations-App.">
 <meta name="theme-color" content="#F2F2EF" id="themec">
 <link rel="stylesheet" href="maplibre-gl.css">
 <style>
@@ -301,6 +302,8 @@ html.onmap body{min-height:calc(100vh + 1px)}
 .mapv:has(.mcard:not([hidden])) .attr,.mapv:has(.mmeas:not([hidden])) .attr{display:none}
 .scale{position:absolute;left:14px;bottom:28px;z-index:3;font:500 11px/1 var(--cond);color:var(--ink);display:flex;align-items:flex-end;gap:10px;pointer-events:none}
 .mapv:has(.mcard:not([hidden])) .scale,.mapv:has(.mmeas:not([hidden])) .scale{display:none}
+.mapv:has(#satattr:not([hidden])) .scale{bottom:46px}
+.mapv:has(#satattr:not([hidden])) .scale span{text-shadow:0 0 3px var(--surf),0 0 2px var(--surf)}
 .scale .sb{display:flex;flex-direction:column;gap:3px}
 .scale .sb i{display:block;height:6px;border:1px solid var(--ink);background:linear-gradient(90deg,var(--ink) 50%,var(--surf) 50%)}
 .mcard{position:absolute;left:10px;right:10px;bottom:10px;max-width:560px;margin:0 auto;border-radius:22px;padding:12px;z-index:4;background:var(--glass2)}
@@ -334,6 +337,7 @@ html.onmap body{min-height:calc(100vh + 1px)}
 .sw1 i{width:46px;height:28px;border-radius:14px;background:var(--sub);position:relative;flex:none;transition:background .15s;box-shadow:inset 0 0 0 1px var(--line)}
 .sw1 i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.3);transition:left .15s}
 .sw1[aria-checked=true] i{background:var(--pbg)}
+.sw1:disabled{opacity:.45;cursor:default}
 .sw1[aria-checked=true] i::after{left:21px}
 .mmeas{position:absolute;left:10px;right:10px;bottom:10px;max-width:560px;margin:0 auto;border-radius:22px;padding:12px 14px;z-index:5;background:var(--glass2)}
 .mmeas .mv{font:500 21px/1.2 var(--cond)}
@@ -462,7 +466,7 @@ html.phlock,html.phlock body{overflow:hidden}
   <div id="gl" role="region" aria-label="Karte der Offroad-Strecken und Camps" hidden></div>
   <svg id="map" role="img" aria-label="Karte der Offroad-Strecken und Camps" hidden><use href="#mapbase"/><g id="ov"></g></svg>
   <div class="mload" id="mload" hidden><i></i><span>Karte lädt …</span></div>
-  <div class="attr" id="attr" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende · Overture Maps · Relief: AWS Terrain Tiles</div>
+  <div class="attr" id="attr" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende · Overture Maps · Relief: AWS Terrain Tiles<span id="satattr" hidden> · Satellit: Sentinel-2 cloudless 2023 © EOX</span></div>
   <div class="mtop"><button class="msb glass" data-act="msopen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/></svg>Ort, Strecke oder Camp</button><div class="chips" id="mchips"></div></div>
   <div class="msearch glass" id="msearch" hidden><div class="msbar"><div class="sfield"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/></svg><input type="search" id="msq" placeholder="Ort, Strecke oder Camp" aria-label="Karte durchsuchen" autocomplete="off" enterkeyhint="search"><button class="sx" type="button" aria-label="Suche löschen" hidden><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><button class="btn s sm" data-act="msclose">Fertig</button></div><div class="msres" id="msres" role="listbox" aria-label="Suchergebnisse"></div></div>
   <div class="mpanel glass" id="mlayers" hidden></div>
@@ -470,6 +474,7 @@ html.phlock,html.phlock body{overflow:hidden}
   <div class="scale" id="scale" aria-hidden="true"><svg width="18" height="26" viewBox="0 0 22 30"><path d="M11 1 19 26 11 21 3 26z" fill="var(--ink)"/><path d="M11 1 11 21 3 26z" fill="var(--surf)" stroke="var(--ink)" stroke-width="1"/></svg><div class="sb"><i></i><span>10 km</span></div></div>
   <div class="mctl glass">
     <button id="zlay" class="glonly" aria-label="Kartenebenen und Ausschnitte" aria-expanded="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="m12 4 8.5 4.3L12 12.6 3.5 8.3z"/><path d="m3.5 12.2 8.5 4.3 8.5-4.3"/><path d="m3.5 16 8.5 4.3 8.5-4.3"/></svg></button>
+    <button id="zsat" class="glonly" aria-label="Satellitenbild" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="m9.2 9.2 5.6 5.6"/><path d="m3.6 8.4 4.8-4.8 3.2 3.2-4.8 4.8z"/><path d="m12.4 17.2 4.8-4.8 3.2 3.2-4.8 4.8z"/><path d="M15 3.6a5.4 5.4 0 0 1 5.4 5.4M15 6.6a2.4 2.4 0 0 1 2.4 2.4"/></svg></button>
     <button id="zmeas" class="glonly" aria-label="Distanz messen" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3.8 16.2 16.2 3.8l4 4L7.8 20.2z"/><path d="m7.5 12.5 2 2M10.5 9.5l2 2M13.5 6.5l2 2"/></svg></button>
     <button id="zin" aria-label="Hineinzoomen"><svg class="i" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
     <button id="zout" aria-label="Herauszoomen"><svg class="i" viewBox="0 0 24 24"><path d="M5.5 12h13"/></svg></button>
@@ -937,7 +942,7 @@ const LE=(()=>{ let W=null, jid=0, dead=false; const wait={}, ready={}, loading=
       W.onmessage=e=>{ const m=e.data, p=wait[m.jid]; delete wait[m.jid]; if(p) m.err?p.no(new Error(m.err)):p.ok(m); };
       W.onerror=e=>{ dead=true; for(const k in wait){ wait[k].no(new Error("worker")); delete wait[k]; } };
     }catch(e){ dead=true; } return W; }
-  async function bytes(name){ const r=await fetch(BASEURL+"dem/"+name+DEMX); if(!r.ok) throw new Error("dem "+name); let b=await r.arrayBuffer();
+  async function bytes(name,ext){ const r=await fetch(BASEURL+"dem/"+name+(PWA?DEMX:ext||DEMX)); if(!r.ok) throw new Error("dem "+name); let b=await r.arrayBuffer();
     if(PWA){ const u=new Uint8Array(b); b=await crypto.subtle.decrypt({name:"AES-GCM",iv:u.slice(0,12)},DEMKEY,u.slice(12)); } return b; }
   async function decode(name,q){ const b=await bytes(name), blob=new Blob([b],{type:"image/webp"}); let bm;
     try{ bm=await createImageBitmap(blob,{premultiplyAlpha:"none",colorSpaceConversion:"none"}); }catch(_){ bm=await createImageBitmap(blob); }
@@ -1514,8 +1519,8 @@ function renderInfo(){
     <div class="rule"><b>Arabische Namen</b>Aus OpenStreetMap/Overture, nur wo ein Ort aus dem Namen im Umkreis von 8 km liegt oder der Name gut bekannt ist.</div>
     <div class="rule"><b>Datenqualität</b>A = offiziell/aktuell (2024–2026) · B = Buch (Nov. 2025) oder aktueller Bericht · C = ältere Einzelquelle, vor Ort prüfen.</div></div>`;
   h+=`<h2>Quellen</h2><div class="card small"><ul class="srcl">${A.sources.map(s=>`<li>${/^https:\/\//.test(s[1])?`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}</li>`).join("")}</ul></div>
-  ${PWA?`<div class="card small"><b style="font-weight:600">Offline-App</b><p style="margin:6px 0 10px">Läuft ohne Netz vom Home-Bildschirm. Updates lädt sie automatisch, sobald sie mit Internet geöffnet wird.</p><button class="btn s full sm" data-act="lock">Auf diesem Gerät sperren</button>${phTotal()?`<p style="margin:14px 0 10px">Fotos vor Ort lädt die App erst beim Ansehen. Für unterwegs ohne Netz ${phTotal()===1?"das Foto":`alle ${phTotal()} Fotos`} vorab speichern:</p><button class="btn s full sm" data-act="phoff">${ic("cam")}Fotos offline speichern</button>`:""}</div>`:""}
-  <p class="src">Grundkarte: © OpenStreetMap-Mitwirkende (ODbL), über Overture Maps Foundation (Release 2026-11-18) · Relief und Geländebilder: AWS Terrain Tiles (SRTM u. a.) · Vorschaubilder: Sentinel-2 cloudless 2023 © EOX IT Services GmbH, enthält modifizierte Copernicus-Sentinel-Daten 2023 (CC BY-NC-SA 4.0; zugeschnitten, Strecken eingezeichnet) · Fotos vor Ort: Wikimedia Commons, freie Lizenzen; Urheber und Lizenz stehen beim jeweiligen Foto (verkleinert) · Kartenbibliothek MapLibre GL JS 5.24.1 · Schrift IBM Plex (SIL Open Font License).</p>
+  ${PWA?`<div class="card small"><b style="font-weight:600">Offline-App</b><p style="margin:6px 0 10px">Läuft ohne Netz vom Home-Bildschirm. Updates lädt sie automatisch, sobald sie mit Internet geöffnet wird.</p><button class="btn s full sm" data-act="lock">Auf diesem Gerät sperren</button>${phTotal()?`<p style="margin:14px 0 10px">Fotos vor Ort lädt die App erst beim Ansehen. Für unterwegs ohne Netz ${phTotal()===1?"das Foto":`alle ${phTotal()} Fotos`} vorab speichern:</p><button class="btn s full sm" data-act="phoff">${ic("cam")}Fotos offline speichern</button>`:""}${C2.sat?`<p style="margin:14px 0 10px">Die Satellitenkarte lädt nur die Ausschnitte, die du ansiehst. Für Touren ohne Netz alles vorab speichern (rund ${C2.satmb||21} MB):</p><button class="btn s full sm" data-act="satoff">Satellitenkarte offline speichern</button>`:""}</div>`:""}
+  <p class="src">Grundkarte: © OpenStreetMap-Mitwirkende (ODbL), über Overture Maps Foundation (Release 2026-11-18) · Relief und Geländebilder: AWS Terrain Tiles (SRTM u. a.) · Vorschaubilder und Satellitenkarte: Sentinel-2 cloudless 2023 © EOX IT Services GmbH, enthält modifizierte Copernicus-Sentinel-Daten 2023 (CC BY-NC-SA 4.0; zugeschnitten bzw. neu kodiert, Strecken eingezeichnet) · Fotos vor Ort: Wikimedia Commons, freie Lizenzen; Urheber und Lizenz stehen beim jeweiligen Foto (verkleinert) · Kartenbibliothek MapLibre GL JS 5.24.1 · Schrift IBM Plex (SIL Open Font License).</p>
   <p class="src">Daten identisch mit Atlas-PDF, GPX und KML · Stand Dezember 2026 · ${R.length} Strecken, ${C.length} Camps, ${R.reduce((s,r)=>s+r.wp.length,0)} Wegpunkte.</p>`;
   $("#infow").innerHTML=h; thumbs($("#infow"));
 }
@@ -1705,6 +1710,23 @@ function glFail(e){ if(e) console.warn("Vektorkarte nicht verfügbar – einfach
   try{ GLM&&GLM.remove(); }catch(_){} GLM=null; glReady=false; mapMode="svg"; $("#mload").hidden=true;
   document.querySelectorAll(".glonly").forEach(b=>b.hidden=true); $("#mlayers").hidden=true; $("#mmeas").hidden=true; MS.on=false; if(view==="map") svgMapShown(); }
 
+// satellite map: Sentinel-2 cloudless 2023 (EOX), 256 px tiles z6-10 for the whole area, z11-14 around routes, camps and hikes.
+// The tiles are packed losslessly into JPEG sheets of 4 x 4 (the artifact may hold only so many files); C2.sat maps "z/x/y" to sheet*16+cell.
+// One source per zoom, so each overzooms on its own where the next one has no tile.
+const satSrc=(mn,mx)=>({type:"raster",tiles:["sat://{z}/{x}/{y}"],tileSize:256,minzoom:mn,maxzoom:mx});
+const SAT0=Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4XmNgYGBgAAAABQABGWkDzwAAAABJRU5ErkJggg=="),c=>c.charCodeAt(0)).buffer;
+const SATS=new Map(), satName=s=>"sv_"+String(s).padStart(3,"0");   // decoded sheets, the 8 last used
+function satSheet(s){ let p=SATS.get(s);
+  if(p){ SATS.delete(s); SATS.set(s,p); return p; }
+  p=LE.bytes(satName(s),".jpg").then(b=>createImageBitmap(new Blob([b],{type:"image/jpeg"}))); SATS.set(s,p); p.catch(()=>SATS.delete(s));
+  for(const [k,q] of SATS){ if(SATS.size<=8) break; SATS.delete(k); q.then(bm=>setTimeout(()=>bm.close(),5000),()=>{}); }
+  return p; }
+async function satTile(n){ const bm=await satSheet(n>>4), c=n&15; return createImageBitmap(bm,(c&3)*256,(c>>2)*256,256,256); }
+async function satOffline(btn){ const ns=[...new Set(Object.values(C2.sat||{}).map(n=>n>>4))], N=ns.length; let i=0, n=0, bad=0; btn.disabled=true;
+  const one=async()=>{ while(i<N){ const k=ns[i++]; try{ const r=await fetch(BASEURL+"dem/"+satName(k)+(PWA?DEMX:".jpg")); if(!r.ok) bad++; }catch(_){ bad++; }
+    if(++n%4===0||n===N) btn.textContent=`Satellitenkarte wird gespeichert … ${Math.round(n/N*100)} %`; } };
+  await Promise.all(Array.from({length:4},one)); btn.disabled=false;
+  btn.textContent=bad?`${N-bad} von ${N} Teilen gespeichert – nochmal tippen für den Rest`:"Satellitenkarte offline gespeichert"; }
 function glStyle(){
   const dk=isDark(), p=PALS[dk?"dark":"light"], U=BASEURL, EMPTY={type:"FeatureCollection",features:[]}, T=dk?"d":"l";
   const src=f=>({type:"geojson",data:EMPTY,maxzoom:14,tolerance:.45});
@@ -1718,6 +1740,7 @@ function glStyle(){
     sources:{land:src("land.json"),outer:{type:"geojson",data:EMPTY,maxzoom:10,tolerance:.6},cover:src("cover.json"),landuse:src("landuse.json"),water:src("water.json"),bounds:src("bounds.json"),roads:src("roads.json"),
       minor:{type:"geojson",data:EMPTY,maxzoom:14,tolerance:.5},ct:{type:"geojson",data:EMPTY,maxzoom:13,tolerance:.4},places:src("places.json"),fuel:src("fuel.json"),
       rel:{type:"image",url:U+REL.uae.f,coordinates:REL.uae.c},relh:{type:"image",url:U+REL.haj.f,coordinates:REL.haj.c},
+      s10:satSrc(6,10),s11:satSrc(11,11),s12:satSrc(12,12),s13:satSrc(13,13),s14:satSrc(14,14),
       ovl:{type:"geojson",data:EMPTY},ovp:{type:"geojson",data:EMPTY},ovc:{type:"geojson",data:EMPTY},ovh:{type:"geojson",data:EMPTY},meas:{type:"geojson",data:EMPTY},pin:{type:"geojson",data:EMPTY},me:{type:"geojson",data:EMPTY}},
     layers:[
       {id:"bg",type:"background",paint:{"background-color":p.sea}},
@@ -1727,6 +1750,7 @@ function glStyle(){
       {id:"wet",type:"fill",source:"cover",filter:is("k","wetland"),paint:{"fill-color":p.wet,"fill-opacity":.75}},
       {id:"rockc",type:"fill",source:"cover",filter:is("k","rock"),paint:{"fill-color":p.rock,"fill-opacity":.55}},
       {id:"urban",type:"fill",source:"landuse",filter:is("k","urban"),paint:{"fill-color":p.urban,"fill-opacity":L(6,.8,13,.6)}},
+      ...[10,11,12,13,14].map(z=>({id:"sat"+z,type:"raster",source:"s"+z,minzoom:z===10?0:z-1.5,paint:{"raster-fade-duration":120,"raster-resampling":"linear","raster-brightness-max":dk?.8:1,"raster-saturation":dk?-.15:0}})),
       {id:"prot",type:"fill",source:"landuse",filter:is("k","prot"),paint:{"fill-color":p.prot,"fill-opacity":.08}},
       {id:"mil",type:"fill",source:"landuse",filter:is("k","mil"),paint:{"fill-pattern":"hatch|"+p.mil}},
       {id:"relief",type:"raster",source:"rel",paint:rast},
@@ -1851,14 +1875,18 @@ function glCt(){ if(GJ.ct){ try{ GLM.getSource("ct").setData(GJ.ct); }catch(_){}
   fetch(BASEURL+"contours.json").then(r=>{ if(!r.ok) throw new Error("contours"); return r.json(); }).then(j=>{ const s=j.s, f=[];
     for(const l of j.l){ let x=l[1], y=l[2]; const c=[[x/s,y/s]]; for(let i=3;i<l.length;i+=2){ x+=l[i]; y+=l[i+1]; c.push([x/s,y/s]); } f.push(Ftx("LineString",c,{e:l[0]})); }
     GJ.ct=FCx(f); try{ GLM.getSource("ct").setData(GJ.ct); }catch(_){} }).catch(e=>{ ctOn=false; console.warn("Karte:",e&&e.message); }); }
-function glOnReady(){ if(glReady) return; glReady=true; GLM.once("render",()=>{ $("#mload").hidden=true; }); glZoomed=GLM.getZoom()>=ZT; $("#attr").hidden=false;
+function glOnReady(){ if(glReady) return; glReady=true; GLM.once("render",()=>{ $("#mload").hidden=true; }); glZoomed=GLM.getZoom()>=ZT; $("#attr").hidden=false; satUI();
   glLoadData(); glScale(); glMinor(); document.querySelectorAll(".glonly").forEach(b=>b.hidden=false); pinDraw(); measDraw(); meDraw(); if(view==="map"){ const auto=!pendingFocus; glFitted=true; showCard(); glDraw(); applyPending(); meAutoOpen(auto); } else glDraw(); }
 // glyphs (IBM Plex, Latin 0–255) ship as base64 in glyphs.json and are served through a custom protocol
 let glFonts=null, glProto=false;
 async function glFontsLoad(){ if(glFonts) return; const r=await fetch(BASEURL+"glyphs.json"); if(!r.ok) throw new Error("glyphs "+r.status); const j=await r.json(); const out={};
   for(const k in j){ const b=atob(j[k]), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); out[k]=u.buffer; } glFonts=out; }
 function glInit(){ if(!webgl()) throw new Error("WebGL fehlt");
-  if(!glProto){ glProto=true; maplibregl.addProtocol("glyphs", async params=>{ const m=/^glyphs:\/\/([^/]+)\/(\d+)-/.exec(params.url)||[], font=decodeURIComponent(m[1]||"").split(",")[0].trim(), buf=m[2]==="0"&&glFonts[font];
+  if(!glProto){ glProto=true;
+    maplibregl.addProtocol("sat", async params=>{ const m=/^sat:\/\/(\d+)\/(\d+)\/(\d+)/.exec(params.url), n=m&&C2.sat?C2.sat[m[1]+"/"+m[2]+"/"+m[3]]:undefined;
+      if(n===undefined) return {data:SAT0.slice(0)};
+      try{ return {data:await satTile(n)}; }catch(e){ return {data:SAT0.slice(0)}; } });
+    maplibregl.addProtocol("glyphs", async params=>{ const m=/^glyphs:\/\/([^/]+)\/(\d+)-/.exec(params.url)||[], font=decodeURIComponent(m[1]||"").split(",")[0].trim(), buf=m[2]==="0"&&glFonts[font];
     return {data: buf?buf.slice(0):new ArrayBuffer(0)}; }); }
   const el=$("#gl"); el.hidden=false; svg.setAttribute("hidden","");
   GLM=new maplibregl.Map({container:el,style:glStyle(),bounds:GLX.uae,fitBoundsOptions:{padding:{top:110,bottom:28,left:12,right:70}},minZoom:4.6,maxZoom:16.5,
@@ -1937,14 +1965,20 @@ async function phOffline(btn){ const fs=[...new Set(Object.values(C2.ph||{}).fla
 let PIN=null, MSR=[];
 const MS={on:false,pts:[]};
 const MLK="offroad-uae-layers";
-const ML={relief:true,contours:true,tracks:true,zones:true,fuel:true,rlab:true}; try{ const o=JSON.parse(localStorage.getItem(MLK)||"{}"); for(const k in ML) if(typeof o[k]==="boolean") ML[k]=o[k]; }catch(_){}
-const LG={relief:["relief","reliefh"],contours:["ct","cti","ctl"],tracks:["tk"],zones:["mil","mil-l","prot","prot-l","plab"],fuel:["fuel"],rlab:["rlab"]};
-const LGN=[["relief","Relief","Schweizer Stil, Licht von Nordwesten"],["contours","Höhenlinien","alle 100 m im Hajar, ab Zoom 9,5"],["tracks","Pisten und Tracks","braun gestrichelt, ab Zoom 9,5"],["zones","Sperr- und Schutzgebiete","Militär rot, Schutzgebiete grün"],["fuel","Tankstellen","ab Zoom 11"],["rlab","Straßennamen","ab Zoom 11"]];
-function glVis(st){ for(const [k,ids] of Object.entries(LG)) for(const l of st.layers) if(ids.includes(l.id)) l.layout={...(l.layout||{}),visibility:ML[k]?"visible":"none"}; return st; }
-function renderLayerPanel(){ $("#mlayers").innerHTML=`<h3>Ausschnitt</h3><div class="zr"><button data-zoom="uae">UAE</button><button data-zoom="haj">Hajar</button><button data-zoom="dxb">Dubai</button></div><h3>Ebenen</h3>`+LGN.map(([k,l,d])=>`<button class="sw1" role="switch" aria-checked="${!!ML[k]}" data-lay="${k}"><span>${l}<small>${d}</small></span><i></i></button>`).join(""); }
+const ML={sat:false,relief:true,contours:true,tracks:true,zones:true,fuel:true,rlab:true}; try{ const o=JSON.parse(localStorage.getItem(MLK)||"{}"); for(const k in ML) if(typeof o[k]==="boolean") ML[k]=o[k]; }catch(_){}
+const LG={sat:["sat10","sat11","sat12","sat13","sat14"],relief:["relief","reliefh"],contours:["ct","cti","ctl"],tracks:["tk"],zones:["mil","mil-l","prot","prot-l","plab"],fuel:["fuel"],rlab:["rlab"]};
+const LGN=[["sat","Satellitenbild","Sentinel-2, 10 m: Dünen, Wadis, Grün – schmale Pisten kaum"],["relief","Relief","Schweizer Stil, Licht von Nordwesten; beim Satellitenbild aus"],["contours","Höhenlinien","alle 100 m im Hajar, ab Zoom 9,5"],["tracks","Pisten und Tracks","braun gestrichelt, ab Zoom 9,5"],["zones","Sperr- und Schutzgebiete","Militär rot, Schutzgebiete grün"],["fuel","Tankstellen","ab Zoom 11"],["rlab","Straßennamen","ab Zoom 11"]];
+const lgOn = k => k==="relief" ? ML.relief&&!ML.sat : ML[k];
+function glVis(st){ for(const [k,ids] of Object.entries(LG)) for(const l of st.layers) if(ids.includes(l.id)) l.layout={...(l.layout||{}),visibility:lgOn(k)?"visible":"none"};
+  for(const l of st.layers) if(l.id==="water") l.layout={...(l.layout||{}),visibility:ML.sat?"none":"visible"}; return st; }
+function satUI(){ const b=$("#zsat"); if(b) b.setAttribute("aria-pressed",String(ML.sat)); const a=$("#satattr"); if(a) a.hidden=!ML.sat; }
+function renderLayerPanel(){ $("#mlayers").innerHTML=`<h3>Ausschnitt</h3><div class="zr"><button data-zoom="uae">UAE</button><button data-zoom="haj">Hajar</button><button data-zoom="dxb">Dubai</button></div><h3>Ebenen</h3>`+LGN.map(([k,l,d])=>`<button class="sw1" role="switch" aria-checked="${!!ML[k]}" data-lay="${k}"${k==="relief"&&ML.sat?" disabled":""}><span>${l}<small>${d}</small></span><i></i></button>`).join(""); }
 function closeLayers(){ $("#mlayers").hidden=true; $("#zlay").setAttribute("aria-expanded","false"); }
 function setLayer(k,on){ if(!(k in ML)) return; ML[k]=on; try{ localStorage.setItem(MLK,JSON.stringify(ML)); }catch(_){}
-  if(GLM&&glReady) for(const id of LG[k]) if(GLM.getLayer(id)) GLM.setLayoutProperty(id,"visibility",on?"visible":"none"); if(k==="contours"&&on) glMinor(); renderLayerPanel(); }
+  if(GLM&&glReady){ for(const [g,ids] of Object.entries(LG)) for(const id of ids) if(GLM.getLayer(id)) GLM.setLayoutProperty(id,"visibility",lgOn(g)?"visible":"none");
+    if(GLM.getLayer("water")) GLM.setLayoutProperty("water","visibility",ML.sat?"none":"visible"); }
+  if(k==="contours"&&on) glMinor(); satUI(); if(!$("#mlayers").hidden) renderLayerPanel(); }
+$("#zsat").onclick=()=>{ setLayer("sat",!ML.sat); say(ML.sat?"Satellitenbild an":"Karte"); };
 $("#zlay").onclick=()=>{ const p=$("#mlayers"), open=p.hidden; if(open){ renderLayerPanel(); if(MS.on) measStop(); msClose(); } p.hidden=!open; $("#zlay").setAttribute("aria-expanded",String(open)); };
 function measDraw(){ const n=MS.pts.length; let km=0; for(let i=1;i<n;i++) km+=hav(MS.pts[i-1][1],MS.pts[i-1][0],MS.pts[i][1],MS.pts[i][0]);
   $("#mmeas .mv").textContent = n<2 ? (n?"Nächsten Punkt antippen …":"Tippe auf die Karte, um Punkte zu setzen") : `${fmtKm(km)} km Luftlinie · ${n} Punkte`;
@@ -2011,9 +2045,9 @@ document.addEventListener("click",e=>{
   const ta=t.closest("[data-tact]"); if(ta){ tripAct(ta.dataset.tact,ta.dataset.tid); return; }
   const ckb=t.closest("[data-ck]"); if(ckb){ const [id,k]=ckb.dataset.ck.split("|"), tr=S.trips.find(x=>x.id===id); if(tr){ tr.ck=tr.ck.includes(k)?tr.ck.filter(x=>x!==k):[...tr.ck,k]; tr.u=Date.now(); commit(); } return; }
   const msi=t.closest("[data-msi]"); if(msi){ msPick(+msi.dataset.msi); return; }
-  const ly=t.closest("[data-lay]"); if(ly){ setLayer(ly.dataset.lay, ly.getAttribute("aria-checked")!=="true"); return; }
+  const ly=t.closest("[data-lay]"); if(ly){ if(ly.disabled) return; setLayer(ly.dataset.lay, ly.getAttribute("aria-checked")!=="true"); return; }
   const op=t.closest("[data-open]"); if(op){ const [k,id]=op.dataset.open.split(":"); openDetail(k,id); return; }
-  const ac=t.closest("[data-act]"); if(ac){ const a=ac.dataset.act; if(a==="phoff"){ phOffline(ac); return; }
+  const ac=t.closest("[data-act]"); if(ac){ const a=ac.dataset.act; if(a==="phoff"){ phOffline(ac); return; } if(a==="satoff"){ satOffline(ac); return; }
     if(a==="back") closeDetail();
     else if(a==="dmap" && detail) mapFocus({t:detail.t,id:detail.id});
     else if(a==="share" && detail) shareObj(OBJ(detail.id));
