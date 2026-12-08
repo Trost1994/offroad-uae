@@ -730,7 +730,8 @@ const OBJ = id => RID[id]||CID[id]||HID[id]||null;
 const kindOf = o => o.cat ? "r" : o.wp ? "h" : "c";
 const LV = {1:"Einsteiger",2:"Fortgeschritten",3:"Experte"}, LVS = {1:"Einsteiger",2:"Fortgeschr.",3:"Experte"}, LVF = {1:"Kreis, grün",2:"Quadrat, blau",3:"Raute, schwarz"};
 const KIND = {s:"Start",w:"Wegpunkt",c:"Rast/Camp",p:"Sehenswert",x:"Abstecher",e:"Ziel"};
-const LEGAL = {ok:"Erlaubt",warn:"Eingeschränkt",no:"Genehmigung nötig",info:"Keine Regel bekannt"};
+const LEGAL = {ok:"Erlaubt",warn:"Eingeschränkt",no:"Genehmigung nötig",unk:"Unklar",info:"Keine Regel bekannt"};
+const LGC = k => ({ok:"ok",no:"no",warn:"wa",unk:"wa"})[k]||"";   // css class for a legal status
 const LVC = {1:"var(--l1)",2:"var(--l2)",3:"var(--l3)"};
 const catName = r => r.cat==="sand"?"Sand":"Fels";
 const AR = id => (C2.ar||{})[id]||"";
@@ -1076,7 +1077,7 @@ function routeRow(r,sm){ const st=lstate(r);
     <div class="nm">${esc(short(r.name))}</div>${sm?"":`<div class="mt">${AR(r.id)?`<span class="ar">${esc(AR(r.id))}</span>`:""}<span>${ic("car")}${esc(r.drive)}</span><span>${ic("clock")}${esc(durShort(r.dur))}</span></div>`}</div>${ltHTML(st)}</button>`; }
 function campRow(c,sm){ const st=lstate(c);
   return `<button class="row${sm?" sm":""}" data-open="c:${c.id}">${thumbEl(c.id)}<div><div class="k">${ic("tent",' style="width:12px;height:12px;stroke-width:2"')}${c.id}<span>${esc(c.type)}</span>${phCount(c.id)}${stBits(c.id)}</div>
-    <div class="nm">${esc(c.name)}</div>${sm?"":`<div class="mt">${AR(c.id)?`<span class="ar">${esc(AR(c.id))}</span>`:""}<span>${ic("car")}${esc(c.drive)}</span><span class="${c.legal[0]==="ok"?"ok":c.legal[0]==="no"?"no":c.legal[0]==="warn"?"wa":""}">${LEGAL[c.legal[0]]}</span></div>`}</div>${ltHTML(st)}</button>`; }
+    <div class="nm">${esc(c.name)}</div>${sm?"":`<div class="mt">${AR(c.id)?`<span class="ar">${esc(AR(c.id))}</span>`:""}<span>${ic("car")}${esc(c.drive)}</span><span class="${LGC(c.legal[0])}">${LEGAL[c.legal[0]]}</span></div>`}</div>${ltHTML(st)}</button>`; }
 function hikeRow(h,sm){ const st=lstate(h);
   return `<button class="row${sm?" sm":""}" data-open="h:${h.id}">${thumbEl(h.id)}<div><div class="k">${ic("walk",' style="width:12px;height:12px;stroke-width:2"')}${h.id}<span>Wanderung</span>${phCount(h.id)}${stBits(h.id)}</div>
     <div class="nm">${esc(h.name)}</div>${sm?"":`<div class="mt">${AR(h.id)?`<span class="ar">${esc(AR(h.id))}</span>`:""}<span>${ic("car")}${esc(h.drive)}</span><span>${esc(h.len)}</span></div>`}</div>${ltHTML(st)}</button>`; }
@@ -1218,7 +1219,7 @@ const CF = {grp:"all", acc:new Set([1,2,3]), drive:0, nopermit:false, fav:false,
 const rText = r => `${r.id} ${r.name} ${r.region} ${r.emi} ${r.ground} ${r.txt} ${r.hl.join(" ")} ${AR(r.id)}`.toLowerCase();
 const cText = c => `${c.id} ${c.name} ${c.type} ${c.region} ${c.tags.join(" ")} ${c.txt} ${AR(c.id)}`.toLowerCase();
 const rMatch = r => (F.cat==="all"||F.cat===r.cat) && F.lv.has(r.lvl) && (!F.drive||r.min<=F.drive) && (!F.camp||r.camps.length) && (!F.lc||r.lc==="ok") && (!F.todo||!isDone(r.id)) && (!F.fav||isFav(r.id)) && (!F.q||rText(r).includes(F.q));
-const cMatch = c => (CF.grp==="all"||String(c.grp)===CF.grp) && CF.acc.has(c.access) && (!CF.drive||c.min<=CF.drive) && (!CF.nopermit||c.legal[0]!=="no") && (!CF.fav||isFav(c.id)) && (!CF.q||cText(c).includes(CF.q));
+const cMatch = c => (CF.grp==="all"||String(c.grp)===CF.grp) && CF.acc.has(c.access) && (!CF.drive||c.min<=CF.drive) && (!CF.nopermit||(c.legal[0]!=="no"&&c.legal[0]!=="unk")) && (!CF.fav||isFav(c.id)) && (!CF.q||cText(c).includes(CF.q));
 const chip = (attr,val,label,on,extra="",cls="") => `<button class="chip${cls?" "+cls:""}" ${attr}="${val}" aria-pressed="${on}">${extra}${label}</button>`;
 const DRIVES = [[0,"Alle"],[60,"bis 1 h"],[90,"bis 1,5 h"],[120,"bis 2 h"]];
 const todayLabel = () => LDAY()===uaeToday() ? "Heute machbar" : "Morgen machbar";
@@ -1337,13 +1338,13 @@ function campDetail(c){
   h+=`<div class="sheet"><div class="wrap"><div class="dk">${c.id}<span class="lvp lc">${ic("tent",' style="width:12px;height:12px;stroke-width:2"')}Camp</span><span class="lvp l${c.access}">${sig(c.access,9)}Zufahrt ${LV[c.access]}</span></div>
     <div class="dt"><h1>${esc(c.name)}</h1>${AR(c.id)?`<span class="ar">${esc(AR(c.id))}</span>`:""}</div><div class="dsub">${esc(c.type)} · ${esc(c.region)}</div>
     ${lightWindow(c)}
-    <div class="facts3"><div><b>${esc(c.drive)}</b><span>Anfahrt, ${c.km} km</span></div><div><b class="${c.legal[0]==="ok"?"ok":c.legal[0]==="no"?"no":c.legal[0]==="warn"?"wa":""}" style="font-size:16px;white-space:normal">${LEGAL[c.legal[0]]}</b><span>Rechtslage</span></div><div><b>${elev(c.id)||"–"}</b><span>Höhe</span></div></div>
+    <div class="facts3"><div><b>${esc(c.drive)}</b><span>Anfahrt, ${c.km} km</span></div><div><b class="${LGC(c.legal[0])}" style="font-size:16px;white-space:normal">${LEGAL[c.legal[0]]}</b><span>Rechtslage</span></div><div><b>${elev(c.id)||"–"}</b><span>Höhe</span></div></div>
     <div class="cta">${ext(gNav(c.lat,c.lng),"btn p",ic("nav")+"Navigation starten")}<button class="btn s" data-fav="${c.id}" aria-pressed="${isFav(c.id)}" aria-label="${isFav(c.id)?"Aus Merkliste entfernen":"Merken"}">${ic("mark")}</button></div>
     <p class="lead">${esc(c.txt)}</p><div>${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`;
   if(c.flood) h+=`<div class="alert"><b>Wadi-Lage:</b> bei Regenprognose nicht hier campen – Sturzflutgefahr.</div>`;
   h+=`<div class="two"><button class="btn s sm" data-act="dmap">${ic("karte")}Auf Karte</button><button class="btn s sm" data-plan="c:${c.id}">${ic("cal")}Tour planen</button></div>`+photosHTML(c);
   h+=`<div class="sec"><h2>Koordinaten</h2><div class="wp"><span class="plt">${ic("tent",' style="width:16px;height:16px;stroke-width:2"')}</span><div class="m"><b>${esc(c.name)}</b><button class="co" data-copy="${f6(c.lat)}, ${f6(c.lng)}">${f6(c.lat)}, ${f6(c.lng)}</button></div>${ext(gNav(c.lat,c.lng),"ib p",ic("nav"),"Navigation zum Camp")}${ext(gPin(c.lat,c.lng),"ib",ic("pin"),"Camp in Google Maps zeigen")}</div></div>`;
-  h+=`<div class="sec"><h2>Fakten</h2><dl class="facts"><div><dt>Rechtslage (${esc(c.emi)})</dt><dd class="${c.legal[0]==="ok"?"ok":c.legal[0]==="no"?"no":c.legal[0]==="warn"?"wa":""}">${esc(c.legal[1])}</dd></div><div><dt>Zufahrt</dt><dd>${LV[c.access]} (${LVF[c.access]})</dd></div><div><dt>Platz</dt><dd>${esc(c.cap)}</dd></div><div><dt>Region</dt><dd>${esc(c.region)}</dd></div></dl></div>`;
+  h+=`<div class="sec"><h2>Fakten</h2><dl class="facts"><div><dt>Rechtslage (${esc(c.emi)})</dt><dd class="${LGC(c.legal[0])}">${esc(c.legal[1])}</dd></div><div><dt>Zufahrt</dt><dd>${LV[c.access]} (${LVF[c.access]})</dd></div><div><dt>Platz</dt><dd>${esc(c.cap)}</dd></div><div><dt>Region</dt><dd>${esc(c.region)}</dd></div></dl></div>`;
   const rs=c.route_ids.map(id=>RID[id]);
   if(rs.length) h+=`<div class="sec"><h2>Strecken zum Camp</h2>${rs.map(r=>routeRow(r)).join("")}</div>`;
   h+=markBtns(c.id,"Übernachtet");
@@ -1544,11 +1545,16 @@ function scrollTopAnim(){ cancelAnimationFrame(scrollAnim); const y0=scrollY; if
   const step=n=>{ const k=Math.min(1,(n-t0)/dur), e=1-Math.pow(1-k,3); scrollTo(0,Math.round(y0*(1-e))); if(k<1) scrollAnim=requestAnimationFrame(step); };
   scrollAnim=requestAnimationFrame(step); }
 for(const ev of ["touchstart","wheel"]) addEventListener(ev,()=>cancelAnimationFrame(scrollAnim),{passive:true});
-function goTab(t,sm="top"){ if(t==="explore") t=EX; if(t==="routes"||t==="camps") EX=t; tab=t; detail=null; renderTab(t); showView(t); if(t==="map") mapShown(); else if(sm==="top") scrollTopAnim(); }
+let mapRet=null;   // map view to return to after a camp, route or hike opened from the map
+function goTab(t,sm="top"){ mapRet=null; if(t==="explore") t=EX; if(t==="routes"||t==="camps") EX=t; tab=t; detail=null; renderTab(t); showView(t); if(t==="map") mapShown(); else if(sm==="top") scrollTopAnim(); }
 function renderTab(t){ if(t==="home") renderHome(); else if(t==="routes") renderRoutes(); else if(t==="camps") renderCamps(); else if(t==="plan") renderPlan(); else if(t==="info") renderInfo(); else if(t==="map") draw(); }
 let stack=[];
-function openDetail(t,id){ cancelAnimationFrame(scrollAnim); if(detail) stack.push({...detail,y:scrollY}); else scrolls[tab]=scrollY; detail={t,id}; renderDetail(); showView("detail"); scrollTo(0,0); dbarSolid(); }
-function closeDetail(){ const prev=stack.pop()||null; if(prev){ detail={t:prev.t,id:prev.id}; renderDetail(); showView("detail"); scrollTo(0,prev.y||0); dbarSolid(); } else { detail=null; renderTab(tab); showView(tab); if(tab==="map") mapShown(); else scrollTo(0,scrolls[tab]||0); } }
+function mapCam(){ if(mapMode==="gl"&&GLM) return {c:GLM.getCenter(),z:GLM.getZoom(),b:GLM.getBearing(),p:GLM.getPitch()}; if(mapMode==="svg") return {vb:{...vb}}; return null; }
+function mapCamSet(k,ease){ if(!k) return;
+  if(k.vb&&mapMode==="svg"){ if(ease) tween(k.vb); else { vb={...k.vb}; setVB(); } }
+  else if(k.c&&mapMode==="gl"&&GLM){ const o={center:k.c,zoom:k.z,bearing:k.b,pitch:k.p}; if(ease) GLM.easeTo({...o,duration:glDur()}); else GLM.jumpTo(o); } }
+function openDetail(t,id){ mapRet=view==="map"?mapCam():view==="detail"?mapRet:null; cancelAnimationFrame(scrollAnim); if(detail) stack.push({...detail,y:scrollY}); else scrolls[tab]=scrollY; detail={t,id}; renderDetail(); showView("detail"); scrollTo(0,0); dbarSolid(); }
+function closeDetail(){ const prev=stack.pop()||null; if(prev){ detail={t:prev.t,id:prev.id}; renderDetail(); showView("detail"); scrollTo(0,prev.y||0); dbarSolid(); } else { detail=null; renderTab(tab); showView(tab); if(tab==="map") mapShown(true); else scrollTo(0,scrolls[tab]||0); } }
 function rerender(){ if(view==="detail"){ const y=scrollY; renderDetail(); scrollTo(0,y); dbarSolid(); } else if(view==="plan") renderPlan(true); else renderTab(view); if(view==="map") showCard(); }
 // once a minute: light mode, light panel, lit images
 let lastLD=null;
@@ -1644,15 +1650,21 @@ function selLL(s){ if(s.t==="h") return HID[s.id].wp.map(w=>[w[1],w[2]]); if(s.t
 function focusLL(ll){ if(mapMode==="gl") glFit(ll); else tween(fitPts(ll.map(a=>P(a[0],a[1])))); }
 function select(s, zoom){ sel=s; showCard(); draw(); if(s&&zoom) focusLL(selLL(s)); }
 function applyPending(){ if(!pendingFocus) return; const f=pendingFocus; pendingFocus=null; if(f.sel) select(f.sel,true); else if(f.ll){ sel=null; showCard(); draw(); focusLL(f.ll); } }
-function svgMapShown(){ svg.removeAttribute("hidden"); $("#gl").hidden=true; $("#attr").hidden=true; requestAnimationFrame(()=>{ const auto=!pendingFocus; if(!mapInit||(meCentered&&auto)){ mapInit=true; meCentered=false; vb=fit(FULL); } setVB(); showCard(); applyPending(); meAutoOpen(auto); }); }
-function mapShown(){ renderMapChips();
-  if(mapMode==="svg") return svgMapShown();
-  if(mapMode==="gl"){ requestAnimationFrame(()=>{ if(!GLM) return; GLM.resize(); const auto=!pendingFocus; if(glReady&&(!glFitted||(meCentered&&auto))){ glFitted=true; meCentered=false; GLM.fitBounds(GLX.uae,{padding:glPad(),duration:0}); } showCard(); if(glReady){ glDraw(); applyPending(); meAutoOpen(auto); } }); return; }
+// back = returning from a detail opened on the map: keep that view; otherwise (opened from another tab) follow the own position
+function svgMapShown(back){ svg.removeAttribute("hidden"); $("#gl").hidden=true; $("#attr").hidden=true; requestAnimationFrame(()=>{ const auto=!pendingFocus&&!back;
+  if(back&&mapRet&&mapRet.vb){ vb={...mapRet.vb}; mapRet=null; mapInit=true; } else if(!mapInit||(meCentered&&auto)){ mapInit=true; meCentered=false; vb=fit(FULL); }
+  setVB(); showCard(); applyPending(); meAutoOpen(auto); }); }
+function mapShown(back){ renderMapChips();
+  if(mapMode==="svg") return svgMapShown(back);
+  if(mapMode==="gl"){ requestAnimationFrame(()=>{ if(!GLM) return; GLM.resize(); const auto=!pendingFocus&&!back;
+    if(back&&mapRet&&mapRet.c&&glReady){ mapCamSet(mapRet); mapRet=null; }
+    else if(glReady&&(!glFitted||(meCentered&&auto))){ glFitted=true; meCentered=false; GLM.fitBounds(GLX.uae,{padding:glPad(),duration:0}); }
+    showCard(); if(glReady){ glDraw(); applyPending(); meAutoOpen(auto); } }); return; }
   if(mapMode==="wait") return;
   mapMode="wait"; $("#mload").hidden=false;
   loadGL().then(glFontsLoad).then(()=>document.fonts&&document.fonts.load?Promise.race([document.fonts.load("600 25px PlexC"),new Promise(r=>setTimeout(r,1500))]):0).then(glInit).catch(glFail); }
 let pendingFocus=null;
-function mapFocus(s){ if(M.set && (s.t==="h"||(s.t==="c"&&!M.set.c.has(s.id))||(s.t!=="c"&&!M.set.r.has(s.id)))) M.set=null;
+function mapFocus(s){ if(view!=="detail") mapRet=null; if(M.set && (s.t==="h"||(s.t==="c"&&!M.set.c.has(s.id))||(s.t!=="c"&&!M.set.r.has(s.id)))) M.set=null;
   if(s.t==="h") M.cats.add("hike"); else if(s.t==="c") M.cats.add("camp"); else { M.cats.add(RID[s.id].cat); M.lv.add(RID[s.id].lvl); }
   pendingFocus={sel:s}; tab="map"; detail=null; stack=[]; showView("map"); mapShown(); }
 function mapWithSet(set){ M.set=set; M.cats=new Set(["sand","rock","camp","hike"]); M.lv=new Set([1,2,3]); sel=null;
@@ -2012,7 +2024,8 @@ function meStop(){ if(meWatch!==null){ try{ navigator.geolocation.clearWatch(meW
 function meCenter(z, jump){ if(!ME) return; if(mapMode==="gl"&&GLM){ const o={center:[ME.lng,ME.lat],zoom:z??Math.max(GLM.getZoom(),meZ)}; jump?GLM.jumpTo(o):GLM.easeTo({...o,duration:glDur()}); }
   else if(mapMode==="svg"){ const [x,y]=P(ME.lat,ME.lng), w=0.12*B.kx*B.scale, box={x:x-w/2,y:y-w/2,w,h:w}; if(jump){ vb=fit(box); setVB(); } else tween(fit(box)); } meCentered=true; }
 function meAutoOpen(follow){ if(!PWA||!navigator.geolocation) return;
-  if(follow&&ME&&Date.now()-ME.t<180000) meCenter(meZ,true); else if(follow) meFollow=true;
+  if(follow&&ME&&Date.now()-ME.t<1800000) meCenter(meZ,true);          // last known position (up to 30 min) right away …
+  if(follow&&(!ME||Date.now()-ME.t>=180000)) meFollow=true;            // … and centre again on the fresh fix if it was older than 3 min
   meWatchStart(); }
 function meCircle(){ const n=48,o=[],dl=ME.acc/111320,dg=ME.acc/(111320*Math.cos(ME.lat*Math.PI/180)); for(let i=0;i<=n;i++){ const a=2*Math.PI*i/n; o.push([ME.lng+dg*Math.cos(a),ME.lat+dl*Math.sin(a)]); } return o; }
 function meDraw(){ if(mapMode==="svg"){ if(view==="map") svgDraw(); return; } if(!GLM||!glReady) return; GLM.getSource("me").setData(FCx(ME?[Ftx("Polygon",[meCircle()],{k:"acc"}),Ftx("Point",[ME.lng,ME.lat],{k:"pt"})]:[])); }
@@ -2056,7 +2069,7 @@ document.addEventListener("click",e=>{
     else if(a==="alltoday"){ F.today=true; F.sort="late"; F.cat="all"; F.lv=new Set([1,2,3]); stack=[]; goTab("routes"); }
     else if(a==="carset") carSet();
     else if(a==="mclear"){ M.set=null; renderMapChips(); draw(); }
-    else if(a==="mclose"){ sel=null; showCard(); draw(); }
+    else if(a==="mclose"){ sel=null; showCard(); draw(); if(mapRet){ mapCamSet(mapRet,true); mapRet=null; } }
     else if(a==="msopen") msOpen();
     else if(a==="msclose") msClose();
     else if(a==="pinclear"){ PIN=null; pinDraw(); renderMapChips(); }
@@ -2089,7 +2102,7 @@ document.addEventListener("click",e=>{
 });
 let qt; $("#rq").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ F.q=e.target.value.trim().toLowerCase(); renderRoutes(); },120); });
 $("#cq").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ CF.q=e.target.value.trim().toLowerCase(); renderCamps(); },120); });
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("#sheetov").hidden){ $("#sheetov").hidden=true; return; } if(view==="detail") closeDetail(); else if(view==="map"){ if(!$("#msearch").hidden) msClose(); else if(!$("#mlayers").hidden) closeLayers(); else if(MS.on) measStop(); else if(sel){ sel=null; showCard(); draw(); } } } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("#sheetov").hidden){ $("#sheetov").hidden=true; return; } if(view==="detail") closeDetail(); else if(view==="map"){ if(!$("#msearch").hidden) msClose(); else if(!$("#mlayers").hidden) closeLayers(); else if(MS.on) measStop(); else if(sel){ sel=null; showCard(); draw(); if(mapRet){ mapCamSet(mapRet,true); mapRet=null; } } } } });
 /* ---------- swipe back from the left edge (detail pages, cheat sheet), like iOS ---------- */
 { const EDGE=28; let g=null;
   const W=()=>innerWidth||390, curve="cubic-bezier(.2,.8,.2,1)";
