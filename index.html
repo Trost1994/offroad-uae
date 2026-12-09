@@ -564,6 +564,7 @@ html.phlock,html.phlock body{overflow:hidden}
   <div class="seg2" id="rsw" role="group" aria-label="Strecken, Camps oder Wanderungen"></div>
   <div class="chips" id="rchips"></div>
   <div class="more" id="rmore" hidden>
+    <div class="lab">Land</div><div class="chips" id="rseg0"></div>
     <div class="lab">Untergrund</div><div class="chips" id="rseg1"></div>
     <div class="lab">Anfahrt ab Dubai</div><div class="chips" id="rseg2"></div>
     <div class="lab">Eigenschaften</div><div class="chips" id="rseg3"></div>
@@ -607,6 +608,7 @@ html.phlock,html.phlock body{overflow:hidden}
   <div class="seg2" id="csw" role="group" aria-label="Strecken, Camps oder Wanderungen"></div>
   <div class="chips" id="cchips"></div>
   <div class="more" id="cmore" hidden>
+    <div class="lab">Land</div><div class="chips" id="cseg0"></div>
     <div class="lab">Art</div><div class="chips" id="cseg1"></div>
     <div class="lab">Zufahrt</div><div class="chips" id="cseg2"></div>
     <div class="lab">Anfahrt ab Dubai</div><div class="chips" id="cseg3"></div>
@@ -854,7 +856,8 @@ const BYKEY = {}; for(const o of [...R,...C,...HK]) BYKEY[o.key]=o;
 const KEY = id => (RID[id]||CID[id]||HID[id]||{}).key;
 const OBJ = id => RID[id]||CID[id]||HID[id]||null;
 const kindOf = o => o.cat ? "r" : o.wp ? "h" : "c";
-const isArea = o => !!(o&&o.area);   // camp areas (A01…): a whole region instead of one spot
+const isArea = o => !!(o&&o.area);
+const isOM = o => !!(o&&o.cc==="OM");   // entries of the Nord-Oman module (C1)   // camp areas (A01…): a whole region instead of one spot
 const LV = {1:"Einsteiger",2:"Fortgeschritten",3:"Experte"}, LVS = {1:"Einsteiger",2:"Fortgeschr.",3:"Experte"}, LVF = {1:"Kreis, grün",2:"Quadrat, blau",3:"Raute, schwarz"};
 const KIND = {s:"Start",w:"Wegpunkt",c:"Rast/Camp",p:"Sehenswert",x:"Abstecher",e:"Ziel"};
 const LEGAL = {ok:"Erlaubt",warn:"Eingeschränkt",no:"Genehmigung nötig",unk:"Unklar",info:"Keine Regel bekannt"};
@@ -916,7 +919,7 @@ const ic = (n,extra="") => `<svg class="i"${extra} viewBox="0 0 24 24" aria-hidd
 const sig = (l,s=12) => l===1?`<svg class="sig" width="${s}" height="${s}" viewBox="0 0 12 12" role="img" aria-label="Stufe 1, Einsteiger"><circle cx="6" cy="6" r="5.2" fill="var(--l1)"/></svg>`
   : l===2?`<svg class="sig" width="${s}" height="${s}" viewBox="0 0 12 12" role="img" aria-label="Stufe 2, Fortgeschritten"><rect x="1.2" y="1.2" width="9.6" height="9.6" rx="1" fill="var(--l2)"/></svg>`
   : `<svg class="sig" width="${s}" height="${s}" viewBox="0 0 12 12" role="img" aria-label="Stufe 3, Experte"><path d="M6 .4 11.6 6 6 11.6 .4 6z" fill="var(--l3)"/></svg>`;
-const CITIES = [["Abu Dhabi",24.4539,54.3773,1],["Dubai",25.204,55.270,1],["Sharjah",25.346,55.420,1],["Ajman",25.405,55.513,2],["Umm Al Quwain",25.565,55.555,2],["Ras Al Khaimah",25.79,55.943,1],["Fujairah",25.128,56.326,1],["Al Ain",24.207,55.745,1],["Hatta",24.797,56.12,2],["Al Dhaid",25.288,55.882,2],["Al Madam",24.961,55.79,2],["Dibba",25.62,56.27,2],["Khor Fakkan",25.34,56.35,2],["Kalba",25.05,56.35,2],["Masafi",25.3,56.16,2],["Liwa",23.143,53.789,1]];
+const CITIES = [["Abu Dhabi",24.4539,54.3773,1],["Dubai",25.204,55.270,1],["Sharjah",25.346,55.420,1],["Ajman",25.405,55.513,2],["Umm Al Quwain",25.565,55.555,2],["Ras Al Khaimah",25.79,55.943,1],["Fujairah",25.128,56.326,1],["Al Ain",24.207,55.745,1],["Hatta",24.797,56.12,2],["Al Dhaid",25.288,55.882,2],["Al Madam",24.961,55.79,2],["Dibba",25.62,56.27,2],["Khor Fakkan",25.34,56.35,2],["Kalba",25.05,56.35,2],["Masafi",25.3,56.16,2],["Liwa",23.143,53.789,1],["Muscat",23.588,58.383,2],["Nizwa",22.933,57.53,2],["Sur",22.566,59.529,2],["Ibra",22.69,58.53,2],["Sohar",24.347,56.709,2]];
 const today = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 const fmtDate = s => { const [y,m,d]=String(s).split("-").map(Number); if(!y) return ""; return new Date(y,m-1,d).toLocaleDateString("de-DE",{day:"numeric",month:"short",year:"numeric"}); };
 const toastEl = $("#toast"); let tt;
@@ -942,7 +945,7 @@ const norm = d => { const v2 = !!(d && d.v===2), conv = x => v2 ? x : (OLD[x]||n
   const done = (d&&d.done&&typeof d.done==="object") ? Object.fromEntries(Object.entries(d.done).map(([k,v])=>[conv(k),v]).filter(([k,v])=>BYKEY[k]&&typeof v==="string"&&dm.test(v.slice(0,10)))) : {};
   const trips = Array.isArray(d&&d.trips) ? d.trips.filter(t=>t&&typeof t.id==="string"&&/^[\w-]{1,40}$/.test(t.id)&&dm.test(t.d||"")).slice(0,120).map(t=>({id:t.id.slice(0,40), d:t.d, t:tm.test(t.t||"")?t.t:"07:00",
     r:(t.r&&BYKEY[t.r]&&BYKEY[t.r].cat)?t.r:null, c:(t.c&&BYKEY[t.c]&&!BYKEY[t.c].wp)?t.c:null, note:String(t.note||"").slice(0,300),
-    ck:Array.isArray(t.ck)?t.ck.filter(x=>typeof x==="string"&&/^\d+-\d+$/.test(x)).slice(0,300):[], u:Number(t.u)||0})) : [];
+    ck:Array.isArray(t.ck)?t.ck.filter(x=>typeof x==="string"&&/^\d+-\d+$/.test(x)).slice(0,300):[], u:Number(t.u)||0, ...(t.o==="site"?{o:"site"}:{})})) : [];
   const notes = (d&&d.notes&&typeof d.notes==="object") ? Object.fromEntries(Object.entries(d.notes).filter(([k,v])=>BYKEY[k]&&v&&typeof v.t==="string").slice(0,400).map(([k,v])=>[k,{t:v.t.slice(0,2000),u:Number(v.u)||0}])) : {};
   return {v:2, fav, done, trips, notes}; };
 let S = {v:2,fav:[],done:{},trips:[],notes:{}};
@@ -1209,13 +1212,13 @@ function stBits(id){ const f=isFav(id), d=isDone(id); if(!f&&!d) return ""; retu
 const durShort = s => String(s).replace("Halber Tag bis ganzer Tag","½–1 Tag").replace("Halber Tag","½ Tag").replace("Ganzer Tag","1 Tag").replace("Tagestour","1 Tag").replace(" + Camp"," + Camp");
 const phCount = id => { const n=((C2.ph||{})[id]||[]).length; return n?`<span class="phc" title="${n} ${n===1?"Foto":"Fotos"} vor Ort">${ic("cam")}${n}</span>`:""; };
 function routeRow(r,sm){ const st=lstate(r);
-  return `<button class="row${sm?" sm":""}" data-open="r:${r.id}">${thumbEl(r.id)}<div><div class="k">${sig(r.lvl,10)}${r.id}<span>${sm?esc(r.drive)+" Anfahrt":LV[r.lvl]+(r.cat==="rock"?" · Fels":" · Sand")}</span>${phCount(r.id)}${stBits(r.id)}</div>
+  return `<button class="row${sm?" sm":""}" data-open="r:${r.id}">${thumbEl(r.id)}<div><div class="k">${sig(r.lvl,10)}${r.id}<span>${sm?esc(r.drive)+" Anfahrt":LV[r.lvl]+(r.cat==="rock"?" · Fels":" · Sand")+(isOM(r)?" · Oman":"")}</span>${phCount(r.id)}${stBits(r.id)}</div>
     <div class="nm">${esc(short(r.name))}</div>${sm?"":`<div class="mt">${AR(r.id)?`<span class="ar" lang="ar">${esc(AR(r.id))}</span>`:""}<span>${ic("car")}${esc(r.drive)}</span><span>${ic("clock")}${esc(durShort(r.dur))}</span></div>`}</div>${ltHTML(st)}</button>`; }
 function campRow(c,sm){ const st=lstate(c);
-  return `<button class="row${sm?" sm":""}" data-open="c:${c.id}">${thumbEl(c.id)}<div><div class="k">${ic(c.area?"area":"tent",' style="width:12px;height:12px;stroke-width:2"')}${c.id}<span>${c.area?"Areal · ":""}${esc(c.type)}</span>${phCount(c.id)}${stBits(c.id)}</div>
+  return `<button class="row${sm?" sm":""}" data-open="c:${c.id}">${thumbEl(c.id)}<div><div class="k">${ic(c.area?"area":"tent",' style="width:12px;height:12px;stroke-width:2"')}${c.id}<span>${c.area?"Areal · ":""}${esc(c.type)}${isOM(c)?" · Oman":""}</span>${phCount(c.id)}${stBits(c.id)}</div>
     <div class="nm">${esc(c.name)}</div>${sm?"":`<div class="mt"><span class="lgc ${LGC(c.legal[0])||"in"}">${LEGAL[c.legal[0]]}</span><span>${ic("car")}${esc(c.drive)}</span>${AR(c.id)?`<span class="ar" lang="ar">${esc(AR(c.id))}</span>`:""}</div>`}</div>${ltHTML(st)}</button>`; }
 function hikeRow(h,sm){ const st=lstate(h);
-  return `<button class="row${sm?" sm":""}" data-open="h:${h.id}">${thumbEl(h.id)}<div><div class="k">${ic("walk",' style="width:12px;height:12px;stroke-width:2"')}${h.id}<span>Wanderung</span>${phCount(h.id)}${stBits(h.id)}</div>
+  return `<button class="row${sm?" sm":""}" data-open="h:${h.id}">${thumbEl(h.id)}<div><div class="k">${ic("walk",' style="width:12px;height:12px;stroke-width:2"')}${h.id}<span>Wanderung${isOM(h)?" · Oman":""}</span>${phCount(h.id)}${stBits(h.id)}</div>
     <div class="nm">${esc(h.name)}</div>${sm?"":`<div class="mt">${AR(h.id)?`<span class="ar" lang="ar">${esc(AR(h.id))}</span>`:""}<span>${ic("car")}${esc(h.drive)}</span><span>${esc(h.len)}</span></div>`}</div>${ltHTML(st)}</button>`; }
 const rowFor = (o,sm) => o.wp&&o.cat ? routeRow(o,sm) : o.wp ? hikeRow(o,sm) : campRow(o,sm);
 
@@ -1226,22 +1229,23 @@ function nearFuel(lat,lng){ if(!FUEL||!FUEL.length) return null; let b=null, bd=
 function loadPlaces(){ if(!plcP) plcP=fetch(BASEURL+"places.json").then(r=>r.json()).then(j=>{ PLC=j.features.map(f=>({n:f.properties.n,r:f.properties.r,lng:f.geometry.coordinates[0],lat:f.geometry.coordinates[1]})); return PLC; }).catch(()=>{ PLC=[]; return PLC; }); return plcP; }
 
 /* ---------- trip maths ---------- */
-function tripCalc(ds,t,rid,cid){ const r=RID[rid]||null, c=CID[cid]||null; if(!r&&!c) return null;
+function tripCalc(ds,t,rid,cid,o){ const r=RID[rid]||null, c=CID[cid]||null; if(!r&&!c) return null;
   const loc=r?[r.wp[0][1],r.wp[0][2]]:[c.lat,c.lng], sun=sunAt(ds,loc[0],loc[1]), mo=moonAt(ds);
-  const du=r?durH(r.dur):{h:0}, multi=!!du.days, dur=multi?0:Math.round((du.h||0)*60), drive=r?r.min:c.min, dep=hm(t), arr=dep+drive, early=!!(r&&!multi&&sun.rise&&arr<sun.rise), start=early?sun.rise:arr, end=start+dur, buf=c?45:30;
+  const du=r?durH(r.dur):{h:0}, multi=!!du.days, dur=multi?0:Math.round((du.h||0)*60), site=o==="site", drive=site?0:(r?r.min:c.min), dep=hm(t), arr=dep+drive, early=!!(r&&!multi&&sun.rise&&arr<sun.rise), start=early?sun.rise:arr, end=start+dur, buf=c?45:30;
   const offRoute=!!(r&&c&&!r.camps.includes(c.id));
   // drive from the end of the route to the camp: road network (OSRM/OpenStreetMap) plus the stretch off the road, precomputed; else a rough estimate
   let tc=r&&c?(((C2.tc||{})[r.id]||{})[c.id]||null):null, rough=false;
   if(r&&c&&!tc){ const e=rEnd(r), d=hav(e[0],e[1],c.lat,c.lng); tc=[Math.max(5,Math.ceil(d*1.4/50*12)*5),Math.round(d*1.4),0]; rough=true; }
   const toCamp=tc?tc[0]:0, campArr=end+toCamp;
-  return {r,c,loc,sun,mo,du,multi,dur,drive,dep,arr,early,start,end,buf,offRoute,toCamp,tcKm:tc?tc[1]:0,tcOff:tc?tc[2]:0,tcSand:!!(tc&&tc[3]),tcRough:rough,campArr,
+  return {r,c,loc,sun,mo,du,multi,dur,drive,site,om:isOM(r)||isOM(c),dep,arr,early,start,end,buf,offRoute,toCamp,tcKm:tc?tc[1]:0,tcOff:tc?tc[2]:0,tcSand:!!(tc&&tc[3]),tcRough:rough,campArr,
     latest:sun.set-buf-dur-drive-toCamp,margin:sun.set-buf-(r&&c?campArr:end)}; }
 // last point of a route (end, else the last waypoint on the line, else its last point)
 const rEnd = r => { const s=r.wp.filter(w=>"swe".includes(w[3])), w=s.length?s[s.length-1]:r.wp[r.wp.length-1]; return [w[1],w[2]]; };
-function shareText(ds,t,rid,cid,note){ const x=tripCalc(ds,t,rid,cid); if(!x) return "";
+function shareText(ds,t,rid,cid,note,o){ const x=tripCalc(ds,t,rid,cid,o); if(!x) return ""; const pol=x.om?"Notruf 9999 (Oman)":"Polizei 999";
   const L=[`Offroad-Tour · ${fmtDay(ds,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}`];
   if(x.r) L.push(`Strecke: ${x.r.id} ${x.r.name} (${catName(x.r)} · ${LV[x.r.lvl]} · ${x.r.dur})`);
-  L.push(`Abfahrt Dubai: ${fmtMin(x.dep)} · ${x.r?"am Start":"am Camp"} ca. ${fmtMin(x.arr)}${x.early?` · Strecke erst ab Sonnenaufgang ${fmtMin(x.sun.rise)}`:""}`);
+  if(x.om&&!x.site){ const b=x.r||x.c; L.push(`Grenze: ${b.bx||"Grenze"}, ca. ${b.bmin||45} Min. eingeplant (am Wochenende 1–2 h möglich)`); }
+  L.push(`Abfahrt ${x.site?"vor Ort":"Dubai"}: ${fmtMin(x.dep)} · ${x.r?"am Start":"am Camp"} ca. ${fmtMin(x.arr)}${x.early?` · Strecke erst ab Sonnenaufgang ${fmtMin(x.sun.rise)}`:""}`);
   if(x.r&&x.c&&!x.multi) L.push(`Strecke fertig ca. ${fmtMin(x.end)} · Fahrt zum Camp ca. ${fmtDur(x.toCamp)} (${x.tcKm} km) · am Camp ca. ${fmtMin(x.campArr)}`);
   if(x.r) L.push(`Start: ${gPin(x.loc[0],x.loc[1])}`);
   if(x.c) L.push(`Camp: ${x.c.id} ${x.c.name} – ${gPin(x.c.lat,x.c.lng)}`);
@@ -1251,16 +1255,16 @@ function shareText(ds,t,rid,cid,note){ const x=tripCalc(ds,t,rid,cid); if(!x) re
   if(x.r&&x.r.warn.length) L.push(`Achtung: ${x.r.warn.slice(0,3).join(" · ")}`);
   const nd=fmtDay(addDays(ds,1),{weekday:"long",day:"numeric",month:"long"});
   if(x.multi) L.push(`Rückkehr: mehrtägig – Rückkehrtag bitte ergänzen`);
-  else if(x.c) L.push(`Rückkehr: ${nd} nach der Übernachtung · kein Lebenszeichen bis ${nd}, 14:00? Erst anrufen, dann Polizei 999 mit diesem Text`);
-  else if(x.r){ const back=x.end+(x.r.min||0), late=back+120, hm=m=>fmtMin(((m%1440)+1440)%1440)+(m>=1440?" (nach Mitternacht)":"");
-    L.push(`Zurück in Dubai ca. ${hm(back)} · kein Lebenszeichen bis ${hm(late)}? Erst anrufen, dann Polizei 999 mit diesem Text`); }
+  else if(x.c) L.push(`Rückkehr: ${nd} nach der Übernachtung · kein Lebenszeichen bis ${nd}, 14:00? Erst anrufen, dann ${pol} mit diesem Text`);
+  else if(x.r){ const back=x.end+(x.site?0:(x.r.min||0)), late=back+120, hm=m=>fmtMin(((m%1440)+1440)%1440)+(m>=1440?" (nach Mitternacht)":"");
+    L.push(`${x.site?"Zurück am Ausgangspunkt":"Zurück in Dubai"} ca. ${hm(back)} · kein Lebenszeichen bis ${hm(late)}? Erst anrufen, dann ${pol} mit diesem Text`); }
   if(note) L.push(`Notiz: ${note}`);
-  L.push("Notruf UAE: Polizei 999 · Rettung 998 · Feuerwehr 997 · Küstenwache 996 · Suche und Rettung 995 · Oman: 9999");
+  L.push(x.om?"Notruf Oman: 9999 (Polizei, Rettung, Feuerwehr) · VAE: Polizei 999 · Rettung 998":"Notruf UAE: Polizei 999 · Rettung 998 · Feuerwehr 997 · Küstenwache 996 · Suche und Rettung 995 · Oman: 9999");
   return L.join("\n"); }
 
 /* ---------- planner state (used by Heute and Planung) ---------- */
 const planCamp = r => r.camps.find(i=>CID[i]&&!["no","unk"].includes(CID[i].legal[0]))||r.camps[0]||"";
-const freshPF = () => ({d:nextSat(), t:"07:00", r:"", c:"", n:"", edit:null});
+const freshPF = () => ({d:nextSat(), t:"07:00", r:"", c:"", n:"", o:"", edit:null});
 let PF=freshPF(), PX=null, PDEL=null, PT="trips";
 function planWith(k,id,cid,note){ PF={...freshPF()}; if(note) PF.n=note; if(k==="r"&&RID[id]){ PF.r=id; PF.c=cid&&CID[cid]?cid:planCamp(RID[id]); } else if(k==="c"&&CID[id]){ PF.c=id; PF.r=CID[id].route_ids[0]||""; }
   PT="trips"; stack=[]; goTab("plan","none"); requestAnimationFrame(()=>{ const f=$("#p-form"); if(f) f.scrollIntoView({block:"start"}); }); }
@@ -1318,13 +1322,13 @@ function renderHome(){
   const up=S.trips.filter(t=>t.d>=td).sort((a,b)=>a.d.localeCompare(b.d)||a.t.localeCompare(b.t))[0];
   const dr=R.filter(r=>isDone(r.id)).length, dc=C.filter(c=>isDone(c.id)).length, dh=HK.filter(x=>isDone(x.id)).length;
   // first screen = map with title + the three boxes; everything else starts below the fold
-  let h=`<div class="hfirst"><div class="hhero" data-tab="map" role="link" tabindex="0" aria-label="Zur Karte">${heroMap()}<div class="htitle"><h1>Offroad<br>UAE</h1><p>Wüste, Wadis und Camps – von Liwa bis Ras al-Khaimah</p></div><span class="hcta">${ic("karte")}Karte öffnen</span></div>
+  let h=`<div class="hfirst"><div class="hhero" data-tab="map" role="link" tabindex="0" aria-label="Zur Karte">${heroMap()}<div class="htitle"><h1>Offroad<br>UAE</h1><p>Wüste, Wadis und Camps – von Liwa bis in den Nord-Oman</p></div><span class="hcta">${ic("karte")}Karte öffnen</span></div>
     <div class="wrap hk"><div class="kpis"><button class="kpi" data-ex="routes"><b>${R.length}</b><span>Strecken</span></button><button class="kpi" data-ex="camps"><b>${NC}<small> +${NA}</small></b><span>Camps + Areale</span></button><button class="kpi" data-act="plog"><b>${dr}<small> /${R.length}</small></b><span>gefahren</span></button></div></div></div><div class="wrap">`;
   HT=todayHTML(); h+=`<div id="htoday">${HT}</div>`;
   if(PWA&&navigator.geolocation&&(LIGHT.mode==="night"||LIGHT.mode==="blue"||carGet())) h+=carCard();
-  if(up){ const r=up.r?BYKEY[up.r]:null, c=up.c?BYKEY[up.c]:null, x=tripCalc(up.d,up.t,r&&r.id,c&&c.id), n=dayDiff(td,up.d);
+  if(up){ const r=up.r?BYKEY[up.r]:null, c=up.c?BYKEY[up.c]:null, x=tripCalc(up.d,up.t,r&&r.id,c&&c.id,up.o), n=dayDiff(td,up.d);
     h+=`<div class="gh"><h2>Deine nächste Tour</h2><span>${inDays(n)}</span></div><div class="trip"><div class="th"><div class="tdate"><b>${esc(fmtDay(up.d,{weekday:"short"}))}</b><span>${ymd(up.d)[2]}</span><small>${esc(fmtDay(up.d,{month:"short"}))}</small></div>
-      <div class="m"><b>${r?`${r.id} ${esc(short(r.name))}`:`${c.id} ${esc(c.name)}`}</b><span>${[r&&c?`Camp ${c.id}`:"",`Abfahrt ${up.t}`,x&&!x.multi?`spätestens ${fmtMin(x.latest)}`:"",x?`Sonnenuntergang ${fmtMin(x.sun.set)}`:""].filter(Boolean).join(" · ")}</span></div></div>
+      <div class="m"><b>${r?`${r.id} ${esc(short(r.name))}`:`${c.id} ${esc(c.name)}`}</b><span>${[r&&c?`Camp ${c.id}`:"",`Abfahrt ${up.t}${up.o==="site"?" vor Ort":""}`,x&&!x.multi?`spätestens ${fmtMin(x.latest)}`:"",x?`Sonnenuntergang ${fmtMin(x.sun.set)}`:""].filter(Boolean).join(" · ")}</span></div></div>
       <div class="tacts">${x?ext(gNav(x.loc[0],x.loc[1]),"btn p sm",ic("nav")+"Navigation"):""}<button class="btn s sm" data-tab="plan">${ic("cal")}Zur Planung</button></div></div>`; }
   h+=`<div class="gh"><h2>Dieses Wochenende</h2><span>${td>=sat?"läuft":inDays(dayDiff(td,sat))}</span></div><div class="wk"><div class="when"><div><b>${esc(fmtDay(sat,{weekday:"short",day:"numeric",month:"short"}))} – ${esc(fmtDay(sun,{weekday:"short",day:"numeric"}))}</b><span>Licht für Dubai · ${moonName(mo.phase)}</span></div>${moonSVG(mo.phase,mo.frac,44)}</div>
     <div class="f3"><div><b>${fmtMin(sunD.rise)}</b><span>Sonnenaufgang</span></div><div><b>${fmtMin(sunD.set)}</b><span>Sonnenuntergang</span></div><div><b>${Math.round(mo.frac*100)} %</b><span>${sky[0]==="ok"?"Mond, gute Sterne":"Mondlicht"}</span></div></div>
@@ -1360,25 +1364,29 @@ function carSet(){ if(!navigator.geolocation){ say("GPS nicht verfügbar"); retu
 const SATSRC=`<p class="src">Vorschaubilder: Sentinel-2 cloudless 2023 © EOX, enthält modifizierte Copernicus-Sentinel-Daten (CC BY-NC-SA 4.0).</p>`;
 
 /* ---------- Entdecken: filters ---------- */
-const F = {cat:"all", lv:new Set([1,2,3]), drive:0, camp:false, lc:false, todo:false, fav:false, q:"", sort:"num", today:false};
-const CF = {grp:"all", kind:"all", acc:new Set([1,2,3]), drive:0, nopermit:false, fav:false, q:"", sort:"num", today:false};
+const F = {land:"all", cat:"all", lv:new Set([1,2,3]), drive:0, camp:false, lc:false, todo:false, fav:false, q:"", sort:"num", today:false};
+const CF = {land:"all", grp:"all", kind:"all", acc:new Set([1,2,3]), drive:0, nopermit:false, fav:false, q:"", sort:"num", today:false};
 const F0 = JSON.stringify({...F,lv:[1,2,3]}), CF0 = JSON.stringify({...CF,acc:[1,2,3]});
 const qNorm = v => { let s=fold(v).trim(); const m=/^([srch]) ?0?(\d{1,2})$/.exec(s); if(m) s=m[1]+m[2].padStart(2,"0"); return s; };
 const rText = r => fold(`${r.id} ${r.name} ${r.region} ${r.emi} ${r.ground} ${r.txt} ${r.hl.join(" ")} ${AR(r.id)}`);
 const cText = c => fold(`${c.id} ${c.name} ${c.type} ${c.region} ${c.tags.join(" ")} ${c.txt} ${AR(c.id)}${c.area?" areal flache "+c.area.hint:""}`);
 const hText = h => fold(`${h.id} ${h.name} ${h.region} ${h.txt} wandern wanderung ${AR(h.id)}`);
-const rMatch = r => (F.cat==="all"||F.cat===r.cat) && F.lv.has(r.lvl) && (!F.drive||r.min<=F.drive) && (!F.camp||r.camps.length) && (!F.lc||r.lc==="ok") && (!F.todo||!isDone(r.id)) && (!F.fav||isFav(r.id)) && (!F.q||rText(r).includes(F.q));
-const cMatch = c => (CF.grp==="all"||String(c.grp)===CF.grp) && (CF.kind==="all"||(CF.kind==="area")===isArea(c)) && CF.acc.has(c.access) && (!CF.drive||c.min<=CF.drive) && (!CF.nopermit||(c.legal[0]!=="no"&&c.legal[0]!=="unk")) && (!CF.fav||isFav(c.id)) && (!CF.q||cText(c).includes(CF.q));
+const landOk = (v,o) => v==="all"||(v==="om")===isOM(o);
+const rMatch = r => landOk(F.land,r) && (F.cat==="all"||F.cat===r.cat) && F.lv.has(r.lvl) && (!F.drive||r.min<=F.drive) && (!F.camp||r.camps.length) && (!F.lc||r.lc==="ok") && (!F.todo||!isDone(r.id)) && (!F.fav||isFav(r.id)) && (!F.q||rText(r).includes(F.q));
+const cMatch = c => landOk(CF.land,c) && (CF.grp==="all"||String(c.grp)===CF.grp) && (CF.kind==="all"||(CF.kind==="area")===isArea(c)) && CF.acc.has(c.access) && (!CF.drive||c.min<=CF.drive) && (!CF.nopermit||(c.legal[0]!=="no"&&c.legal[0]!=="unk")) && (!CF.fav||isFav(c.id)) && (!CF.q||cText(c).includes(CF.q));
 const chip = (attr,val,label,on,extra="",cls="") => `<button class="chip${cls?" "+cls:""}" ${attr}="${val}" aria-pressed="${on}">${extra}${label}</button>`;
-const DRIVES = [[0,"Alle"],[60,"bis 1 h"],[90,"bis 1,5 h"],[120,"bis 2 h"]];
+const DRIVES = [[0,"Alle"],[60,"bis 1 h"],[90,"bis 1,5 h"],[120,"bis 2 h"]], LANDS = [["all","Alle"],["ae","VAE"],["om","Oman"]];
+// rows with an "Oman" heading before the first Oman entry (lists in atlas order)
+const omRows = (xs,row) => { let h="", seen=false; for(const o of xs){ if(isOM(o)&&!seen){ seen=true; h+=`<div class="gh" style="margin-top:20px"><h2>Nord-Oman</h2><span>${xs.filter(isOM).length}</span></div>`; } h+=row(o); } return h; };
 const todayLabel = () => LDAY()===uaeToday() ? "Heute machbar" : "Morgen machbar";
 const exSwitch = a => `<button data-ex="routes" aria-pressed="${a==="routes"}">Strecken <span>${R.length}</span></button><button data-ex="camps" aria-pressed="${a==="camps"}">Camps <span>${C.length}</span></button><button data-ex="hikes" aria-pressed="${a==="hikes"}">Wandern <span>${HK.length}</span></button>`;
 const resetBtn = k => `<div class="freset"><button class="btn s sm" data-freset="${k}">${ic("x")}Alle Filter zurücksetzen</button></div>`;
 let EX="routes";
 function renderRouteFilters(){
-  const n=(F.lv.size<3?1:0)+(F.today?1:0)+(F.cat!=="all"?1:0)+(F.drive?1:0)+(F.camp?1:0)+(F.lc?1:0)+(F.todo?1:0)+(F.fav?1:0)+(F.sort!=="num"?1:0);
+  const n=(F.land!=="all"?1:0)+(F.lv.size<3?1:0)+(F.today?1:0)+(F.cat!=="all"?1:0)+(F.drive?1:0)+(F.camp?1:0)+(F.lc?1:0)+(F.todo?1:0)+(F.fav?1:0)+(F.sort!=="num"?1:0);
   $("#rchips").innerHTML = [1,2,3].map(l=>chip("data-rlv",l,LVS[l],F.lv.has(l)&&F.lv.size<3,sig(l,11))).join("") + chip("data-rtog","today",todayLabel(),F.today,ic("sun"),"sun") +
     `<button class="chip" id="rfbtn" aria-expanded="${!$("#rmore").hidden}">${ic("filter")}Filter${n?` <em>${n}</em>`:""}</button>`;
+  $("#rseg0").innerHTML = LANDS.map(([v,l])=>chip("data-rland",v,l,F.land===v)).join("");
   $("#rseg1").innerHTML = [["all","Alle"],["sand","Sand"],["rock","Fels"]].map(([v,l])=>chip("data-rcat",v,l,F.cat===v)).join("");
   $("#rseg2").innerHTML = DRIVES.map(([v,l])=>chip("data-rdrive",v,l,F.drive===v)).join("");
   $("#rseg3").innerHTML = [["camp","Mit Camp"],["lc","LC250 Serie ok"],["todo","Noch nicht gefahren"],["fav","Gemerkt"]].map(([k,l])=>chip("data-rtog",k,l,F[k])).join("");
@@ -1386,9 +1394,10 @@ function renderRouteFilters(){
   $("#rreset").innerHTML = n ? resetBtn("r") : "";
 }
 function renderCampFilters(){
-  const n=(CF.grp!=="all"?1:0)+(CF.kind!=="all"?1:0)+(CF.today?1:0)+(CF.acc.size<3?1:0)+(CF.drive?1:0)+(CF.nopermit?1:0)+(CF.fav?1:0)+(CF.sort!=="num"?1:0);
+  const n=(CF.land!=="all"?1:0)+(CF.grp!=="all"?1:0)+(CF.kind!=="all"?1:0)+(CF.today?1:0)+(CF.acc.size<3?1:0)+(CF.drive?1:0)+(CF.nopermit?1:0)+(CF.fav?1:0)+(CF.sort!=="num"?1:0);
   $("#cchips").innerHTML = [["0","Wüste"],["1","Berg und Wadi"],["2","Strand"]].map(([v,l])=>chip("data-cgrp",v,l,CF.grp===v)).join("") + chip("data-ctog","today",LDAY()===uaeToday()?"Heute erreichbar":"Morgen erreichbar",CF.today,ic("sun"),"sun") +
     `<button class="chip" id="cfbtn" aria-expanded="${!$("#cmore").hidden}">${ic("filter")}Filter${n?` <em>${n}</em>`:""}</button>`;
+  $("#cseg0").innerHTML = LANDS.map(([v,l])=>chip("data-cland",v,l,CF.land===v)).join("");
   $("#cseg1").innerHTML = [["all","Alle"],["spot","Camps (Punkt)"],["area","Areale (Fläche)"]].map(([v,l])=>chip("data-ckind",v,l,CF.kind===v)).join("");
   $("#cseg2").innerHTML = [1,2,3].map(l=>chip("data-cacc",l,LV[l],CF.acc.has(l)&&CF.acc.size<3,sig(l,11))).join("");
   $("#cseg3").innerHTML = DRIVES.map(([v,l])=>chip("data-cdrive",v,l,CF.drive===v)).join("");
@@ -1406,7 +1415,7 @@ function renderRoutes(){
   if(!rs.length) h=`<p class="empty">${F.today?`Heute passt keine Strecke mit diesen Filtern mehr ins Tageslicht. „${todayLabel()}“ ausschalten oder Filter lockern.`:F.q?`Keine Strecke zu „${esc(F.q)}“. <button class="ref" data-act="qmap" data-q="${esc(F.q)}">Auf der Karte suchen</button>`:"Keine Strecke passt zu diesen Filtern."}</p>${!F.q&&F0!==JSON.stringify({...F,lv:[...F.lv].sort()})?resetBtn("r"):""}`;
   else if(F.sort==="lvl"){ for(const l of [1,2,3]){ const g=rs.filter(x=>x[0].lvl===l); if(!g.length) continue;
       h+=`<div class="gh" style="margin-top:20px"><h2 style="display:flex;align-items:center;gap:8px">${sig(l,13)}${LV[l]}</h2><span>${g.length}</span></div>`+g.map(x=>routeRow(x[0])).join(""); } }
-  else { const g=F.sort==="num"?rs:[...rs].sort(F.sort==="late"?byLate:F.sort==="drive"?(a,b)=>a[0].min-b[0].min||a[0].lvl-b[0].lvl:(a,b)=>a[0].name.localeCompare(b[0].name,"de")); h=g.map(x=>routeRow(x[0])).join(""); }
+  else { const g=F.sort==="num"?rs:[...rs].sort(F.sort==="late"?byLate:F.sort==="drive"?(a,b)=>a[0].min-b[0].min||a[0].lvl-b[0].lvl:(a,b)=>a[0].name.localeCompare(b[0].name,"de")); h=F.sort==="num"&&F.land==="all"?omRows(g.map(x=>x[0]),r=>routeRow(r)):g.map(x=>routeRow(x[0])).join(""); }
   h+=`<div class="two" style="margin-top:18px"><button class="btn s sm" data-act="rmap"${rs.length?"":" disabled"}>${ic("karte")}Auf Karte</button><button class="btn s sm" data-goto="info:i-legend">${ic("infos")}Legende</button></div>`;
   $("#rlist").innerHTML=h+(rs.length?SATSRC:""); thumbs($("#rlist")); }
 function renderCamps(){
@@ -1418,19 +1427,21 @@ function renderCamps(){
   const SLC={num:"Sortiert nach Nummer",late:"Sortiert nach spätestem Start",drive:"Sortiert nach Anfahrt",name:"Sortiert von A bis Z"};
   const na=cs.filter(x=>isArea(x[0])).length, nc=cs.length-na;
   $("#cinfo").innerHTML=`<span>${SLC[CF.sort]}${LD!==uaeToday()?", Zeiten für morgen":""}</span><span>${[nc?`${nc} ${nc===1?"Camp":"Camps"}`:"",na?`${na} ${na===1?"Areal":"Areale"}`:""].filter(Boolean).join(" · ")||"0 Camps"}</span>`;
-  let h=cs.length?cs.map(x=>campRow(x[0])).join(""):`<p class="empty">${CF.q?`Kein Camp zu „${esc(CF.q)}“. <button class="ref" data-act="qmap" data-q="${esc(CF.q)}">Auf der Karte suchen</button>`:"Kein Camp passt zu diesen Filtern."}</p>${!CF.q&&CF0!==JSON.stringify({...CF,acc:[...CF.acc].sort()})?resetBtn("c"):""}`;
+  let h=cs.length?(CF.sort==="num"&&CF.land==="all"?omRows(cs.map(x=>x[0]),c=>campRow(c)):cs.map(x=>campRow(x[0])).join("")):`<p class="empty">${CF.q?`Kein Camp zu „${esc(CF.q)}“. <button class="ref" data-act="qmap" data-q="${esc(CF.q)}">Auf der Karte suchen</button>`:"Kein Camp passt zu diesen Filtern."}</p>${!CF.q&&CF0!==JSON.stringify({...CF,acc:[...CF.acc].sort()})?resetBtn("c"):""}`;
   h+=`<div class="two" style="margin-top:18px"><button class="btn s sm" data-act="cmap"${cs.length?"":" disabled"}>${ic("karte")}Auf Karte</button><button class="btn s sm" data-goto="info:i-rules">${ic("rules")}Regeln</button></div>
-    <p class="src">„Start bis“ = späteste Abfahrt in Dubai, um 45 Minuten vor Sonnenuntergang am Camp zu sein – Zeit zum Aufbauen im Hellen. Areale (A01–A22) sind Gebiete statt fester Plätze; die Zeit gilt bis zur Mitte des Gebiets.</p>${SATSRC}`;
+    <p class="src">„Start bis“ = späteste Abfahrt in Dubai, um 45 Minuten vor Sonnenuntergang am Camp zu sein – Zeit zum Aufbauen im Hellen. Areale (A01–A22, im Oman A51–A56) sind Gebiete statt fester Plätze; die Zeit gilt bis zur Mitte des Gebiets.</p>${SATSRC}`;
   $("#clist").innerHTML=h; thumbs($("#clist")); }
 
 function renderHikes(){
   $("#hsw").innerHTML=exSwitch("hikes");
   const LD=LDAY(), hs=HK.map(h=>[h,lstate(h,LD)]);
   $("#hinfo").innerHTML=`<span>Kurze Wanderungen an den Strecken${LD!==uaeToday()?", Zeiten für morgen":""}</span><span>${hs.length} ${hs.length===1?"Wanderung":"Wanderungen"}</span>`;
-  let h=hs.map(x=>hikeRow(x[0])).join("");
+  let h=omRows(hs.map(x=>x[0]),x=>hikeRow(x));
   h+=`<div class="two" style="margin-top:18px"><button class="btn s sm" data-act="hmap">${ic("karte")}Auf Karte</button><button class="btn s sm" data-goto="info:i-hikes">${ic("infos")}Mehr in Infos</button></div>
     <p class="src">„Start bis“ = späteste Abfahrt in Dubai, um die Wanderung im Hellen zu beenden.</p>${SATSRC}`;
   $("#hlist").innerHTML=h; thumbs($("#hlist")); }
+// Oman entries: country, border crossing used for the drive time, emergency number
+const omFact = o => isOM(o) ? `<div><dt>Land</dt><dd>Oman · Anfahrt über ${esc(o.bx||"Grenze")}, inkl. ca. ${o.bmin||45} Min. Grenze · Notruf <a href="tel:9999" target="_blank" rel="noopener">9999</a> · <button class="ref" data-goto="info:i-oman">Grenze und Regeln</button></dd></div>` : "";
 
 /* ---------- detail: terrain header in today's light, sheet with light window ---------- */
 let detail=null;
@@ -1488,7 +1499,7 @@ function routeDetail(r){
   if(L.length) h+=`<div class="sec"><h2>In Google Maps</h2><div class="legs">${L.map((seg,k)=>ext(gRoute(seg.map(([w])=>w)),"btn s full",ic("route")+(L.length===1?`Ganze Strecke, ${seg.length} Punkte`:`Teil ${k+1}: Wegpunkt ${seg[0][1]+1} bis ${seg[seg.length-1][1]+1}`))).join("")}</div>
     <p class="small mute" style="margin:10px 0 0">Google routet nur über bekannte Straßen und Pisten – im Gelände den Wegpunkten folgen. Pro Link höchstens drei Zwischenstopps${L.length>1?", daher in Teilen":""}.</p></div>`;
   h+=`<div class="sec"><h2>Wegpunkte</h2>${r.wp.map((w,i)=>wpRow(w,i)).join("")}<button class="btn s full sm" style="margin-top:10px" data-copy="${esc(allCoords(r))}">${ic("copy")}Alle Koordinaten kopieren</button></div>`;
-  h+=`<div class="sec"><h2>Fakten</h2><dl class="facts"><div><dt>Strecke</dt><dd>${esc(r.len)}</dd></div><div><dt>Untergrund</dt><dd>${esc(r.ground)}</dd></div>${r.trk?`<div><dt>Linie</dt><dd>${r.trkPct>=50?`folgt auf ${r.trkPct} % Straßen und Pisten aus OpenStreetMap, sonst Luftlinie`:r.trkPct>0?`nur zu ${r.trkPct} % auf bekannten Pisten, sonst Luftlinie`:"Luftlinie zwischen den Wegpunkten – im Gelände den Wegpunkten folgen"} · ca. ${String(r.lkm).replace(".",",")} km</dd></div>`:""}<div><dt>Fahrzeug</dt><dd>${esc(r.car)}</dd></div><div><dt>LC250 (Serie)</dt><dd class="${lc[0]}">${lc[1]}</dd></div>${r.best?`<div><dt>Beste Zeit</dt><dd>${esc(r.best)}</dd></div>`:""}${r.net?`<div><dt>Netz</dt><dd>${esc(r.net)}</dd></div>`:""}</dl></div>`;
+  h+=`<div class="sec"><h2>Fakten</h2><dl class="facts">${omFact(r)}<div><dt>Strecke</dt><dd>${esc(r.len)}</dd></div><div><dt>Untergrund</dt><dd>${esc(r.ground)}</dd></div>${r.trk?`<div><dt>Linie</dt><dd>${r.trkPct>=50?`folgt auf ${r.trkPct} % Straßen und Pisten aus OpenStreetMap, sonst Luftlinie`:r.trkPct>0?`nur zu ${r.trkPct} % auf bekannten Pisten, sonst Luftlinie`:"Luftlinie zwischen den Wegpunkten – im Gelände den Wegpunkten folgen"} · ca. ${String(r.lkm).replace(".",",")} km</dd></div>`:""}<div><dt>Fahrzeug</dt><dd>${esc(r.car)}</dd></div><div><dt>LC250 (Serie)</dt><dd class="${lc[0]}">${lc[1]}</dd></div>${r.best?`<div><dt>Beste Zeit</dt><dd>${esc(r.best)}</dd></div>`:""}${r.net?`<div><dt>Netz</dt><dd>${esc(r.net)}</dd></div>`:""}</dl></div>`;
   if(r.steps.length) h+=`<div class="sec"><h2>Roadbook</h2><ol class="steps">${r.steps.map(s=>`<li>${refs(s)}</li>`).join("")}</ol></div>`;
   if(r.hl.length) h+=`<div class="sec"><h2>Highlights</h2><ul class="pl">${r.hl.map(x=>`<li>${refs(x)}</li>`).join("")}</ul></div>`;
   if(r.warn.length) h+=`<div class="alert"><b>Achtung</b><ul class="pl">${r.warn.map(x=>`<li>${refs(x)}</li>`).join("")}</ul></div>`;
@@ -1511,7 +1522,7 @@ function campDetail(c){ const ar=c.area, rEmi=[...new Set(c.route_ids.map(id=>RI
   h+=skyCard(c);
   h+=`<div class="two"><button class="btn s sm" data-act="dmap">${ic("karte")}Auf Karte</button><button class="btn s sm" data-plan="c:${c.id}">${ic("cal")}Tour planen</button></div>`+photosHTML(c);
   h+=`<div class="sec"><h2>${ar?"Mitte des Gebiets":"Koordinaten"}</h2><div class="wp"><span class="plt">${ic(ar?"area":"tent",' style="width:16px;height:16px;stroke-width:2"')}</span><div class="m"><b>${esc(c.name)}</b><button class="co" data-copy="${f6(c.lat)}, ${f6(c.lng)}">${f6(c.lat)}, ${f6(c.lng)}</button></div>${ext(gNav(c.lat,c.lng),"ib p",ic("nav"),"Navigation zum Camp")}${ext(gPin(c.lat,c.lng),"ib",ic("pin"),"Camp in Google Maps zeigen")}</div></div>`;
-  h+=`<div class="sec"><h2>Fakten</h2><dl class="facts"><div><dt>Rechtslage (${esc(c.emi)})</dt><dd class="${LGC(c.legal[0])}">${esc(c.legal[1])}</dd></div>${c.emi2?`<div><dt>Grenznähe</dt><dd class="wa">Weniger als 1 km bis ${esc(c.emi2)} – dort gilt eine andere Regel. Lage genau prüfen.</dd></div>`:""}${rEmi.length?`<div><dt>Emirat</dt><dd>${esc(rEmi.join(", "))}; für ${ar?"das Areal":"das Camp"} gilt die Regel von ${esc(c.emi)}.</dd></div>`:""}<div><dt>Zufahrt</dt><dd>${LV[c.access]} (${LVF[c.access]})</dd></div><div><dt>${ar?"Fläche":"Platz"}</dt><dd>${ar?`rund ${String(ar.r).replace(".",",")} km um die Mitte`:esc(c.cap)}</dd></div><div><dt>Region</dt><dd>${esc(c.region)}</dd></div></dl></div>`;
+  h+=`<div class="sec"><h2>Fakten</h2><dl class="facts">${omFact(c)}<div><dt>Rechtslage (${esc(c.emi)})</dt><dd class="${LGC(c.legal[0])}">${esc(c.legal[1])}</dd></div>${c.emi2?`<div><dt>Grenznähe</dt><dd class="wa">Weniger als 1 km bis ${esc(c.emi2)} – dort gilt eine andere Regel. Lage genau prüfen.</dd></div>`:""}${rEmi.length?`<div><dt>Emirat</dt><dd>${esc(rEmi.join(", "))}; für ${ar?"das Areal":"das Camp"} gilt die Regel von ${esc(c.emi)}.</dd></div>`:""}<div><dt>Zufahrt</dt><dd>${LV[c.access]} (${LVF[c.access]})</dd></div><div><dt>${ar?"Fläche":"Platz"}</dt><dd>${ar?`rund ${String(ar.r).replace(".",",")} km um die Mitte`:esc(c.cap)}</dd></div><div><dt>Region</dt><dd>${esc(c.region)}</dd></div></dl></div>`;
   const rs=c.route_ids.map(id=>RID[id]);
   if(rs.length) h+=`<div class="sec"><h2>${ar?"Strecken im und am Gebiet":"Strecken zum Camp"}</h2>${rs.map(r=>routeRow(r)).join("")}</div>`;
   h+=notesHTML(c);
@@ -1526,7 +1537,7 @@ function hikeDetail(hk){
     ${lightWindow(hk)}
     <div class="facts3"><div><b>${esc(hk.drive)}</b><span>Anfahrt, ${hk.km} km</span></div><div><b style="font-size:16px;white-space:normal">${esc(hk.len)}</b><span>Länge</span></div><div><b>${elev(hk.id)||"–"}</b><span>Höhe</span></div></div>
     <div class="cta">${ext(gNav(st[1],st[2]),"btn p",ic("nav")+"Zum Start navigieren")}<button class="btn s" data-fav="${hk.id}" aria-pressed="${isFav(hk.id)}" aria-label="Merken">${ic("mark")}</button></div>
-    <p class="lead">${esc(hk.txt)}</p><p class="small"><b style="font-weight:600">Anfahrt:</b> ${esc(hk.car)}</p>${photosHTML(hk)}`;
+    <p class="lead">${esc(hk.txt)}</p><p class="small"><b style="font-weight:600">Anfahrt:</b> ${esc(hk.car)}</p>${isOM(hk)?`<dl class="facts" style="margin-top:10px">${omFact(hk)}</dl>`:""}${photosHTML(hk)}`;
   if(hk.warn.length) h+=`<div class="alert"><b>Achtung</b><ul class="pl">${hk.warn.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
   h+=`<div class="sec"><h2>Wegpunkte</h2>${hk.wp.map((w,i)=>wpRow(w,i)).join("")}<button class="btn s full sm" style="margin-top:10px" data-copy="${esc(hk.wp.map((w,i)=>`${hk.id}-${i+1} ${w[0]}: ${f6(w[1])}, ${f6(w[2])}`).join("\n"))}">${ic("copy")}Alle Koordinaten kopieren</button>${ext(gPin(end[1],end[2]),"btn s full sm",ic("pin")+"Ziel in Google Maps")}</div>`;
   if(hk.combo_ids.length) h+=`<div class="sec"><h2>Passt zu</h2>${hk.combo_ids.map(id=>routeRow(RID[id])).join("")}</div>`;
@@ -1572,16 +1583,18 @@ function logHTML(){ const dr=R.filter(r=>isDone(r.id)), ds=dr.filter(r=>r.cat===
     <div class="two" style="margin:0"><button class="btn s sm" data-act="bkcopy">${ic("copy")}Backup kopieren</button><button class="btn s sm" data-act="bkopen" aria-expanded="${BKO}">${ic("edit")}Backup einfügen</button></div>
     ${BKO?`<textarea id="bkin" rows="4" style="width:100%;margin-top:10px;border-radius:12px;border:0;background:var(--sub);color:var(--ink);padding:10px;font:13px/1.4 var(--cond)" placeholder="Backup hier einfügen"></textarea><button class="btn p full sm" style="margin-top:8px" data-act="bkapply">${ic("check")}Übernehmen (wird zusammengeführt)</button>`:""}</div>`;
   return h; }
-const routeOpts = sel => [1,2,3].map(l=>`<optgroup label="${LV[l]}">${R.filter(r=>r.lvl===l).map(r=>`<option value="${r.id}"${r.id===sel?" selected":""}>${r.id} ${esc(short(r.name))}</option>`).join("")}</optgroup>`).join("");
+const routeOpts = sel => [1,2,3].map(l=>[LV[l],r=>!isOM(r)&&r.lvl===l]).concat(R.some(isOM)?[["Nord-Oman",isOM]]:[]).map(([lab,f])=>`<optgroup label="${lab}">${R.filter(f).map(r=>`<option value="${r.id}"${r.id===sel?" selected":""}>${r.id} ${esc(short(r.name))}</option>`).join("")}</optgroup>`).join("");
 function campOpts(rid,sel){ const r=RID[rid], o=(c,pre="",post="")=>`<option value="${c.id}"${c.id===sel?" selected":""}>${pre}${c.id} ${esc(c.name)}${post}</option>`;
   if(r){ // with a route: every camp, nearest first – drive time from the end of the route (as in the timeline), then km
     const tc=(C2.tc||{})[r.id]||{}, e=rEnd(r), est=c=>{ if(tc[c.id]) return tc[c.id]; const d=hav(e[0],e[1],c.lat,c.lng); return [Math.max(5,Math.ceil(d*1.4/50*12)*5),Math.round(d*1.4)]; };
     const list=C.map(c=>[c,est(c)]).sort((a,b)=>a[1][0]-b[1][0]||a[1][1]-b[1][1]);
     return `<optgroup label="Nächste zuerst – Fahrzeit ab Ende ${r.id}">${list.map(([c,t])=>o(c,`${fmtDur(t[0])}, ${t[1]} km · `,r.camps.includes(c.id)?" · an der Strecke":c.area?" · Areal":"")).join("")}</optgroup>`; }
-  let h=""; for(const [g,t] of [[0,"Wüste"],[1,"Berg und Wadi"],[2,"Strand"]]) h+=`<optgroup label="${t}">${C.filter(c=>c.grp===g).map(c=>o(c,"",c.area?" · Areal":"")).join("")}</optgroup>`; return h; }
+  let h=""; for(const [g,t] of [[0,"Wüste"],[1,"Berg und Wadi"],[2,"Strand"]]) h+=`<optgroup label="${t}">${C.filter(c=>c.grp===g&&!isOM(c)).map(c=>o(c,"",c.area?" · Areal":"")).join("")}</optgroup>`;
+  if(C.some(isOM)) h+=`<optgroup label="Nord-Oman">${C.filter(isOM).map(c=>o(c,"",c.area?" · Areal":"")).join("")}</optgroup>`; return h; }
 function renderPlanForm(){ const w=$("#pformw"); if(!w) return;
   w.innerHTML=`<div class="gh" id="p-form" style="margin-top:22px"><h2>${PF.edit?"Tour bearbeiten":"Tour planen"}</h2></div><div class="card pform">
-    <div class="frow"><label>Datum<input type="date" id="pf-d" value="${esc(PF.d)}"></label><label>Abfahrt Dubai<input type="time" id="pf-t" step="60" value="${esc(PF.t)}"></label></div>
+    <div class="frow"><label>Datum<input type="date" id="pf-d" value="${esc(PF.d)}"></label><label>Abfahrt<input type="time" id="pf-t" step="60" value="${esc(PF.t)}"></label></div>
+    <label>Abfahrt ab<select id="pf-o"><option value="">Dubai – Anfahrt eingerechnet</option><option value="site"${PF.o==="site"?" selected":""}>vor Ort – z. B. vom Camp der Vornacht</option></select></label>
     <label>Strecke<select id="pf-r"><option value="">Keine Strecke – nur Camp</option>${routeOpts(PF.r)}</select></label>
     <label>Camp<select id="pf-c"><option value="">Kein Camp – Tagestour</option>${campOpts(PF.r,PF.c)}</select></label>
     <label>Notiz<input type="text" id="pf-n" maxlength="200" value="${esc(PF.n)}" placeholder="z. B. mit zwei Autos, Treffpunkt ENOC"></label></div>`; }
@@ -1589,12 +1602,12 @@ function renderPlanForm(){ const w=$("#pformw"); if(!w) return;
 const SKY=[[-18,"#10151F"],[-12,"#161D2E"],[-8,"#2A3654"],[-6,"#4A5D8E"],[-4,"#9E6A86"],[-1,"#E58A3A"],[2,"#E9A23B"],[6,"#F2CF8E"],[12,"#CFE0EE"],[90,"#CFE0EE"]];
 const lerpC=(a,b,t)=>{ const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), A2=p(a), B2=p(b); return "#"+A2.map((v,i)=>Math.round(v+(B2[i]-v)*t).toString(16).padStart(2,"0")).join(""); };
 const skyCol = alt => { for(let i=1;i<SKY.length;i++) if(alt<=SKY[i][0]){ const [a,ca]=SKY[i-1],[b,cb]=SKY[i]; return lerpC(ca,cb,Math.max(0,Math.min(1,(alt-a)/(b-a)))); } return SKY[SKY.length-1][1]; };
-function renderPlanOut(){ const box=$("#pout"); if(!box) return; const x=tripCalc(PF.d,PF.t,PF.r,PF.c);
+function renderPlanOut(){ const box=$("#pout"); if(!box) return; const x=tripCalc(PF.d,PF.t,PF.r,PF.c,PF.o);
   if(!x){ box.innerHTML=`<p class="empty" style="padding-top:12px">Wähle eine Strecke oder ein Camp – Zeitplan, Licht und Tankstelle erscheinen hier.</p>`; return; }
   loadFuel(); const sea=season(PF.d,x.r&&x.r.cat==="rock",x.c&&x.c.flood), sky=moonSky(x.mo.frac), fu=nearFuel(x.loc[0],x.loc[1]), sd=sunDay(PF.d,x.loc[0],x.loc[1]);
   const place=x.r?x.r.region.split(" · ")[0]:x.c.region.split(" · ")[0], ev=[];
   if(sd.rise) ev.push([sd.rise,"sunrise","Sonnenaufgang",place]);
-  ev.push([x.dep,"car","Abfahrt Dubai",`Anfahrt ${fmtDur(x.drive)}, geschätzt ab Zentrum`]);
+  ev.push(x.site?[x.dep,"car","Abfahrt vor Ort","Start direkt am Ausgangspunkt – keine Anfahrt eingerechnet"]:[x.dep,"car","Abfahrt Dubai",`Anfahrt ${fmtDur(x.drive)}, geschätzt ab Zentrum${x.om?`, inkl. ca. ${(x.r||x.c).bmin||45} Min. Grenze`:""}`]);
   if(x.r&&x.early) ev.push([x.arr,"clock","Ankunft am Start",`noch dunkel – bis Sonnenaufgang ${fmtMin(x.sun.rise)} warten`]);
   if(x.r) ev.push([x.start,"tire",`Start ${x.r.id}`,`${esc(x.r.wp[0][0])} · Luft ablassen auf ${x.r.cat==="sand"?"1,2 bar (17 psi)":"1,8 bar (26 psi)"}`]);
   if(x.r&&!x.multi) ev.push([x.end,"flag","Strecke geschafft",`Dauer laut Atlas: ${esc(x.r.dur)}, gerechnet mit ${fmtDur(x.dur)} · danach aufpumpen auf 2,3 bar`]);
@@ -1617,19 +1630,21 @@ function renderPlanOut(){ const box=$("#pout"); if(!box) return; const x=tripCal
     <ol class="tl">${tl}</ol>${x.r&&x.r.warn.length?`<div class="alert"><b>Achtung auf ${x.r.id}</b><ul class="pl">${x.r.warn.map(w=>`<li>${refs(w)}</li>`).join("")}</ul></div>`:""}
     <p class="small mute" style="margin:10px 0 0">${x.multi?"":`Spätester Start für Tageslicht: <b class="cnd" style="color:var(--ink);font-weight:600">${fmtMin(x.latest)}</b> (${x.r&&x.c?`inkl. ${fmtDur(x.toCamp)} Fahrt zum Camp, `:""}mit ${x.buf} min Puffer für ${x.c?"den Camp-Aufbau":"den Rückweg zum Asphalt"}).`}</p>${depHTML(x)}${suggestHTML(x)}`;
   h+=`<div class="card"><div class="lm">${moonSVG(x.mo.phase,x.mo.frac)}<div><b style="font-weight:600">${moonName(x.mo.phase)} · ${Math.round(x.mo.frac*100)} %</b><div class="small ${sky[0]}">${sky[1]}</div></div></div>
-    ${x.c?skyHTML(PF.d,x.c.lat,x.c.lng):""}<div style="margin-top:12px">${vchip(sea[0],sea[1],sea[0]==="ok"?"check":"sun")}</div></div>`+wxBox(x)+kitHTML(x)+fuelHTML(x,fu);
+    ${x.c?skyHTML(PF.d,x.c.lat,x.c.lng):""}<div style="margin-top:12px">${vchip(sea[0],sea[1],sea[0]==="ok"?"check":"sun")}</div></div>`+wxBox(x)+omPlanHTML(x)+kitHTML(x)+fuelHTML(x,fu);
   h+=`<div class="pacts"><button class="btn p wide" data-pact="save">${ic("check")}${PF.edit?"Änderungen speichern":"Tour speichern"}</button><button class="btn s sm" data-pact="share">${ic("share")}Text kopieren</button>${ext(gNav(x.loc[0],x.loc[1]),"btn s sm",ic("nav")+(x.r?"Zum Start":"Zum Camp"))}<button class="btn s sm" data-pact="map">${ic("karte")}Auf Karte</button><button class="btn s sm" data-pact="reset">${PF.edit?"Abbrechen":"Zurücksetzen"}</button></div>`;
   box.innerHTML=h; phLoad(box); wxFill(x); }
-function packHTML(t){ return `<div class="pack">${A.checklist.map(([g,xs],gi)=>`<div class="lab">${esc(g)}</div>${xs.map((x,i)=>{ const k=gi+"-"+i, on=t.ck.includes(k); return `<button class="ck" role="checkbox" aria-checked="${on}" data-ck="${t.id}|${k}"><i></i><span>${esc(x)}</span></button>`; }).join("")}`).join("")}</div>`; }
-const packTotal = () => A.checklist.reduce((s,g)=>s+g[1].length,0);
-function tripCard(t,past){ const r=t.r?BYKEY[t.r]:null, c=t.c?BYKEY[t.c]:null, x=tripCalc(t.d,t.t,r&&r.id,c&&c.id), n=dayDiff(uaeToday(),t.d);
+const tripOM = t => isOM(t.r&&BYKEY[t.r])||isOM(t.c&&BYKEY[t.c]);
+const packGroups = t => A.checklist.map((g,gi)=>[g[0],g[1],gi]).concat(tripOM(t)&&A.omck?[["Grenze Oman",A.omck,99]]:[]);
+function packHTML(t){ return `<div class="pack">${packGroups(t).map(([g,xs,gi])=>`<div class="lab">${esc(g)}</div>${xs.map((x,i)=>{ const k=gi+"-"+i, on=t.ck.includes(k); return `<button class="ck" role="checkbox" aria-checked="${on}" data-ck="${t.id}|${k}"><i></i><span>${esc(x)}</span></button>`; }).join("")}`).join("")}</div>`; }
+const packTotal = t => packGroups(t).reduce((s,g)=>s+g[1].length,0);
+function tripCard(t,past){ const r=t.r?BYKEY[t.r]:null, c=t.c?BYKEY[t.c]:null, x=tripCalc(t.d,t.t,r&&r.id,c&&c.id,t.o), n=dayDiff(uaeToday(),t.d);
   const title=r?`${r.id} ${esc(short(r.name))}`:c?`${c.id} ${esc(c.name)}`:"Tour";
-  const sub=[r&&c?`Camp ${c.id} ${esc(c.name)}`:"", `Abfahrt ${t.t}`, x?`Sonnenuntergang ${fmtMin(x.sun.set)}`:""].filter(Boolean).join(" · ");
+  const sub=[r&&c?`Camp ${c.id} ${esc(c.name)}`:"", `Abfahrt ${t.t}${t.o==="site"?" vor Ort":""}`, x?`Sonnenuntergang ${fmtMin(x.sun.set)}`:""].filter(Boolean).join(" · ");
   const doneAll=(!r||S.done[r.key])&&(!c||S.done[c.key]);
   return `<article class="trip${past?" past":""}"><div class="th"><div class="tdate"><b>${esc(fmtDay(t.d,{weekday:"short"}))}</b><span>${ymd(t.d)[2]}</span><small>${esc(fmtDay(t.d,{month:"short"}))}</small></div>
     <div class="m"><b>${title}</b><span>${sub}</span>${t.note?`<span>${esc(t.note)}</span>`:""}<span class="cd">${inDays(n)}${x&&!x.multi&&!past&&x.margin<0?' · <span class="no">Zeitplan zu knapp</span>':""}</span></div></div>
     <div class="tacts"><button class="btn s sm" data-tact="edit" data-tid="${esc(t.id)}">${ic("edit")}Bearbeiten</button><button class="btn s sm" data-tact="share" data-tid="${esc(t.id)}">${ic("share")}Text</button>
-    <button class="btn s sm" data-tact="pack" data-tid="${esc(t.id)}" aria-expanded="${PX===t.id}">${ic("bag")}Packliste ${t.ck.length}/${packTotal()}</button>
+    <button class="btn s sm" data-tact="pack" data-tid="${esc(t.id)}" aria-expanded="${PX===t.id}">${ic("bag")}Packliste ${t.ck.length}/${packTotal(t)}</button>
     ${past&&!doneAll?`<button class="btn s sm" data-tact="done" data-tid="${esc(t.id)}">${ic("check")}Ins Logbuch</button>`:""}
     <button class="btn s sm del" data-tact="del" data-tid="${esc(t.id)}">${PDEL===t.id?"Wirklich löschen?":"Löschen"}</button></div>${PX===t.id?packHTML(t):""}</article>`; }
 function renderPlanLists(){ const box=$("#plists"); if(!box) return; const td=uaeToday(), up=S.trips.filter(t=>t.d>=td).sort((a,b)=>a.d.localeCompare(b.d)||a.t.localeCompare(b.t)), past=S.trips.filter(t=>t.d<td).sort((a,b)=>b.d.localeCompare(a.d));
@@ -1644,13 +1659,13 @@ function renderPlan(soft){
   thumbs($("#pbody")); }
 function planSave(){ const r=PF.r?KEY(PF.r):null, c=PF.c?KEY(PF.c):null; if(!r&&!c){ say("Erst Strecke oder Camp wählen"); return; }
   if(!/^\d{4}-\d{2}-\d{2}$/.test(PF.d)){ say("Datum fehlt"); return; }
-  const was=PF.edit; if(was){ const t=S.trips.find(x=>x.id===was); if(t) Object.assign(t,{d:PF.d,t:PF.t,r,c,note:PF.n.slice(0,300),u:Date.now()}); }
-  else S.trips.push({id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:PF.d,t:PF.t,r,c,note:PF.n.slice(0,300),ck:[],u:Date.now()});
+  const was=PF.edit; if(was){ const t=S.trips.find(x=>x.id===was); if(t){ Object.assign(t,{d:PF.d,t:PF.t,r,c,note:PF.n.slice(0,300),u:Date.now()}); if(PF.o==="site") t.o="site"; else delete t.o; } }
+  else S.trips.push({id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:PF.d,t:PF.t,r,c,note:PF.n.slice(0,300),ck:[],u:Date.now(),...(PF.o==="site"?{o:"site"}:{})});
   PF=freshPF(); renderPlanForm(); say(was?"Tour aktualisiert":"Tour gespeichert"); commit(); }
 function tripAct(a,id){ const t=S.trips.find(x=>x.id===id); if(!t) return;
   if(a!=="del") PDEL=null;
-  if(a==="edit"){ const r=t.r?BYKEY[t.r]:null, c=t.c?BYKEY[t.c]:null; PF={d:t.d,t:t.t,r:r?r.id:"",c:c?c.id:"",n:t.note,edit:t.id}; renderPlan(); $("#p-form").scrollIntoView({block:"start"}); }
-  else if(a==="share"){ const r=t.r?BYKEY[t.r]:null, c=t.c?BYKEY[t.c]:null; copy(shareText(t.d,t.t,r&&r.id,c&&c.id,t.note)); }
+  if(a==="edit"){ const r=t.r?BYKEY[t.r]:null, c=t.c?BYKEY[t.c]:null; PF={d:t.d,t:t.t,r:r?r.id:"",c:c?c.id:"",n:t.note,o:t.o==="site"?"site":"",edit:t.id}; renderPlan(); $("#p-form").scrollIntoView({block:"start"}); }
+  else if(a==="share"){ const r=t.r?BYKEY[t.r]:null, c=t.c?BYKEY[t.c]:null; copy(shareText(t.d,t.t,r&&r.id,c&&c.id,t.note,t.o)); }
   else if(a==="pack"){ PX=PX===id?null:id; renderPlanLists(); }
   else if(a==="done"){ if(t.r) S.done[t.r]=t.d; if(t.c) S.done[t.c]=t.d; say("Im Logbuch eingetragen"); commit(); }
   else if(a==="del"){ if(PDEL!==id){ PDEL=id; renderPlanLists(); return; } S.trips=S.trips.filter(x=>x.id!==id); PDEL=null; if(PF.edit===id){ PF=freshPF(); renderPlanForm(); } say("Tour gelöscht"); commit(); } }
@@ -1663,7 +1678,7 @@ function campSuggest(r,ds,t){ const tc=(C2.tc||{})[r.id]||{}, e=rEnd(r);
   return C.map(c=>{ const tt=est(c), on=r.camps.includes(c.id), nice=c.tags.find(x=>/windgeschützt|Sterne|dunkel|Aussicht|ruhig|einsam/i.test(x));
       return {c,tt,on,nice,sc:tt[0]+25*(LGS[c.legal[0]]??3)-(on?15:0)-(nice?5:0)}; })
     .filter(o=>o.tt[0]<=120).sort((a,b)=>a.sc-b.sc).slice(0,3)
-    .map(o=>{ const x=tripCalc(ds,t,r.id,o.c.id); return {...o,light:x&&!x.multi?x.margin>=0:true}; }); }
+    .map(o=>{ const x=tripCalc(ds,t,r.id,o.c.id,PF.o); return {...o,light:x&&!x.multi?x.margin>=0:true}; }); }
 function suggestHTML(x){ if(!x.r||x.multi) return ""; const L=campSuggest(x.r,PF.d,PF.t); if(!L.length) return "";
   return `<div class="card"><h3>Camp-Vorschlag zu ${x.r.id}</h3><p class="small mute" style="margin:-2px 0 8px">Kurze Fahrt ab Streckenende, erlaubte Plätze zuerst.</p>${L.map(o=>{ const c=o.c, cur=PF.c===c.id;
     return `<div class="sug${cur?" on":""}"><div class="m"><b>${ic(c.area?"area":"tent",' style="width:13px;height:13px;stroke-width:2"')}${c.id} ${esc(c.name)}</b><span>${fmtDur(o.tt[0])} ab Ende ${x.r.id} · <span class="${LGC(c.legal[0])}">${LEGAL[c.legal[0]]}</span>${o.on?" · an der Strecke":""}${o.nice?" · "+esc(o.nice):""}${o.light?"":` · <span class="no">Aufbau nicht mehr im Hellen</span>`}</span></div>
@@ -1738,6 +1753,11 @@ function wxFill(x){ if(!PWA) return; const box=$("#pwx"); if(!box) return; const
   .catch(()=>{ if(box.isConnected) box.innerHTML=`<h3>Wetter am Ziel</h3><p class="small mute" style="margin:0">Keine Verbindung – die Vorhersage lädt, sobald du online bist.</p>`; }); }
 
 // tyres, kit and convoy: start values from the LC250 cheat sheet (265/65 R18)
+// Oman: border crossing, allowance, papers and emergency number for the trip
+function omPlanHTML(x){ if(!x.om) return ""; const b=x.r||x.c;
+  return `<div class="card"><h3>Grenze und Oman</h3><dl class="facts">${x.site?"":`<div><dt>Grenzübergang</dt><dd>${esc(b.bx||"Grenze")} – ca. ${b.bmin||45} Min. eingeplant, am Wochenende und an Feiertagen 1–2 h möglich</dd></div>`}<div><dt>Papiere</dt><dd>Pass, Emirates ID, Mulkiya, Führerschein, Versicherung mit Oman-Deckung oder Orange Card; bei finanziertem Auto NOC der Bank</dd></div><div><dt>Notruf</dt><dd><a href="tel:9999" target="_blank" rel="noopener">9999</a> – im Hajar und in der Wahiba oft kein Netz</dd></div></dl>
+    <p class="small mute" style="margin:8px 0 0">${x.site?"Abfahrt vor Ort: Grenze und Anfahrt sind nicht eingerechnet.":"Für Strecken im Oman lohnt die Anreise am Vortag – dann „Abfahrt ab: vor Ort“ wählen."} Gespeicherte Touren bekommen in der Packliste die Gruppe „Grenze Oman“.</p>
+    <button class="btn s sm" style="margin-top:10px" data-goto="info:i-oman">${ic("infos")}Grenze und Regeln</button></div>`; }
 function kitHTML(x){ const r=x.r, sand=r&&r.cat==="sand", m=ymd(PF.d)[1], hot=m>=5&&m<=10;
   let h=`<div class="card"><h3>Reifen und Ausrüstung</h3>`;
   if(r&&(r.lvl===3||(sand&&r.lvl===2))) h+=`<div style="margin:0 0 10px">${vchip(r.lvl===3?"no":"wa","Nicht allein fahren – mindestens zwei Autos","flag")}</div>`;
@@ -1781,7 +1801,8 @@ function sosCard(){ return `<div class="card sos"><div class="sosg">${SOS.map(([
   <p class="small mute" style="margin:10px 0 0">Antippen ruft an. Durchgeben: wer, wo (Koordinaten oder Wegpunkt aus der App), was passiert ist, wie viele Verletzte. Im Gelände oft kein Netz – Satelliten-Notruf (iPhone ab 14, PLB) mitnehmen.</p></div>`; }
 function omanCard(){ const L=(A.oman||[]).filter(r=>r[0]!=="Quellen"), q=(A.oman||[]).find(r=>r[0]==="Quellen");
   return `<div class="card small">${L.map(([t,x])=>`<div class="rule"><b>${esc(t)}</b>${esc(x)}</div>`).join("")}
-  <div class="rule"><b>In der App</b>Strecken und Camps gibt es bisher nur in den VAE; die Karte endet östlich der Grenze. Notruf im Oman: <a href="tel:9999" target="_blank" rel="noopener">9999</a>.</div>
+  <div class="rule"><b>In der App</b>Nord-Oman: ${R.filter(isOM).length} Strecken, ${C.filter(isOM).length} Camp-Areale und ${HK.filter(isOM).length} Wanderungen${A.omcov?" – "+esc(A.omcov):""}. Musandam ist vorbereitet, aber nicht freigeschaltet, solange das Auswärtige Amt abrät. Notruf im Oman: <a href="tel:9999" target="_blank" rel="noopener">9999</a>.</div>
+  <div class="two" style="margin:10px 0 0"><button class="btn s sm" data-act="omlist">${ic("routes")}Oman-Strecken</button><button class="btn s sm" data-act="ommap">${ic("karte")}Auf Karte</button></div>
   ${q?`<p class="src" style="margin:8px 0 0">${esc(q[1])}</p>`:""}</div>`; }
 const INFOJ=[["i-sos","Notruf"],["i-oman","Grenze & Oman"],["i-rules","Regeln"],["i-closed","Gesperrt"],["i-hikes","Wanderungen"],["i-pack","Packliste"],["i-legend","Legende"],["i-src","Quellen"]];
 function renderInfo(){
@@ -2000,10 +2021,11 @@ svg.addEventListener("click",e=>{ if(moved) return; const m=e.target.closest(".m
   const id=m.dataset.r, i=m.dataset.i!==undefined?+m.dataset.i:-1;
   if(i>0 || (i===0 && sel && sel.id===id && sel.t!=="c")) select({t:"w",id,i}); else select({t:"r",id}); });
 svg.addEventListener("wheel",e=>{ e.preventDefault(); const b=rect(); const x=vb.x+(e.clientX-b.left)*vb.w/b.width, y=vb.y+(e.clientY-b.top)*vb.h/b.height; zoomBy(e.deltaY>0?1.2:1/1.2,x,y); },{passive:false});
-const GLX = { uae:[[51.6,22.62],[56.42,26.1]], haj:[[55.78,24.62],[56.42,26.42]], dxb:[[55.05,24.70],[55.95,25.45]] };
+const GLX = { uae:[[51.6,22.62],[56.42,26.1]], haj:[[55.78,24.62],[56.42,26.42]], dxb:[[55.05,24.70],[55.95,25.45]], om:[[56.95,21.95],[59.9,23.45]] };
 const HAJV=(()=>{ const a=P(25.8,55.8), b=P(24.75,56.42); return {x:a[0]-4,y:a[1]-4,w:b[0]-a[0]+8,h:b[1]-a[1]+8}; })();
 const DXB=(()=>{ const a=P(25.45,55.05), b=P(24.70,55.95); return {x:a[0],y:a[1],w:b[0]-a[0],h:b[1]-a[1]}; })();
-function zoomTo(k){ if(mapMode==="gl") glBox(GLX[k]); else tween(fit(k==="uae"?FULL:k==="haj"?HAJV:DXB)); }
+const OMV=(()=>{ const a=P(23.45,56.95), b=P(21.95,59.9); return {x:a[0],y:a[1],w:b[0]-a[0],h:b[1]-a[1]}; })();
+function zoomTo(k){ if(mapMode==="gl") glBox(GLX[k]); else tween(fit(k==="uae"?FULL:k==="haj"?HAJV:k==="om"?OMV:DXB)); }
 $("#zin").onclick=()=>mapMode==="gl"?GLM.zoomIn():zoomBy(.6); $("#zout").onclick=()=>mapMode==="gl"?GLM.zoomOut():zoomBy(1.6);
 $("#zuae").onclick=()=>zoomTo("uae");
 const svgRO=new ResizeObserver(()=>{ if(view==="map"&&mapInit&&mapMode==="svg") setVB(); }); svgRO.observe(svg);
@@ -2013,7 +2035,9 @@ const GLV="5.24.1", ZT=9;
 let GLM=null, glReady=false, glZoomed=false, minorOn=false, glLib=null, glFitted=false;
 const BASEURL=location.href.replace(/[#?].*$/,"").replace(/[^/]*$/,"");
 const REL={uae:{f:"relief_uae.webp",c:[[50.999908,26.651141],[56.550751,26.651141],[56.550751,21.999082],[50.999908,21.999082]]},
-  haj:{f:"relief_hajar.webp",c:[[55.749435,26.650527],[56.550064,26.650527],[56.550064,23.999426],[55.749435,23.999426]]}};
+  haj:{f:"relief_hajar.webp",c:[[55.749435,26.650527],[56.550064,26.650527],[56.550064,23.999426],[55.749435,23.999426]]},
+  om:{f:"relief_oman.webp",c:[[56.549377,24.750573],[59.951019,24.750573],[59.951019,21.299611],[56.549377,21.299611]]},
+  omj:{f:"relief_omj.webp",c:[[56.899567,23.500403],[57.850571,23.500403],[57.850571,22.749589],[56.899567,22.749589]]}};
 const LCL={1:"#2F7A4D",2:"#2556A3",3:"#1B2230",h:"#1B2230"}, LCD={1:"#6CC495",2:"#8DB2F0",3:"#C9D3E6",h:"#C9D3E6"};
 const PALS={
   light:{sea:"#8FC0D3",land:"#F0E2C6",sand:"#EED5AC",wet:"#E2E4D8",rock:"#DDD1BD",urban:"#E7E2D8",prot:"#3F8A57",protT:"#2F6B3A",mil:"#B8482A",water:"#86BED3",
@@ -2061,9 +2085,9 @@ function glStyle(){
   return glVis({version:8, glyphs:"glyphs://{fontstack}/{range}",
     sources:{land:src("land.json"),outer:{type:"geojson",data:EMPTY,maxzoom:10,tolerance:.6},cover:src("cover.json"),landuse:src("landuse.json"),water:src("water.json"),bounds:src("bounds.json"),roads:src("roads.json"),
       minor:{type:"geojson",data:EMPTY,maxzoom:14,tolerance:.5},ct:{type:"geojson",data:EMPTY,maxzoom:13,tolerance:.4},places:src("places.json"),fuel:src("fuel.json"),
-      rel:{type:"image",url:U+REL.uae.f,coordinates:REL.uae.c},relh:{type:"image",url:U+REL.haj.f,coordinates:REL.haj.c},
+      rel:{type:"image",url:U+REL.uae.f,coordinates:REL.uae.c},relh:{type:"image",url:U+REL.haj.f,coordinates:REL.haj.c},relo:{type:"image",url:U+REL.om.f,coordinates:REL.om.c},reloj:{type:"image",url:U+REL.omj.f,coordinates:REL.omj.c},
       s10:satSrc(6,10),s11:satSrc(11,11),s12:satSrc(12,12),s13:satSrc(13,13),s14:satSrc(14,14),
-      ova:{type:"geojson",data:EMPTY,tolerance:.5},trk:{type:"geojson",data:EMPTY},om:{type:"geojson",data:{type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"Point",coordinates:[56.9,24.05]},properties:{k:"om",id:"om",n:"Oman\nnoch nicht in der App · Infos"}},{type:"Feature",geometry:{type:"Point",coordinates:[56.3,26.02]},properties:{k:"om",id:"om",n:"Musandam (Oman)\nnicht in der App"}}]}},ovl:{type:"geojson",data:EMPTY},ovp:{type:"geojson",data:EMPTY},ovc:{type:"geojson",data:EMPTY},ovh:{type:"geojson",data:EMPTY},meas:{type:"geojson",data:EMPTY},pin:{type:"geojson",data:EMPTY},me:{type:"geojson",data:EMPTY}},
+      ova:{type:"geojson",data:EMPTY,tolerance:.5},trk:{type:"geojson",data:EMPTY},om:{type:"geojson",data:{type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"Point",coordinates:[56.9,24.05]},properties:{k:"om",id:"om",n:"Oman · Grenze und Regeln"}},{type:"Feature",geometry:{type:"Point",coordinates:[56.3,26.02]},properties:{k:"om",id:"om",n:"Musandam (Oman)\nnicht in der App"}}]}},ovl:{type:"geojson",data:EMPTY},ovp:{type:"geojson",data:EMPTY},ovc:{type:"geojson",data:EMPTY},ovh:{type:"geojson",data:EMPTY},meas:{type:"geojson",data:EMPTY},pin:{type:"geojson",data:EMPTY},me:{type:"geojson",data:EMPTY}},
     layers:[
       {id:"bg",type:"background",paint:{"background-color":p.sea}},
       {id:"outer",type:"fill",source:"outer",paint:{"fill-color":p.land}},
@@ -2077,6 +2101,8 @@ function glStyle(){
       {id:"mil",type:"fill",source:"landuse",filter:is("k","mil"),paint:{"fill-pattern":"hatch|"+p.mil}},
       {id:"relief",type:"raster",source:"rel",paint:rast},
       {id:"reliefh",type:"raster",source:"relh",paint:rast},
+      {id:"reliefo",type:"raster",source:"relo",paint:rast},
+      {id:"reliefoj",type:"raster",source:"reloj",paint:rast},
       {id:"water",type:"fill",source:"water",paint:{"fill-color":p.water}},
       {id:"ct",type:"line",source:"ct",minzoom:9.5,filter:["!=",["%",["get","e"],500],0],layout:{"line-join":"round"},paint:{"line-color":p.ct,"line-width":L(9.5,.4,13,.8,15,1),"line-opacity":L(9.5,0,10.5,p.cto)}},
       {id:"cti",type:"line",source:"ct",minzoom:9,filter:["==",["%",["get","e"],500],0],layout:{"line-join":"round"},paint:{"line-color":p.ct,"line-width":L(9,.6,13,1.2,15,1.5),"line-opacity":L(9,0,10,p.cti)}},
@@ -2227,7 +2253,7 @@ function glInit(){ if(!webgl()) throw new Error("WebGL fehlt");
     return {data: buf?buf.slice(0):new ArrayBuffer(0)}; }); }
   const el=$("#gl"); el.hidden=false; svg.setAttribute("hidden","");
   GLM=new maplibregl.Map({container:el,style:glStyle(),bounds:GLX.uae,fitBoundsOptions:{padding:{top:110,bottom:28,left:12,right:70}},minZoom:4.6,maxZoom:16.5,
-    maxBounds:[[47.5,15.5],[59.2,31.0]],attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,pixelRatio:Math.min(devicePixelRatio||1,2),fadeDuration:120});
+    maxBounds:[[47.5,15.5],[63.0,31.0]],attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,pixelRatio:Math.min(devicePixelRatio||1,2),fadeDuration:120});
   mapMode="gl"; themeKey=isDark(); GLM.touchZoomRotate.disableRotation(); GLM.keyboard.disableRotation();
   GLM.on("styleimagemissing",e=>{ if(GLM.hasImage(e.id)) return; const im=glIcon(e.id); if(im) GLM.addImage(e.id,im.img,{pixelRatio:im.pr}); });
   GLM.on("style.load",glOnReady); GLM.on("load",()=>{ $("#mload").hidden=true; glOnReady(); });
@@ -2439,13 +2465,13 @@ let PIN=null, MSR=[];
 const MS={on:false,pts:[]};
 const MLK="offroad-uae-layers";
 const ML={sat:false,relief:true,contours:true,tracks:true,zones:true,fuel:true,rlab:true}; try{ const o=JSON.parse(localStorage.getItem(MLK)||"{}"); for(const k in ML) if(typeof o[k]==="boolean") ML[k]=o[k]; }catch(_){}
-const LG={sat:["sat10","sat11","sat12","sat13","sat14"],relief:["relief","reliefh"],contours:["ct","cti","ctl"],tracks:["tk"],zones:["mil","mil-l","prot","prot-l","plab"],fuel:["fuel"],rlab:["rlab"]};
+const LG={sat:["sat10","sat11","sat12","sat13","sat14"],relief:["relief","reliefh","reliefo","reliefoj"],contours:["ct","cti","ctl"],tracks:["tk"],zones:["mil","mil-l","prot","prot-l","plab"],fuel:["fuel"],rlab:["rlab"]};
 const LGN=[["sat","Satellitenbild","Sentinel-2, 10 m: Dünen, Wadis, Grün – schmale Pisten kaum"],["relief","Relief","Schweizer Stil, Licht von Nordwesten; beim Satellitenbild aus"],["contours","Höhenlinien","alle 100 m im Hajar, ab Zoom 9,5"],["tracks","Pisten und Tracks","braun gestrichelt, ab Zoom 9,5"],["zones","Sperr- und Schutzgebiete","Militär rot, Schutzgebiete grün"],["fuel","Tankstellen","ab Zoom 11"],["rlab","Straßennamen","ab Zoom 11"]];
 const lgOn = k => k==="relief" ? ML.relief&&!ML.sat : ML[k];
 function glVis(st){ for(const [k,ids] of Object.entries(LG)) for(const l of st.layers) if(ids.includes(l.id)) l.layout={...(l.layout||{}),visibility:lgOn(k)?"visible":"none"};
   for(const l of st.layers) if(l.id==="water") l.layout={...(l.layout||{}),visibility:ML.sat?"none":"visible"}; return st; }
 function satUI(){ const b=$("#zsat"); if(b) b.setAttribute("aria-pressed",String(ML.sat)); const a=$("#satattr"); if(a) a.hidden=!ML.sat; }
-function renderLayerPanel(){ $("#mlayers").innerHTML=`<h3>Ausschnitt</h3><div class="zr"><button data-zoom="uae">UAE</button><button data-zoom="haj">Hajar</button><button data-zoom="dxb">Dubai</button></div><h3>Ebenen</h3>`+LGN.map(([k,l,d])=>`<button class="sw1" role="switch" aria-checked="${!!ML[k]}" data-lay="${k}"${k==="relief"&&ML.sat?" disabled":""}><span>${l}<small>${d}</small></span><i></i></button>`).join(""); }
+function renderLayerPanel(){ $("#mlayers").innerHTML=`<h3>Ausschnitt</h3><div class="zr"><button data-zoom="uae">UAE</button><button data-zoom="haj">Hajar</button><button data-zoom="dxb">Dubai</button><button data-zoom="om">Oman</button></div><h3>Ebenen</h3>`+LGN.map(([k,l,d])=>`<button class="sw1" role="switch" aria-checked="${!!ML[k]}" data-lay="${k}"${k==="relief"&&ML.sat?" disabled":""}><span>${l}<small>${d}</small></span><i></i></button>`).join(""); }
 function closeLayers(){ $("#mlayers").hidden=true; $("#zlay").setAttribute("aria-expanded","false"); }
 function setLayer(k,on){ if(!(k in ML)) return; ML[k]=on; try{ localStorage.setItem(MLK,JSON.stringify(ML)); }catch(_){}
   if(GLM&&glReady){ for(const [g,ids] of Object.entries(LG)) for(const id of ids) if(GLM.getLayer(id)) GLM.setLayoutProperty(id,"visibility",lgOn(g)?"visible":"none");
@@ -2523,7 +2549,7 @@ document.addEventListener("click",e=>{
   const pcm=t.closest("[data-pcamp]"); if(pcm){ PF.c=pcm.dataset.pcamp; renderPlanForm(); renderPlanOut(); say(`Camp ${PF.c} übernommen`); return; }
   const pdp=t.closest("[data-pdep]"); if(pdp){ PF.t=pdp.dataset.pdep; renderPlanForm(); renderPlanOut(); say(`Abfahrt ${PF.t} übernommen`); return; }
   const vh=t.closest("[data-veh]"); if(vh){ VEHO=vh.dataset.veh==="open"; renderPlanOut(); return; }
-  const pa=t.closest("[data-pact]"); if(pa){ const a=pa.dataset.pact; if(a==="save") planSave(); else if(a==="share") copy(shareText(PF.d,PF.t,PF.r,PF.c,PF.n)); else if(a==="map") mapFocus(PF.r?{t:"r",id:PF.r}:{t:"c",id:PF.c}); else if(a==="reset"){ PF=freshPF(); renderPlan(); } return; }
+  const pa=t.closest("[data-pact]"); if(pa){ const a=pa.dataset.pact; if(a==="save") planSave(); else if(a==="share") copy(shareText(PF.d,PF.t,PF.r,PF.c,PF.n,PF.o)); else if(a==="map") mapFocus(PF.r?{t:"r",id:PF.r}:{t:"c",id:PF.c}); else if(a==="reset"){ PF=freshPF(); renderPlan(); } return; }
   const ta=t.closest("[data-tact]"); if(ta){ tripAct(ta.dataset.tact,ta.dataset.tid); return; }
   const ckb=t.closest("[data-ck]"); if(ckb){ const [id,k]=ckb.dataset.ck.split("|"), tr=S.trips.find(x=>x.id===id); if(tr){ tr.ck=tr.ck.includes(k)?tr.ck.filter(x=>x!==k):[...tr.ck,k]; tr.u=Date.now(); commit(); } return; }
   const msi=t.closest("[data-msi]"); if(msi){ msPick(+msi.dataset.msi); return; }
@@ -2534,6 +2560,8 @@ document.addEventListener("click",e=>{
     else if(a==="dmap" && detail) mapFocus({t:detail.t,id:detail.id});
     else if(a==="share" && detail) shareObj(OBJ(detail.id));
     else if(a==="rmap"){ const rs=R.filter(rMatch).filter(r=>{ if(!F.today) return true; const s=lstate(r); return s.fits&&!s.multi; }); if(!rs.length) return; const cs=new Set(rs.flatMap(r=>r.camps)); mapWithSet({r:new Set(rs.map(r=>r.id)),c:cs,label:`${rs.length} Strecken`}); }
+    else if(a==="omlist"){ F.land="om"; F.sort="num"; stack=[]; goTab("routes"); }
+    else if(a==="ommap"){ const rs=R.filter(isOM), cs=C.filter(isOM), hs=HK.filter(isOM); mapWithSet({r:new Set(rs.map(r=>r.id)),c:new Set(cs.map(c=>c.id)),h:new Set(hs.map(h=>h.id)),label:"Nord-Oman"}); }
     else if(a==="hmap"){ mapWithSet({r:new Set(),c:new Set(),h:new Set(HK.map(h=>h.id)),label:`${HK.length} Wanderungen`}); }
     else if(a==="cmap"){ const cs=C.filter(cMatch).filter(c=>!CF.today||lstate(c).fits); if(!cs.length) return; mapWithSet({r:new Set(),c:new Set(cs.map(c=>c.id)),label:`${cs.length} ${cs.some(isArea)?"Camps und Areale":"Camps"}`}); }
     else if(a==="alltoday"){ F.today=true; F.sort="late"; F.cat="all"; F.lv=new Set([1,2,3]); stack=[]; goTab("routes"); }
@@ -2569,6 +2597,8 @@ document.addEventListener("click",e=>{
   // filters
   let b;
   if((b=t.closest("[data-rcat]"))){ F.cat=b.dataset.rcat; renderRoutes(); return; }
+  if((b=t.closest("[data-rland]"))){ F.land=b.dataset.rland; renderRoutes(); return; }
+  if((b=t.closest("[data-cland]"))){ CF.land=b.dataset.cland; renderCamps(); return; }
   if((b=t.closest("[data-rlv]"))){ const v=+b.dataset.rlv; if(F.lv.size===3) F.lv=new Set([v]); else if(F.lv.has(v)){ F.lv.delete(v); if(!F.lv.size) F.lv=new Set([1,2,3]); } else F.lv.add(v); renderRoutes(); return; }
   if((b=t.closest("[data-rdrive]"))){ F.drive=+b.dataset.rdrive; renderRoutes(); return; }
   if((b=t.closest("[data-rtog]"))){ const k=b.dataset.rtog; F[k]=!F[k]; renderRoutes(); return; }
@@ -2627,6 +2657,7 @@ document.addEventListener("input",e=>{ if(e.target.dataset&&e.target.dataset.myn
 document.addEventListener("change",e=>{ if(e.target.dataset&&e.target.dataset.myadd){ myPhAdd(e.target.dataset.myadd,[...e.target.files]); e.target.value=""; return; } const id=e.target.id;
   if(id==="pf-d"){ if(e.target.value) PF.d=e.target.value; renderPlanOut(); }
   else if(id==="pf-t"){ PF.t=e.target.value||"07:00"; renderPlanOut(); }
+  else if(id==="pf-o"){ PF.o=e.target.value==="site"?"site":""; renderPlanOut(); }
   else if(id==="pf-r"){ PF.r=e.target.value; const r=RID[PF.r]; if(r) PF.c=r.camps.includes(PF.c)?PF.c:planCamp(r); renderPlanForm(); renderPlanOut(); }
   else if(id==="pf-c"){ PF.c=e.target.value; renderPlanOut(); }
   else if(/^veh-/.test(id)){ const k=id.slice(4), v=+String(e.target.value).replace(",","."); if(v>0&&v<500){ VEH[k]=v; try{ localStorage.setItem(VEHK,JSON.stringify(VEH)); }catch(_){} } renderPlanOut(); } });
