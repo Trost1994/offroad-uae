@@ -806,9 +806,9 @@ const short = s => String(s).replace(/\s*\((DCT|DCT, 2 Tage)\)/,"");
 const LS = "offroad-uae-app-v1";
 const norm = d => { const v2 = !!(d && d.v===2), conv = x => v2 ? x : (OLD[x]||null);
   const fav = Array.isArray(d&&d.fav) ? [...new Set(d.fav.map(conv).filter(k=>BYKEY[k]))] : [];
-  const done = (d&&d.done&&typeof d.done==="object") ? Object.fromEntries(Object.entries(d.done).map(([k,v])=>[conv(k),v]).filter(([k,v])=>BYKEY[k]&&typeof v==="string")) : {};
   const tm = /^\d{2}:\d{2}$/, dm = /^\d{4}-\d{2}-\d{2}$/;
-  const trips = Array.isArray(d&&d.trips) ? d.trips.filter(t=>t&&typeof t.id==="string"&&dm.test(t.d||"")).slice(0,120).map(t=>({id:t.id.slice(0,40), d:t.d, t:tm.test(t.t||"")?t.t:"07:00",
+  const done = (d&&d.done&&typeof d.done==="object") ? Object.fromEntries(Object.entries(d.done).map(([k,v])=>[conv(k),v]).filter(([k,v])=>BYKEY[k]&&typeof v==="string"&&dm.test(v.slice(0,10)))) : {};
+  const trips = Array.isArray(d&&d.trips) ? d.trips.filter(t=>t&&typeof t.id==="string"&&/^[\w-]{1,40}$/.test(t.id)&&dm.test(t.d||"")).slice(0,120).map(t=>({id:t.id.slice(0,40), d:t.d, t:tm.test(t.t||"")?t.t:"07:00",
     r:(t.r&&BYKEY[t.r]&&BYKEY[t.r].cat)?t.r:null, c:(t.c&&BYKEY[t.c]&&!BYKEY[t.c].wp)?t.c:null, note:String(t.note||"").slice(0,300),
     ck:Array.isArray(t.ck)?t.ck.filter(x=>typeof x==="string"&&/^\d+-\d+$/.test(x)).slice(0,300):[], u:Number(t.u)||0})) : [];
   return {v:2, fav, done, trips}; };
@@ -1092,20 +1092,20 @@ function loadPlaces(){ if(!plcP) plcP=fetch(BASEURL+"places.json").then(r=>r.jso
 /* ---------- trip maths ---------- */
 function tripCalc(ds,t,rid,cid){ const r=RID[rid]||null, c=CID[cid]||null; if(!r&&!c) return null;
   const loc=r?[r.wp[0][1],r.wp[0][2]]:[c.lat,c.lng], sun=sunAt(ds,loc[0],loc[1]), mo=moonAt(ds);
-  const du=r?durH(r.dur):{h:0}, multi=!!du.days, dur=multi?0:Math.round((du.h||0)*60), drive=r?r.min:c.min, dep=hm(t), arr=dep+drive, end=arr+dur, buf=c?45:30;
+  const du=r?durH(r.dur):{h:0}, multi=!!du.days, dur=multi?0:Math.round((du.h||0)*60), drive=r?r.min:c.min, dep=hm(t), arr=dep+drive, early=!!(r&&!multi&&sun.rise&&arr<sun.rise), start=early?sun.rise:arr, end=start+dur, buf=c?45:30;
   const offRoute=!!(r&&c&&!r.camps.includes(c.id));
   // drive from the end of the route to the camp: road network (OSRM/OpenStreetMap) plus the stretch off the road, precomputed; else a rough estimate
   let tc=r&&c?(((C2.tc||{})[r.id]||{})[c.id]||null):null, rough=false;
   if(r&&c&&!tc){ const e=rEnd(r), d=hav(e[0],e[1],c.lat,c.lng); tc=[Math.max(5,Math.ceil(d*1.4/50*12)*5),Math.round(d*1.4),0]; rough=true; }
   const toCamp=tc?tc[0]:0, campArr=end+toCamp;
-  return {r,c,loc,sun,mo,du,multi,dur,drive,dep,arr,end,buf,offRoute,toCamp,tcKm:tc?tc[1]:0,tcOff:tc?tc[2]:0,tcSand:!!(tc&&tc[3]),tcRough:rough,campArr,
+  return {r,c,loc,sun,mo,du,multi,dur,drive,dep,arr,early,start,end,buf,offRoute,toCamp,tcKm:tc?tc[1]:0,tcOff:tc?tc[2]:0,tcSand:!!(tc&&tc[3]),tcRough:rough,campArr,
     latest:sun.set-buf-dur-drive-toCamp,margin:sun.set-buf-(r&&c?campArr:end)}; }
 // last point of a route (end, else the last waypoint on the line, else its last point)
 const rEnd = r => { const s=r.wp.filter(w=>"swe".includes(w[3])), w=s.length?s[s.length-1]:r.wp[r.wp.length-1]; return [w[1],w[2]]; };
 function shareText(ds,t,rid,cid,note){ const x=tripCalc(ds,t,rid,cid); if(!x) return "";
   const L=[`Offroad-Tour · ${fmtDay(ds,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}`];
   if(x.r) L.push(`Strecke: ${x.r.id} ${x.r.name} (${catName(x.r)} · ${LV[x.r.lvl]} · ${x.r.dur})`);
-  L.push(`Abfahrt Dubai: ${fmtMin(x.dep)} · ${x.r?"am Start":"am Camp"} ca. ${fmtMin(x.arr)}`);
+  L.push(`Abfahrt Dubai: ${fmtMin(x.dep)} · ${x.r?"am Start":"am Camp"} ca. ${fmtMin(x.arr)}${x.early?` · Strecke erst ab Sonnenaufgang ${fmtMin(x.sun.rise)}`:""}`);
   if(x.r&&x.c&&!x.multi) L.push(`Strecke fertig ca. ${fmtMin(x.end)} · Fahrt zum Camp ca. ${fmtDur(x.toCamp)} (${x.tcKm} km) · am Camp ca. ${fmtMin(x.campArr)}`);
   if(x.r) L.push(`Start: ${gPin(x.loc[0],x.loc[1])}`);
   if(x.c) L.push(`Camp: ${x.c.id} ${x.c.name} – ${gPin(x.c.lat,x.c.lng)}`);
@@ -1299,13 +1299,13 @@ async function headerPaint(o){ const d=DEMOF(o.id); if(!d) return; const [lat,ln
 function lightWindow(o){ const LD=LDAY(), td=uaeToday(), kind=kindOf(o), l=latest(o,LD), st=lstate(o,LD);
   if(l.multi) return `<div class="lw"><div class="hd"><b>Lichtfenster</b>${vchip("in","Mehrtägig","clock")}</div><p class="why">Mehrtägige Tour – Etappen und Camp im Planer festlegen, dort wird jeder Tag gegen das Licht geprüft.</p></div>`;
   const x=l.x, ss=x.sun.set, drive=x.drive, dur=kind==="c"?x.buf:x.dur, buf=kind==="c"?0:x.buf;
-  const isT=LD===td, dep=isT?Math.ceil(nowMin()/5)*5:7*60, arr=dep+drive, done=arr+dur, margin=ss-buf-done;
-  const v=isT ? (st.left<0?vchip("no","Heute zu spät","sunset"):st.left<60?vchip("wa",`Knapp, noch ${st.left} min`,"clock"):vchip("ok","Licht reicht","check"))
+  const isT=LD===td, dep=isT?Math.ceil(nowMin()/5)*5:7*60, arr0=dep+drive, rise=x.sun.rise, early=kind!=="c"&&!!rise&&arr0<rise, arr=early?rise:arr0, done=arr+dur, margin=ss-buf-done;
+  const v=early ? (margin>=0?vchip("wa",`Licht erst ab ${fmtMin(rise)}`,"sunrise"):vchip("no","Zu knapp","sunset")) : isT ? (st.left<0?vchip("no","Heute zu spät","sunset"):st.left<60?vchip("wa",`Knapp, noch ${st.left} min`,"clock"):vchip("ok","Licht reicht","check"))
               : (margin>=0?vchip("ok","Licht reicht","check"):vchip("no","Zu knapp","sunset"));
   const col=kind==="r"?LVC[o.lvl]:"var(--ink2)";
   const lbl=kind==="r"?"Spätester Start für die volle Runde":kind==="c"?"Späteste Abfahrt, um im Hellen aufzubauen":"Spätester Start für die Wanderung";
   const why=kind==="c"?`Anfahrt ${fmtDur(drive)} ab Dubai, 45 min zum Aufbauen vor Sonnenuntergang (${fmtMin(ss)} am Camp).`
-    :`Anfahrt ${fmtDur(drive)} ab Dubai + ${kind==="h"?`${fmtDur(dur)} vor Ort (Annahme)`:`Dauer ${fmtDur(dur)} (obere Angabe im Atlas)`} + ${buf} min Puffer vor Sonnenuntergang (${fmtMin(ss)} am Start). Ohne Pannen und Bergungen.`;
+    :`Anfahrt ${fmtDur(drive)} ab Dubai + ${kind==="h"?`${fmtDur(dur)} vor Ort (Annahme)`:`Dauer ${fmtDur(dur)} (obere Angabe im Atlas)`} + ${buf} min Puffer vor Sonnenuntergang (${fmtMin(ss)} am Start). Ohne Pannen und Bergungen.${early?` Du wärst um ${fmtMin(arr0)} am Start, vor Sonnenaufgang (${fmtMin(rise)}); gerechnet ab Sonnenaufgang.`:""}`;
   return `<div class="lw"><div class="hd"><b>${isT?"Lichtfenster heute":`Lichtfenster morgen, ab 07:00`}</b>${v}</div>${budget({now:dep,arr,done,ss,col,nowLab:isT?"jetzt":"Abfahrt"})}
     <div class="ls"><span>${lbl}${isT?"":" (morgen)"}</span><b>${fmtMin(l.t)}</b></div><div class="why">${why}</div></div>`; }
 function dhHTML(o){ const d=DEMOF(o.id); if(!d) return `<div class="dh" style="aspect-ratio:390/200"></div>`;
@@ -1425,9 +1425,10 @@ function renderPlanOut(){ const box=$("#pout"); if(!box) return; const x=tripCal
   if(!x){ box.innerHTML=`<p class="empty" style="padding-top:12px">Wähle eine Strecke oder ein Camp – Zeitplan, Licht und Tankstelle erscheinen hier.</p>`; return; }
   loadFuel(); const sea=season(PF.d,x.r&&x.r.cat==="rock",x.c&&x.c.flood), sky=moonSky(x.mo.frac), fu=nearFuel(x.loc[0],x.loc[1]), sd=sunDay(PF.d,x.loc[0],x.loc[1]);
   const place=x.r?x.r.region.split(" · ")[0]:x.c.region.split(" · ")[0], ev=[];
-  if(sd.rise<x.dep) ev.push([sd.rise,"sunrise","Sonnenaufgang",place]);
+  if(sd.rise) ev.push([sd.rise,"sunrise","Sonnenaufgang",place]);
   ev.push([x.dep,"car","Abfahrt Dubai",`Anfahrt ${fmtDur(x.drive)}, geschätzt ab Zentrum`]);
-  if(x.r) ev.push([x.arr,"tire",`Start ${x.r.id}`,esc(x.r.wp[0][0])]);
+  if(x.r&&x.early) ev.push([x.arr,"clock","Ankunft am Start",`noch dunkel – bis Sonnenaufgang ${fmtMin(x.sun.rise)} warten`]);
+  if(x.r) ev.push([x.start,"tire",`Start ${x.r.id}`,esc(x.r.wp[0][0])]);
   if(x.r&&!x.multi) ev.push([x.end,"flag","Strecke geschafft",`Dauer laut Atlas: ${esc(x.r.dur)}, gerechnet mit ${fmtDur(x.dur)}`]);
   if(x.r&&x.c&&!x.multi) ev.push([x.end,"car",`Fahrt zum Camp ${x.c.id}`,x.tcSand?`ca. ${fmtDur(x.toCamp)} · ${x.tcKm} km querfeldein durch den Sand · geschätzt (Luftlinie + 30 %, 18 km/h)`:`ca. ${fmtDur(x.toCamp)} · ${x.tcKm} km${x.tcOff>=1?`, davon ca. ${x.tcOff} km abseits der Straße`:""}${x.tcRough?" · grob geschätzt (Luftlinie)":" · geschätzt nach OpenStreetMap-Straßennetz"}`]);
   if(x.c&&!x.multi) ev.push([x.r?x.campArr:x.arr,"tent",`Camp ${x.c.id}`,`${esc(x.c.name)} · <span class="${LGC(x.c.legal[0])}">Rechtslage: ${LEGAL[x.c.legal[0]]}</span>`]);
@@ -1460,10 +1461,10 @@ function tripCard(t,past){ const r=t.r?BYKEY[t.r]:null, c=t.c?BYKEY[t.c]:null, x
   const doneAll=(!r||S.done[r.key])&&(!c||S.done[c.key]);
   return `<article class="trip${past?" past":""}"><div class="th"><div class="tdate"><b>${esc(fmtDay(t.d,{weekday:"short"}))}</b><span>${ymd(t.d)[2]}</span><small>${esc(fmtDay(t.d,{month:"short"}))}</small></div>
     <div class="m"><b>${title}</b><span>${sub}</span>${t.note?`<span>${esc(t.note)}</span>`:""}<span class="cd">${inDays(n)}${x&&!x.multi&&!past&&x.margin<0?' · <span class="no">Zeitplan zu knapp</span>':""}</span></div></div>
-    <div class="tacts"><button class="btn s sm" data-tact="edit" data-tid="${t.id}">${ic("edit")}Bearbeiten</button><button class="btn s sm" data-tact="share" data-tid="${t.id}">${ic("share")}Text</button>
-    <button class="btn s sm" data-tact="pack" data-tid="${t.id}" aria-expanded="${PX===t.id}">${ic("bag")}Packliste ${t.ck.length}/${packTotal()}</button>
-    ${past&&!doneAll?`<button class="btn s sm" data-tact="done" data-tid="${t.id}">${ic("check")}Ins Logbuch</button>`:""}
-    <button class="btn s sm del" data-tact="del" data-tid="${t.id}">${PDEL===t.id?"Wirklich löschen?":"Löschen"}</button></div>${PX===t.id?packHTML(t):""}</article>`; }
+    <div class="tacts"><button class="btn s sm" data-tact="edit" data-tid="${esc(t.id)}">${ic("edit")}Bearbeiten</button><button class="btn s sm" data-tact="share" data-tid="${esc(t.id)}">${ic("share")}Text</button>
+    <button class="btn s sm" data-tact="pack" data-tid="${esc(t.id)}" aria-expanded="${PX===t.id}">${ic("bag")}Packliste ${t.ck.length}/${packTotal()}</button>
+    ${past&&!doneAll?`<button class="btn s sm" data-tact="done" data-tid="${esc(t.id)}">${ic("check")}Ins Logbuch</button>`:""}
+    <button class="btn s sm del" data-tact="del" data-tid="${esc(t.id)}">${PDEL===t.id?"Wirklich löschen?":"Löschen"}</button></div>${PX===t.id?packHTML(t):""}</article>`; }
 function renderPlanLists(){ const box=$("#plists"); if(!box) return; const td=uaeToday(), up=S.trips.filter(t=>t.d>=td).sort((a,b)=>a.d.localeCompare(b.d)||a.t.localeCompare(b.t)), past=S.trips.filter(t=>t.d<td).sort((a,b)=>b.d.localeCompare(a.d));
   let h=`<div class="gh"><h2>Geplante Touren</h2><span>${up.length}</span></div>`;
   h+=up.length?up.map(t=>tripCard(t,false)).join(""):`<p class="empty">Noch keine Tour geplant. Oben Strecke und Datum wählen und speichern.</p>`;
@@ -1563,11 +1564,17 @@ function closeDetail(){ const prev=stack.pop()||null; if(prev){ detail={t:prev.t
 function rerender(){ if(view==="detail"){ const y=scrollY; renderDetail(); scrollTo(0,y); dbarSolid(); } else if(view==="plan") renderPlan(true); else renderTab(view); if(view==="map") showCard(); }
 // once a minute: light mode, light panel, lit images
 let lastLD=null;
+// time labels (latest start, "noch x min", "morgen") are refreshed every minute in place, without rebuilding pictures
+function ltRefresh(root){ if(!root) return; root.querySelectorAll("[data-open]").forEach(el=>{ const lt=el.querySelector(".lt"); if(!lt) return; const o=OBJ(el.dataset.open.split(":")[1]); if(!o) return;
+  const t=document.createElement("div"); t.innerHTML=ltHTML(lstate(o)); if(t.firstElementChild) lt.replaceWith(t.firstElementChild); }); }
 function tick(){ const changed=applyLight(), ld=LDAY(); if(changed) glTheme();
-  if(lastLD&&ld!==lastLD){ lastLD=ld; if(view!=="detail"&&view!=="map") rerender(); } lastLD=ld;
+  const busy=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if(lastLD&&ld!==lastLD){ lastLD=ld; if(view!=="detail"&&view!=="map"&&!busy) rerender(); } lastLD=ld;
   if(view==="home"){ if(changed) renderHome(); else homeTick(); }
-  else if(view==="detail"){ const o=OBJ(detail&&detail.id); if(o) headerPaint(o); thumbs($("#v-detail")); }
-  else if(view==="routes"||view==="camps") thumbs($("#v-"+view));
+  else if(view==="detail"){ const o=OBJ(detail&&detail.id); if(o){ headerPaint(o); const lw=$("#v-detail .lw"); if(lw&&typeof lightWindow==="function"){ const t=document.createElement("div"); t.innerHTML=lightWindow(o); if(t.firstElementChild) lw.replaceWith(t.firstElementChild); } } ltRefresh($("#v-detail")); thumbs($("#v-detail")); }
+  else if(view==="routes"||view==="camps"){ ltRefresh($("#v-"+view)); thumbs($("#v-"+view)); }
+  else if(view==="map"){ if(sel&&!busy) showCard(); }
+  else if(view==="plan"){ if(!busy&&typeof renderPlanOut==="function") renderPlanOut(); }
   else if(view==="info"&&changed) renderInfo(); }
 setInterval(tick,60000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) tick(); });
