@@ -34,6 +34,7 @@
 --l1:#2F7A4D;--l2:#2556A3;--l3:#1B2230;--sonne:#E9A23B;--sonnet:#B07514;--rot:#A3291C;--acc:#C2501A;--water:#1E3F52;
 --okbg:#E3EEE6;--okfg:#2F7A4D;--wabg:#F7E8CC;--wafg:#7A4E0E;--nobg:#F4DED6;--nofg:#A3291C;
 --pbg:#C2501A;--pfg:#FFFFFF;
+--area:#E07A2E;--areal:#B8540F;
 --sea:#86BED3;--land:#F0DDBA;--oman:#E6D1AE;--road:#9C8E7C;--paper:#FBF8F1;--mink:#1B2230;
 --sh:-7px -4px 18px rgb(27 34 48/.16);color-scheme:light}
 :root[data-light=golden]{--bg:#F6EEE0;--surf:#FFFBF3;--sub:#EEE1C8;--line:#E0D2B8;--glass:rgb(248 241 229/.88);--glass2:rgb(248 241 229/.97);--tabbg:rgb(248 241 229/.95)}
@@ -42,7 +43,7 @@
 --glass:rgb(27 36 56/.84);--glass2:rgb(27 36 56/.96);--glassb:#2F3A52;--tabbg:rgb(20 27 42/.95);
 --l1:#6CC495;--l2:#8DB2F0;--l3:#C9D3E6;--sonne:#D9A04A;--sonnet:#D9A04A;--rot:#EE8E6E;--water:#8FB3C7;
 --okbg:rgb(108 196 149/.16);--okfg:#8FD3AE;--wabg:rgb(217 160 74/.18);--wafg:#E6B96E;--nobg:rgb(238 142 110/.16);--nofg:#F2A288;
---pbg:#E07A45;--pfg:#0F1420;--acc:#E8874F;--sea:#111A2E;--land:#1B2438;--oman:#172033;--road:#3A4762;--paper:#161D2E;--mink:#C9D3E6;--sh:0 8px 22px rgb(0 0 0/.35)}
+--pbg:#E07A45;--pfg:#0F1420;--acc:#E8874F;--area:#F0A060;--areal:#F0A060;--sea:#111A2E;--land:#1B2438;--oman:#172033;--road:#3A4762;--paper:#161D2E;--mink:#C9D3E6;--sh:0 8px 22px rgb(0 0 0/.35)}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans);font-kerning:normal;overflow-x:clip;padding-bottom:calc(var(--tabh) + 22px + env(safe-area-inset-bottom));transition:background-color .8s,color .8s}
@@ -344,7 +345,7 @@ html.onmap body{min-height:calc(100vh + 1px)}
 /* planner */
 .ptabs{display:flex;gap:22px;margin-top:16px;border-bottom:1px solid var(--line)}
 .ptabs button{font:500 15px/1 var(--sans);color:var(--mute);padding:0 0 10px;border-bottom:2px solid transparent;margin-bottom:-1px}
-.ptabs button[aria-current=true]{color:var(--acc);font-weight:600;border-bottom-color:var(--acc)}
+.ptabs button[aria-selected=true]{color:var(--acc);font-weight:600;border-bottom-color:var(--acc)}
 .pform label{display:block;font-size:13px;color:var(--mute);margin:10px 0 0}
 .pform label:first-child{margin-top:0}
 .pform input,.pform select{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;margin-top:4px;height:48px;min-height:48px;border-radius:12px;border:0;background-color:var(--sub);padding:0 12px;font-size:16px;line-height:48px;color:var(--ink);font-family:inherit;box-sizing:border-box}
@@ -437,6 +438,71 @@ html.phlock,html.phlock body{overflow:hidden}
 @media(hover:hover){.phb:hover{background:rgba(255,255,255,.22)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(min-width:760px){.pk{flex-basis:290px}}
+
+/* stage A: camp areas, legal chip, filter reset */
+.mt .lgc{flex:none;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 12px/1 var(--cond);padding:4px 7px;border-radius:6px}
+.mt .lgc.in{background:var(--sub);color:var(--ink2)}
+.mt>span:not(.lgc){flex:none}.mt>.ar{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lvp.la{background:color-mix(in srgb,var(--area) 16%,var(--bg));color:var(--areal)}
+.abox{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--area) 9%,var(--surf));border:1px dashed var(--areal);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px;line-height:1.45}
+.abox>svg.i{flex:none;width:24px;height:24px;color:var(--areal)}
+.abox b{display:block;font-weight:600}
+.abox span{color:var(--ink2)}
+.dh.dha{aspect-ratio:1/1;max-height:54vh}
+.dhc{position:absolute;right:8px;bottom:6px;font:500 10.5px/1.2 var(--sans);color:#fff;text-shadow:0 1px 2px rgb(0 0 0/.75);opacity:.9;pointer-events:none}
+.freset{margin-top:14px}
+
+/* stage A: landscape safe areas (notch left/right) */
+.dbar{padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+.wrap{padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right))}
+.tabs{padding-left:calc(4px + env(safe-area-inset-left));padding-right:calc(4px + env(safe-area-inset-right))}
+.mtop{left:calc(12px + env(safe-area-inset-left))}
+.mctl{right:calc(12px + env(safe-area-inset-right))}
+.mpanel{right:calc(72px + env(safe-area-inset-right))}
+.mcard,.mmeas{left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right))}
+.msearch{left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right))}
+.scale{left:calc(14px + env(safe-area-inset-left))}
+@media (orientation:landscape) and (max-height:560px){
+  .hfirst{height:auto!important;min-height:0}
+  .hhero{flex:none;height:64vh;min-height:220px}
+  .dh{max-height:46vh}
+  .dh.dha{max-height:52vh}
+}
+/* touch targets: at least 44 px, without changing the look */
+.ref,.co,.mclose,.seg2 button,.mtop .chip,.src a,.attr a{position:relative}
+.ref::after{content:"";position:absolute;inset:-12px -3px}
+.co::after{content:"";position:absolute;inset:-9px -2px}
+.mclose::after{content:"";position:absolute;inset:-5px}
+.seg2 button::after{content:"";position:absolute;inset:-5px 0}
+.mtop .chip::after{content:"";position:absolute;inset:-6px -2px}
+.src a::after,.attr a::after{content:"";position:absolute;inset:-13px -2px}
+.ptabs button{min-height:44px;padding-top:12px}
+/* KPI tiles are buttons now */
+.kpi{display:block;width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+/* Infos: section chips, emergency card */
+.ij{margin-top:6px}
+.sos .sosg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.sosb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;border-radius:14px;background:var(--nobg);color:var(--nofg);text-decoration:none;text-align:center;padding:6px 4px}
+.sosb b{font:600 22px/1 var(--cond)}
+.sosb span{font:500 12px/1.2 var(--sans);color:var(--ink2)}
+.sosb.om{background:var(--sub);color:var(--ink)}
+/* map: several objects under one tap */
+.mpick .mh2{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 4px 8px}
+.mpick .mh2 b{font:600 16px/1.2 var(--sans)}
+.mpick .mh2 span{font-size:13px;color:var(--mute)}
+.mpick .pl2{max-height:min(46vh,330px);overflow:auto;margin:0 -4px}
+.mpick .pi{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 6px;border-radius:12px;text-align:left;color:var(--ink)}
+.mpick .pi:active,.mpick .pi:hover{background:var(--sub)}
+.mpick .pi .k2{flex:none;display:flex;align-items:center;gap:5px;font:600 13px/1 var(--cond);min-width:52px}
+.mpick .pi .k2 svg.i{width:14px;height:14px;stroke-width:2}
+.mpick .pi .n2{flex:1;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpick .pi small{flex:none;font-size:12px;color:var(--mute)}
+.mpick .zz{margin-top:8px}
+/* map: Oman label */
+
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.mfb{position:absolute;left:calc(10px + env(safe-area-inset-left));right:calc(70px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));z-index:5;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:13.5px;line-height:1.35;background:var(--glass2)}
+.mfb span{flex:1}
 </style>
 </head>
 <body>
@@ -449,13 +515,14 @@ html.phlock,html.phlock body{overflow:hidden}
 <section class="view" id="v-routes" hidden><div class="wrap">
   <div class="ph"><h1>Entdecken</h1></div>
   <div class="sfield"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/></svg><input type="search" id="rq" placeholder="Strecke, Ort, Untergrund …" aria-label="Strecken durchsuchen" enterkeyhint="search" autocomplete="off"><button class="sx" type="button" aria-label="Suche löschen" hidden><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
-  <div class="seg2" id="rsw" role="group" aria-label="Strecken oder Camps"></div>
+  <div class="seg2" id="rsw" role="group" aria-label="Strecken, Camps oder Wanderungen"></div>
   <div class="chips" id="rchips"></div>
   <div class="more" id="rmore" hidden>
     <div class="lab">Untergrund</div><div class="chips" id="rseg1"></div>
     <div class="lab">Anfahrt ab Dubai</div><div class="chips" id="rseg2"></div>
     <div class="lab">Eigenschaften</div><div class="chips" id="rseg3"></div>
     <div class="lab">Sortierung</div><div class="chips" id="rseg4"></div>
+    <div id="rreset"></div>
   </div>
   <div class="info" id="rinfo"></div>
   <div id="rlist"></div>
@@ -466,6 +533,7 @@ html.phlock,html.phlock body{overflow:hidden}
   <div id="gl" role="region" aria-label="Karte der Offroad-Strecken und Camps" hidden></div>
   <svg id="map" role="img" aria-label="Karte der Offroad-Strecken und Camps" hidden><use href="#mapbase"/><g id="ov"></g></svg>
   <div class="mload" id="mload" hidden><i></i><span>Karte lädt …</span></div>
+  <div class="mfb glass" id="mfb" hidden><span>Einfache Karte – Ebenen, Satellit und Messen sind gerade nicht verfügbar.</span><button class="btn s sm" data-act="glretry">Erneut versuchen</button></div>
   <div class="attr" id="attr" hidden>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende · Overture Maps · Relief: AWS Terrain Tiles<span id="satattr" hidden> · Satellit: Sentinel-2 cloudless 2023 © EOX</span></div>
   <div class="mtop"><button class="msb glass" data-act="msopen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/></svg>Ort, Strecke oder Camp</button><div class="chips" id="mchips"></div></div>
   <div class="msearch glass" id="msearch" hidden><div class="msbar"><div class="sfield"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/></svg><input type="search" id="msq" placeholder="Ort, Strecke oder Camp" aria-label="Karte durchsuchen" autocomplete="off" enterkeyhint="search"><button class="sx" type="button" aria-label="Suche löschen" hidden><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><button class="btn s sm" data-act="msclose">Fertig</button></div><div class="msres" id="msres" role="listbox" aria-label="Suchergebnisse"></div></div>
@@ -488,16 +556,26 @@ html.phlock,html.phlock body{overflow:hidden}
 <section class="view" id="v-camps" hidden><div class="wrap">
   <div class="ph"><h1>Entdecken</h1></div>
   <div class="sfield"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/></svg><input type="search" id="cq" placeholder="Camp, Ort, Aussicht …" aria-label="Camps durchsuchen" enterkeyhint="search" autocomplete="off"><button class="sx" type="button" aria-label="Suche löschen" hidden><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
-  <div class="seg2" id="csw" role="group" aria-label="Strecken oder Camps"></div>
+  <div class="seg2" id="csw" role="group" aria-label="Strecken, Camps oder Wanderungen"></div>
   <div class="chips" id="cchips"></div>
   <div class="more" id="cmore" hidden>
+    <div class="lab">Art</div><div class="chips" id="cseg1"></div>
     <div class="lab">Zufahrt</div><div class="chips" id="cseg2"></div>
     <div class="lab">Anfahrt ab Dubai</div><div class="chips" id="cseg3"></div>
     <div class="lab">Rechtslage und Liste</div><div class="chips" id="cseg4"></div>
     <div class="lab">Sortierung</div><div class="chips" id="cseg5"></div>
+    <div id="creset"></div>
   </div>
   <div class="info" id="cinfo"></div>
   <div id="clist"></div>
+</div></section>
+
+<!-- ENTDECKEN: WANDERUNGEN -->
+<section class="view" id="v-hikes" hidden><div class="wrap">
+  <div class="ph"><h1>Entdecken</h1></div>
+  <div class="seg2" id="hsw" role="group" aria-label="Strecken, Camps oder Wanderungen"></div>
+  <div class="info" id="hinfo"></div>
+  <div id="hlist"></div>
 </div></section>
 
 <!-- PLANUNG -->
@@ -721,16 +799,19 @@ const gPin = (a,b) => "https://www.google.com/maps/search/?api=1&query="+ll(a,b)
 const gNav = (a,b) => "https://www.google.com/maps/dir/?api=1&destination="+ll(a,b)+"&travelmode=driving&dir_action=navigate";
 const gRoute = pts => { const o=pts[0], d=pts[pts.length-1], m=pts.slice(1,-1);
   return "https://www.google.com/maps/dir/?api=1&origin="+ll(o[1],o[2])+"&destination="+ll(d[1],d[2])+(m.length?"&waypoints="+m.map(p=>ll(p[1],p[2])).join("%7C"):"")+"&travelmode=driving"; };
-const R = A.routes, C = A.camps, HK = A.hikes||[], C2 = A.c2||{dem:{},th:{items:{}},prof:{},ar:{}};
+const R = A.routes, C = A.camps.concat(A.areas||[]), NC = A.camps.length, NA = (A.areas||[]).length, HK = A.hikes||[], C2 = A.c2||{dem:{},th:{items:{}},prof:{},ar:{}};
 const RID = Object.fromEntries(R.map(r=>[r.id,r])), CID = Object.fromEntries(C.map(c=>[c.id,c])), HID = Object.fromEntries(HK.map(h=>[h.id,h]));
 const OLD = {"S01": "qudra", "S02": "falaj", "S03": "saadi2", "S04": "madam", "S05": "hayer", "S06": "rakwood", "S07": "badayer", "S08": "saadi1", "S09": "ghail", "S10": "remah", "S11": "wiqan", "S12": "sweihan", "S13": "khazna", "S14": "moreeb", "S15": "liwa", "R01": "kadrah", "R02": "maydaq", "R03": "asimah", "R04": "aimw", "R05": "shawka", "R06": "khatt", "R07": "masfout", "R08": "qore", "R09": "ejili", "R10": "tayyibah", "R11": "sena", "R12": "safarfir", "R13": "aime", "R14": "qorw", "R15": "mountain", "R16": "munay", "R17": "esfini", "R18": "sidr", "R19": "abadilah", "R20": "baraha", "C01": "c_falaj", "C02": "c_saadi", "C03": "c_rakwood", "C04": "c_hayer", "C05": "c_naqrah", "C06": "c_bowl", "C07": "c_treevalley", "C08": "c_razeen", "C09": "c_wiqan", "C10": "c_quaa", "C11": "c_liwa1", "C12": "c_arada", "C13": "c_kadrah", "C14": "c_aim360", "C15": "c_aimred", "C16": "c_maydaq", "C17": "c_ghayl", "C18": "c_qorw", "C19": "c_shawka", "C20": "c_aime", "C21": "c_asimah", "C22": "c_qore", "C23": "c_sidr", "C24": "c_sidr1", "C25": "c_safarfir", "C26": "c_safplat", "C27": "c_ejili", "C28": "c_abadilah", "C29": "c_esfini", "C30": "c_khatt", "C31": "c_masfout", "C32": "c_munay", "C33": "c_baraha"};
 const BYKEY = {}; for(const o of [...R,...C,...HK]) BYKEY[o.key]=o;
 const KEY = id => (RID[id]||CID[id]||HID[id]||{}).key;
 const OBJ = id => RID[id]||CID[id]||HID[id]||null;
 const kindOf = o => o.cat ? "r" : o.wp ? "h" : "c";
+const isArea = o => !!(o&&o.area);   // camp areas (A01…): a whole region instead of one spot
 const LV = {1:"Einsteiger",2:"Fortgeschritten",3:"Experte"}, LVS = {1:"Einsteiger",2:"Fortgeschr.",3:"Experte"}, LVF = {1:"Kreis, grün",2:"Quadrat, blau",3:"Raute, schwarz"};
 const KIND = {s:"Start",w:"Wegpunkt",c:"Rast/Camp",p:"Sehenswert",x:"Abstecher",e:"Ziel"};
 const LEGAL = {ok:"Erlaubt",warn:"Eingeschränkt",no:"Genehmigung nötig",unk:"Unklar",info:"Keine Regel bekannt"};
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const GPSNO = () => IOS?"Standort nicht erlaubt – in Einstellungen › Datenschutz › Ortungsdienste freigeben":"Standort nicht erlaubt – in den Einstellungen von Browser bzw. App freigeben";
 const LGC = k => ({ok:"ok",no:"no",warn:"wa",unk:"wa"})[k]||"";   // css class for a legal status
 const LVC = {1:"var(--l1)",2:"var(--l2)",3:"var(--l3)"};
 const catName = r => r.cat==="sand"?"Sand":"Fels";
@@ -747,6 +828,7 @@ const I = {
  car:'<path d="M4 15.5V12l2-5h12l2 5v3.5"/><path d="M3.5 15.5h17v3h-17z"/><circle cx="7.5" cy="18.5" r="1.4"/><circle cx="16.5" cy="18.5" r="1.4"/>',
  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
  peak:'<path d="m3 19 6.5-11 3.5 5.5 2-3 6 8.5z"/>',
+ area:'<circle cx="12" cy="12" r="8.8" stroke-dasharray="2.4 2.2"/><path d="M8 15.6 12 8.8l4 6.8z"/>',
  tent:'<path d="M3 19.5 12 5l9 14.5z"/><path d="m12 19.5-2.8-5.2h5.6z"/>',
  moon:'<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>',
  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
@@ -789,7 +871,7 @@ const CITIES = [["Abu Dhabi",24.4539,54.3773,1],["Dubai",25.204,55.270,1],["Shar
 const today = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 const fmtDate = s => { const [y,m,d]=String(s).split("-").map(Number); if(!y) return ""; return new Date(y,m-1,d).toLocaleDateString("de-DE",{day:"numeric",month:"short",year:"numeric"}); };
 const toastEl = $("#toast"); let tt;
-function say(m){ toastEl.textContent=m; toastEl.hidden=false; clearTimeout(tt); tt=setTimeout(()=>toastEl.hidden=true,1900); }
+function say(m,ms=1900){ toastEl.textContent=m; toastEl.hidden=false; clearTimeout(tt); tt=setTimeout(()=>toastEl.hidden=true,ms); }
 async function copy(t){
   try{ await navigator.clipboard.writeText(t); say("Kopiert"); return; }catch(_){}
   const ta=document.createElement("textarea"); ta.value=t; ta.setAttribute("readonly",""); ta.style.cssText="position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,t.length);
@@ -817,7 +899,7 @@ try{ const t=localStorage.getItem(LS); if(t) S=norm(JSON.parse(t)); }catch(_){}
 function saveLocal(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(_){} }
 const isFav = id => S.fav.includes(KEY(id)), isDone = id => !!S.done[KEY(id)], doneAt = id => S.done[KEY(id)];
 let dbRef=null, writing=false, dirty=false, firstSnap=true;
-let CONN={k:PWA?"":"",t:PWA?"Auf diesem Gerät":"Nur auf diesem Gerät"};
+let CONN={k:PWA?"":"",t:PWA?"Gespeichert auf diesem Gerät":"Gespeichert nur auf diesem Gerät"};
 function setConn(k,t){ CONN={k,t}; document.querySelectorAll("[data-conn]").forEach(paintConn); }
 function paintConn(el){ el.className="conn "+CONN.k; el.innerHTML=(CONN.k==="ok"?ic("check"):CONN.k==="wa"?ic("clock"):ic("phone"))+esc(CONN.t); }
 async function push(){ if(!dbRef) return; if(writing){ dirty=true; return; } writing=true;
@@ -825,7 +907,7 @@ async function push(){ if(!dbRef) return; if(writing){ dirty=true; return; } wri
   writing=false; if(dirty){ dirty=false; push(); } }
 function commit(){ saveLocal(); push(); rerender(); }
 function toggleFav(id){ const k=KEY(id); if(!k) return; S.fav = S.fav.includes(k) ? S.fav.filter(x=>x!==k) : [...S.fav,k]; say(isFav(id)?"Gemerkt":"Aus Merkliste entfernt"); commit(); }
-function toggleDone(id){ const k=KEY(id); if(!k) return; if(S.done[k]) delete S.done[k]; else S.done[k]=today(); say(isDone(id)?(CID[id]?"Als übernachtet markiert":HID[id]?"Als gewandert markiert":"Als gefahren markiert"):"Markierung entfernt"); commit(); }
+function toggleDone(id){ const k=KEY(id); if(!k) return; if(S.done[k]) delete S.done[k]; else S.done[k]=uaeToday(); say(isDone(id)?(CID[id]?"Als übernachtet markiert":HID[id]?"Als gewandert markiert":"Als gefahren markiert"):"Markierung entfernt"); commit(); }
 (async()=>{
   if(!window.claude || typeof window.claude.use!=="function") return;
   setConn("wa","Verbinde …");
@@ -993,7 +1075,9 @@ function drawThumb(cv,id,bmp){ const t=C2.th.items[id], o=OBJ(id); if(!t||!o) re
   const X=lng=>((lng-l0)/(l1-l0)*S-sx)*k, Y=lat=>((myN(lat)-myN(a1))/(myN(a0)-myN(a1))*S-sy)*k;
   const cs=getComputedStyle(document.documentElement), kind=kindOf(o), col=kind==="r"?(cs.getPropertyValue("--l"+o.lvl).trim()||"#1B2230"):"#1B2230";
   const dot=(x,y,r,fill,ring,rw)=>{ g.beginPath(); g.arc(x,y,r,0,7); g.fillStyle=fill; g.fill(); g.lineWidth=rw; g.strokeStyle=ring; g.stroke(); };
-  if(kind==="c"){ const x=X(o.lng), y=Y(o.lat), s=6.5*u; g.beginPath(); g.moveTo(x,y-s); g.lineTo(x+s*1.05,y+s*.72); g.lineTo(x-s*1.05,y+s*.72); g.closePath();
+  if(o.area){ g.lineJoin="round"; for(const rg of o.area.poly){ g.beginPath(); rg.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1]))); g.closePath();
+      const v=Math.min(u,1.6*dpr); g.fillStyle="rgba(224,122,46,.14)"; g.fill(); g.setLineDash([]); g.lineWidth=3.6*v; g.strokeStyle="rgba(255,255,255,.8)"; g.stroke(); g.setLineDash([4*v,3*v]); g.lineWidth=2*v; g.strokeStyle="#C2570C"; g.stroke(); g.setLineDash([]); } }
+  else if(kind==="c"){ const x=X(o.lng), y=Y(o.lat), s=6.5*u; g.beginPath(); g.moveTo(x,y-s); g.lineTo(x+s*1.05,y+s*.72); g.lineTo(x-s*1.05,y+s*.72); g.closePath();
     g.lineJoin="round"; g.lineWidth=2.4*u; g.strokeStyle="#FFFFFF"; g.stroke(); g.fillStyle=col; g.fill(); }
   else { const pts=linePts(o).map(([w])=>[X(w[2]),Y(w[1])]);
     if((kind==="h"||o.line)&&pts.length>1){ g.lineJoin="round"; g.lineCap="round"; g.beginPath(); pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
@@ -1029,7 +1113,8 @@ function lstate(o,ds=LDAY()){ const l=latest(o,ds), td=uaeToday();
   if(left<0) return {cls:"late",b:fmtMin(l.t),s:"heute zu spät",fits:false,t:l.t,left};
   if(left<60) return {cls:"late",b:fmtMin(l.t),s:`noch ${left} min`,fits:true,tight:true,t:l.t,left};
   return {cls:"",b:fmtMin(l.t),s:"Start bis",fits:true,t:l.t,left}; }
-const ltHTML = st => `<div class="lt ${st.cls}"><b>${st.b}</b><small>${st.s}</small></div>`;
+const ltSR = st => st.multi?"mehrtägig":st.s==="morgen bis"?`Start morgen bis ${st.b}`:st.s==="heute zu spät"?`heute zu spät, Start bis ${st.b} wäre nötig gewesen`:st.tight?`Start bis ${st.b}, noch ${st.left} Minuten`:`Start bis ${st.b}`;
+const ltHTML = st => `<div class="lt ${st.cls}" aria-hidden="true"><b>${st.b}</b><small>${st.s}</small></div><span class="sr">${ltSR(st)}</span>`;
 
 /* ---------- building blocks: sun arc, light window, height profile, rows ---------- */
 // sun arc: sunrise..sunset, hour ticks, golden hours in amber, the sun where it is now
@@ -1074,13 +1159,13 @@ const durShort = s => String(s).replace("Halber Tag bis ganzer Tag","½–1 Tag"
 const phCount = id => { const n=((C2.ph||{})[id]||[]).length; return n?`<span class="phc" title="${n} ${n===1?"Foto":"Fotos"} vor Ort">${ic("cam")}${n}</span>`:""; };
 function routeRow(r,sm){ const st=lstate(r);
   return `<button class="row${sm?" sm":""}" data-open="r:${r.id}">${thumbEl(r.id)}<div><div class="k">${sig(r.lvl,10)}${r.id}<span>${sm?esc(r.drive)+" Anfahrt":LV[r.lvl]+(r.cat==="rock"?" · Fels":" · Sand")}</span>${phCount(r.id)}${stBits(r.id)}</div>
-    <div class="nm">${esc(short(r.name))}</div>${sm?"":`<div class="mt">${AR(r.id)?`<span class="ar">${esc(AR(r.id))}</span>`:""}<span>${ic("car")}${esc(r.drive)}</span><span>${ic("clock")}${esc(durShort(r.dur))}</span></div>`}</div>${ltHTML(st)}</button>`; }
+    <div class="nm">${esc(short(r.name))}</div>${sm?"":`<div class="mt">${AR(r.id)?`<span class="ar" lang="ar">${esc(AR(r.id))}</span>`:""}<span>${ic("car")}${esc(r.drive)}</span><span>${ic("clock")}${esc(durShort(r.dur))}</span></div>`}</div>${ltHTML(st)}</button>`; }
 function campRow(c,sm){ const st=lstate(c);
-  return `<button class="row${sm?" sm":""}" data-open="c:${c.id}">${thumbEl(c.id)}<div><div class="k">${ic("tent",' style="width:12px;height:12px;stroke-width:2"')}${c.id}<span>${esc(c.type)}</span>${phCount(c.id)}${stBits(c.id)}</div>
-    <div class="nm">${esc(c.name)}</div>${sm?"":`<div class="mt">${AR(c.id)?`<span class="ar">${esc(AR(c.id))}</span>`:""}<span>${ic("car")}${esc(c.drive)}</span><span class="${LGC(c.legal[0])}">${LEGAL[c.legal[0]]}</span></div>`}</div>${ltHTML(st)}</button>`; }
+  return `<button class="row${sm?" sm":""}" data-open="c:${c.id}">${thumbEl(c.id)}<div><div class="k">${ic(c.area?"area":"tent",' style="width:12px;height:12px;stroke-width:2"')}${c.id}<span>${c.area?"Areal · ":""}${esc(c.type)}</span>${phCount(c.id)}${stBits(c.id)}</div>
+    <div class="nm">${esc(c.name)}</div>${sm?"":`<div class="mt"><span class="lgc ${LGC(c.legal[0])||"in"}">${LEGAL[c.legal[0]]}</span><span>${ic("car")}${esc(c.drive)}</span>${AR(c.id)?`<span class="ar" lang="ar">${esc(AR(c.id))}</span>`:""}</div>`}</div>${ltHTML(st)}</button>`; }
 function hikeRow(h,sm){ const st=lstate(h);
   return `<button class="row${sm?" sm":""}" data-open="h:${h.id}">${thumbEl(h.id)}<div><div class="k">${ic("walk",' style="width:12px;height:12px;stroke-width:2"')}${h.id}<span>Wanderung</span>${phCount(h.id)}${stBits(h.id)}</div>
-    <div class="nm">${esc(h.name)}</div>${sm?"":`<div class="mt">${AR(h.id)?`<span class="ar">${esc(AR(h.id))}</span>`:""}<span>${ic("car")}${esc(h.drive)}</span><span>${esc(h.len)}</span></div>`}</div>${ltHTML(st)}</button>`; }
+    <div class="nm">${esc(h.name)}</div>${sm?"":`<div class="mt">${AR(h.id)?`<span class="ar" lang="ar">${esc(AR(h.id))}</span>`:""}<span>${ic("car")}${esc(h.drive)}</span><span>${esc(h.len)}</span></div>`}</div>${ltHTML(st)}</button>`; }
 const rowFor = (o,sm) => o.wp&&o.cat ? routeRow(o,sm) : o.wp ? hikeRow(o,sm) : campRow(o,sm);
 
 /* ---------- fuel & places (own files, loaded on demand) ---------- */
@@ -1111,9 +1196,15 @@ function shareText(ds,t,rid,cid,note){ const x=tripCalc(ds,t,rid,cid); if(!x) re
   if(x.c) L.push(`Camp: ${x.c.id} ${x.c.name} – ${gPin(x.c.lat,x.c.lng)}`);
   L.push(`Sonnenuntergang: ${fmtMin(x.sun.set)}${x.multi?"":` · spätestens losfahren: ${fmtMin(x.latest)}`}`);
   if(!x.multi&&x.margin<0) L.push(`ACHTUNG: Zeitplan zu knapp – ${fmtDur(-x.margin)} zu spät für die Ankunft vor Sonnenuntergang (mit ${x.buf} min Puffer)`);
-  if(x.c) L.push(`Rechtslage Camp: ${LEGAL[x.c.legal[0]]}`);
+  if(x.c) L.push(`Rechtslage ${x.c.area?"Areal":"Camp"}: ${LEGAL[x.c.legal[0]]}`);
+  if(x.r&&x.r.warn.length) L.push(`Achtung: ${x.r.warn.slice(0,3).join(" · ")}`);
+  const nd=fmtDay(addDays(ds,1),{weekday:"long",day:"numeric",month:"long"});
+  if(x.multi) L.push(`Rückkehr: mehrtägig – Rückkehrtag bitte ergänzen`);
+  else if(x.c) L.push(`Rückkehr: ${nd} nach der Übernachtung · kein Lebenszeichen bis ${nd}, 14:00? Erst anrufen, dann Polizei 999 mit diesem Text`);
+  else if(x.r){ const back=x.end+(x.r.min||0), late=back+120, hm=m=>fmtMin(((m%1440)+1440)%1440)+(m>=1440?" (nach Mitternacht)":"");
+    L.push(`Zurück in Dubai ca. ${hm(back)} · kein Lebenszeichen bis ${hm(late)}? Erst anrufen, dann Polizei 999 mit diesem Text`); }
   if(note) L.push(`Notiz: ${note}`);
-  L.push("Notruf UAE: Polizei 999 · Rettung 998 · Feuerwehr 997 · Küstenwache 996 · Suche und Rettung 995");
+  L.push("Notruf UAE: Polizei 999 · Rettung 998 · Feuerwehr 997 · Küstenwache 996 · Suche und Rettung 995 · Oman: 9999");
   return L.join("\n"); }
 
 /* ---------- planner state (used by Heute and Planung) ---------- */
@@ -1176,8 +1267,8 @@ function renderHome(){
   const up=S.trips.filter(t=>t.d>=td).sort((a,b)=>a.d.localeCompare(b.d)||a.t.localeCompare(b.t))[0];
   const dr=R.filter(r=>isDone(r.id)).length, dc=C.filter(c=>isDone(c.id)).length, dh=HK.filter(x=>isDone(x.id)).length;
   // first screen = map with title + the three boxes; everything else starts below the fold
-  let h=`<div class="hfirst"><div class="hhero" data-tab="map" role="link" aria-label="Zur Karte">${heroMap()}<div class="htitle"><h1>Offroad<br>UAE</h1><p>Wüste, Wadis und Camps – von Liwa bis Ras al-Khaimah</p></div><span class="hcta">${ic("karte")}Karte öffnen</span></div>
-    <div class="wrap hk"><div class="kpis"><div class="kpi"><b>${R.length}</b><span>Strecken</span></div><div class="kpi"><b>${C.length}</b><span>Camps</span></div><div class="kpi"><b>${dr}<small> /${R.length}</small></b><span>gefahren</span></div></div></div></div><div class="wrap">`;
+  let h=`<div class="hfirst"><div class="hhero" data-tab="map" role="link" tabindex="0" aria-label="Zur Karte">${heroMap()}<div class="htitle"><h1>Offroad<br>UAE</h1><p>Wüste, Wadis und Camps – von Liwa bis Ras al-Khaimah</p></div><span class="hcta">${ic("karte")}Karte öffnen</span></div>
+    <div class="wrap hk"><div class="kpis"><button class="kpi" data-ex="routes"><b>${R.length}</b><span>Strecken</span></button><button class="kpi" data-ex="camps"><b>${NC}<small> +${NA}</small></b><span>Camps + Areale</span></button><button class="kpi" data-act="plog"><b>${dr}<small> /${R.length}</small></b><span>gefahren</span></button></div></div></div><div class="wrap">`;
   HT=todayHTML(); h+=`<div id="htoday">${HT}</div>`;
   if(PWA&&navigator.geolocation&&(LIGHT.mode==="night"||LIGHT.mode==="blue"||carGet())) h+=carCard();
   if(up){ const r=up.r?BYKEY[up.r]:null, c=up.c?BYKEY[up.c]:null, x=tripCalc(up.d,up.t,r&&r.id,c&&c.id), n=dayDiff(td,up.d);
@@ -1190,14 +1281,14 @@ function renderHome(){
     ${wid?`<button class="btn p sm" data-plan="${wR?"r":"c"}:${wid}${wR&&wC?":"+wC:""}" data-note="${wX.length?"Außerdem: "+wX.join(", "):""}">${ic("cal")}Diese Tour planen</button>`:""}</div>`;
   h+=`<div class="gh"><h2>Empfehlungen</h2></div><div class="picks">${A.picks.map(p=>{ const isC=p.id[0]==="C", o=isC?CID[p.id]:RID[p.id]; return `<button class="pk" data-open="${isC?"c":"r"}:${p.id}"><canvas data-th="${p.id}" width="2" height="2" aria-hidden="true" style="object-fit:cover"></canvas><div class="pt"><small>${esc(p.title)}</small><b>${isC?"":sig(o.lvl,10)+" "}${p.id} ${esc(short(p.name))}</b><span>${esc(p.why)}</span></div></button>`; }).join("")}</div>`;
   const quick=R.filter(r=>r.min<=60&&!isDone(r.id)).sort((a,b)=>a.min-b.min).slice(0,3);
-  h+=`<div class="gh"><h2>Schnell erreichbar</h2><span>bis 1 h Anfahrt, noch offen</span></div>`+(quick.length?quick.map(r=>routeRow(r)).join(""):`<p class="empty">Alle nahen Strecken gefahren.</p>`);
+  h+=`<div class="gh"><h2>Schnell erreichbar</h2><span>bis 1 h Anfahrt, noch nicht gefahren</span></div>`+(quick.length?quick.map(r=>routeRow(r)).join(""):`<p class="empty">Alle nahen Strecken gefahren.</p>`);
   const bar=(l,d,n,c,s)=>`<div class="bar"><span>${s||""}${l}</span><i><b style="width:${n?Math.round(d/n*100):0}%;background:${c}"></b></i><em>${d}/${n}</em></div>`;
-  h+=`<div class="gh"><h2>Fortschritt</h2></div><div class="bars">${[1,2,3].map(l=>bar(LV[l],R.filter(r=>r.lvl===l&&isDone(r.id)).length,R.filter(r=>r.lvl===l).length,LVC[l],sig(l,11))).join("")}${bar("Camps",dc,C.length,"var(--ink2)")}${HK.length?bar("Wanderungen",dh,HK.length,"var(--ink2)"):""}</div>`;
+  h+=`<div class="gh"><h2>Fortschritt</h2></div><div class="bars">${[1,2,3].map(l=>bar(LV[l],R.filter(r=>r.lvl===l&&isDone(r.id)).length,R.filter(r=>r.lvl===l).length,LVC[l],sig(l,11))).join("")}${bar("Camps und Areale",dc,C.length,"var(--ink2)")}${HK.length?bar("Wanderungen",dh,HK.length,"var(--ink2)"):""}</div>`;
   h+=`<div class="gh"><h2>Schnellzugriff</h2></div><div class="tiles">${cheatLink("tile",`${ic("sheet")}<span><b>LC250 Cheat-Sheet</b><small>Spickzettel fürs Gelände</small></span>`)}
     <button class="tile" data-tab="plan">${ic("cal")}<span><b>Tour planen</b><small>Zeitplan, Licht, Tanken</small></span></button>
     <button class="tile" data-goto="info:i-pack">${ic("bag")}<span><b>Packliste</b><small>Bergen, Sicherheit, Camp</small></span></button>
     <button class="tile" data-goto="info:i-rules">${ic("rules")}<span><b>Regeln und Strafen</b><small>Was in welchem Emirat gilt</small></span></button></div>`;
-  h+=`<p class="src">Sonnenzeiten für ${loc.src==="GPS"?"deinen Standort":"Dubai"}, spätester Start ab Dubai mit Puffer vor Sonnenuntergang · Geländebilder aus Höhendaten (AWS Terrain Tiles) · ${R.reduce((s,r)=>s+r.wp.length,0)} geprüfte Wegpunkte · Stand Dezember 2026</p></div>`;
+  h+=`<p class="src">Sonnenzeiten: Wochenende für Dubai, Strecken und Camps am jeweiligen Ort; spätester Start ab Dubai mit Puffer vor Sonnenuntergang · Geländebilder aus Höhendaten (AWS Terrain Tiles) · ${R.reduce((s,r)=>s+r.wp.length,0)} geprüfte Wegpunkte · Stand Dezember 2026</p></div>`;
   $("#homew").innerHTML=h; sizeHome(); fitHero(); setTimeout(sizeHome,350);
   const hh=$("#homew .hhero"); if(hh) heroRO.observe(hh); thumbs($("#homew")); }
 function homeTick(){ if(view!=="home") return; const el=$("#htoday"); if(!el) return; const n=todayHTML(); if(n!==HT){ HT=n; el.innerHTML=n; thumbs(el); } }
@@ -1214,39 +1305,45 @@ function carCard(){ const c=carGet();
   return `<div class="card" style="display:flex;gap:14px;align-items:center;margin-top:16px">${ic("car")}<div style="flex:1"><b style="font-weight:600">Auto gemerkt</b><div class="small mute">${sub} – Karte öffnen für GPS</div></div><button class="btn s sm" data-act="carset">Neu</button></div>`; }
 function carSet(){ if(!navigator.geolocation){ say("GPS nicht verfügbar"); return; } say("Suche GPS …");
   navigator.geolocation.getCurrentPosition(p=>{ const c={lat:p.coords.latitude,lng:p.coords.longitude,t:Date.now()}; try{ localStorage.setItem(CARK,JSON.stringify(c)); }catch(_){} ME={lat:c.lat,lng:c.lng,acc:Math.min(p.coords.accuracy||50,5000),t:Date.now()}; say("Auto-Position gemerkt"); if(view==="home") renderHome(); },
-    e=>say(e.code===1?"Standort nicht erlaubt – in den iOS-Einstellungen freigeben":"Kein GPS-Signal. Geh ins Freie oder warte 30 Sekunden."),{enableHighAccuracy:true,timeout:30000,maximumAge:5000}); }
+    e=>say(e.code===1?GPSNO():"Kein GPS-Signal. Geh ins Freie oder warte 30 Sekunden.",3500),{enableHighAccuracy:true,timeout:30000,maximumAge:5000}); }
 const SATSRC=`<p class="src">Vorschaubilder: Sentinel-2 cloudless 2023 © EOX, enthält modifizierte Copernicus-Sentinel-Daten (CC BY-NC-SA 4.0).</p>`;
 
 /* ---------- Entdecken: filters ---------- */
 const F = {cat:"all", lv:new Set([1,2,3]), drive:0, camp:false, lc:false, todo:false, fav:false, q:"", sort:"num", today:false};
-const CF = {grp:"all", acc:new Set([1,2,3]), drive:0, nopermit:false, fav:false, q:"", sort:"num", today:false};
+const CF = {grp:"all", kind:"all", acc:new Set([1,2,3]), drive:0, nopermit:false, fav:false, q:"", sort:"num", today:false};
+const F0 = JSON.stringify({...F,lv:[1,2,3]}), CF0 = JSON.stringify({...CF,acc:[1,2,3]});
 const qNorm = v => { let s=fold(v).trim(); const m=/^([srch]) ?0?(\d{1,2})$/.exec(s); if(m) s=m[1]+m[2].padStart(2,"0"); return s; };
 const rText = r => fold(`${r.id} ${r.name} ${r.region} ${r.emi} ${r.ground} ${r.txt} ${r.hl.join(" ")} ${AR(r.id)}`);
-const cText = c => fold(`${c.id} ${c.name} ${c.type} ${c.region} ${c.tags.join(" ")} ${c.txt} ${AR(c.id)}`);
+const cText = c => fold(`${c.id} ${c.name} ${c.type} ${c.region} ${c.tags.join(" ")} ${c.txt} ${AR(c.id)}${c.area?" areal flache "+c.area.hint:""}`);
+const hText = h => fold(`${h.id} ${h.name} ${h.region} ${h.txt} wandern wanderung ${AR(h.id)}`);
 const rMatch = r => (F.cat==="all"||F.cat===r.cat) && F.lv.has(r.lvl) && (!F.drive||r.min<=F.drive) && (!F.camp||r.camps.length) && (!F.lc||r.lc==="ok") && (!F.todo||!isDone(r.id)) && (!F.fav||isFav(r.id)) && (!F.q||rText(r).includes(F.q));
-const cMatch = c => (CF.grp==="all"||String(c.grp)===CF.grp) && CF.acc.has(c.access) && (!CF.drive||c.min<=CF.drive) && (!CF.nopermit||(c.legal[0]!=="no"&&c.legal[0]!=="unk")) && (!CF.fav||isFav(c.id)) && (!CF.q||cText(c).includes(CF.q));
+const cMatch = c => (CF.grp==="all"||String(c.grp)===CF.grp) && (CF.kind==="all"||(CF.kind==="area")===isArea(c)) && CF.acc.has(c.access) && (!CF.drive||c.min<=CF.drive) && (!CF.nopermit||(c.legal[0]!=="no"&&c.legal[0]!=="unk")) && (!CF.fav||isFav(c.id)) && (!CF.q||cText(c).includes(CF.q));
 const chip = (attr,val,label,on,extra="",cls="") => `<button class="chip${cls?" "+cls:""}" ${attr}="${val}" aria-pressed="${on}">${extra}${label}</button>`;
 const DRIVES = [[0,"Alle"],[60,"bis 1 h"],[90,"bis 1,5 h"],[120,"bis 2 h"]];
 const todayLabel = () => LDAY()===uaeToday() ? "Heute machbar" : "Morgen machbar";
-const exSwitch = a => `<button data-ex="routes" aria-pressed="${a==="routes"}">Strecken <span>${R.length}</span></button><button data-ex="camps" aria-pressed="${a==="camps"}">Camps <span>${C.length}</span></button>`;
+const exSwitch = a => `<button data-ex="routes" aria-pressed="${a==="routes"}">Strecken <span>${R.length}</span></button><button data-ex="camps" aria-pressed="${a==="camps"}">Camps <span>${C.length}</span></button><button data-ex="hikes" aria-pressed="${a==="hikes"}">Wandern <span>${HK.length}</span></button>`;
+const resetBtn = k => `<div class="freset"><button class="btn s sm" data-freset="${k}">${ic("x")}Alle Filter zurücksetzen</button></div>`;
 let EX="routes";
 function renderRouteFilters(){
-  const n=(F.cat!=="all"?1:0)+(F.drive?1:0)+(F.camp?1:0)+(F.lc?1:0)+(F.todo?1:0)+(F.fav?1:0)+(F.sort!=="num"?1:0);
+  const n=(F.lv.size<3?1:0)+(F.today?1:0)+(F.cat!=="all"?1:0)+(F.drive?1:0)+(F.camp?1:0)+(F.lc?1:0)+(F.todo?1:0)+(F.fav?1:0)+(F.sort!=="num"?1:0);
   $("#rchips").innerHTML = [1,2,3].map(l=>chip("data-rlv",l,LVS[l],F.lv.has(l)&&F.lv.size<3,sig(l,11))).join("") + chip("data-rtog","today",todayLabel(),F.today,ic("sun"),"sun") +
     `<button class="chip" id="rfbtn" aria-expanded="${!$("#rmore").hidden}">${ic("filter")}Filter${n?` <em>${n}</em>`:""}</button>`;
   $("#rseg1").innerHTML = [["all","Alle"],["sand","Sand"],["rock","Fels"]].map(([v,l])=>chip("data-rcat",v,l,F.cat===v)).join("");
   $("#rseg2").innerHTML = DRIVES.map(([v,l])=>chip("data-rdrive",v,l,F.drive===v)).join("");
   $("#rseg3").innerHTML = [["camp","Mit Camp"],["lc","LC250 Serie ok"],["todo","Noch nicht gefahren"],["fav","Gemerkt"]].map(([k,l])=>chip("data-rtog",k,l,F[k])).join("");
   $("#rseg4").innerHTML = [["num","Nummer"],["late","Spätester Start"],["lvl","Nach Stufe"],["drive","Kürzeste Anfahrt"],["name","A–Z"]].map(([v,l])=>chip("data-rsort",v,l,F.sort===v)).join("");
+  $("#rreset").innerHTML = n ? resetBtn("r") : "";
 }
 function renderCampFilters(){
-  const n=(CF.acc.size<3?1:0)+(CF.drive?1:0)+(CF.nopermit?1:0)+(CF.fav?1:0)+(CF.sort!=="num"?1:0);
-  $("#cchips").innerHTML = [["0","Wüste"],["1","Berg und Wadi"]].map(([v,l])=>chip("data-cgrp",v,l,CF.grp===v)).join("") + chip("data-ctog","today",LDAY()===uaeToday()?"Heute erreichbar":"Morgen erreichbar",CF.today,ic("sun"),"sun") +
+  const n=(CF.grp!=="all"?1:0)+(CF.kind!=="all"?1:0)+(CF.today?1:0)+(CF.acc.size<3?1:0)+(CF.drive?1:0)+(CF.nopermit?1:0)+(CF.fav?1:0)+(CF.sort!=="num"?1:0);
+  $("#cchips").innerHTML = [["0","Wüste"],["1","Berg und Wadi"],["2","Strand"]].map(([v,l])=>chip("data-cgrp",v,l,CF.grp===v)).join("") + chip("data-ctog","today",LDAY()===uaeToday()?"Heute erreichbar":"Morgen erreichbar",CF.today,ic("sun"),"sun") +
     `<button class="chip" id="cfbtn" aria-expanded="${!$("#cmore").hidden}">${ic("filter")}Filter${n?` <em>${n}</em>`:""}</button>`;
-  $("#cseg2").innerHTML = [1,2,3].map(l=>chip("data-cacc",l,LV[l],CF.acc.has(l),sig(l,11))).join("");
+  $("#cseg1").innerHTML = [["all","Alle"],["spot","Camps (Punkt)"],["area","Areale (Fläche)"]].map(([v,l])=>chip("data-ckind",v,l,CF.kind===v)).join("");
+  $("#cseg2").innerHTML = [1,2,3].map(l=>chip("data-cacc",l,LV[l],CF.acc.has(l)&&CF.acc.size<3,sig(l,11))).join("");
   $("#cseg3").innerHTML = DRIVES.map(([v,l])=>chip("data-cdrive",v,l,CF.drive===v)).join("");
   $("#cseg4").innerHTML = chip("data-ctog","nopermit","Ohne Genehmigungspflicht",CF.nopermit)+chip("data-ctog","fav","Gemerkt",CF.fav);
   $("#cseg5").innerHTML = [["num","Nummer"],["late","Spätester Start"],["drive","Kürzeste Anfahrt"],["name","A–Z"]].map(([v,l])=>chip("data-csort",v,l,CF.sort===v)).join("");
+  $("#creset").innerHTML = n ? resetBtn("c") : "";
 }
 function renderRoutes(){
   $("#rsw").innerHTML=exSwitch("routes"); renderRouteFilters();
@@ -1255,7 +1352,7 @@ function renderRoutes(){
   const SL={num:"Sortiert nach Nummer",late:"Sortiert nach spätestem Start",lvl:"Sortiert nach Stufe",drive:"Sortiert nach Anfahrt",name:"Sortiert von A bis Z"};
   $("#rinfo").innerHTML=`<span>${SL[F.sort]}${LD!==uaeToday()?", Zeiten für morgen":""}</span><span>${rs.length} ${rs.length===1?"Strecke":"Strecken"}</span>`;
   let h="";
-  if(!rs.length) h=`<p class="empty">${F.today?`Heute passt keine Strecke mit diesen Filtern mehr ins Tageslicht. „${todayLabel()}“ ausschalten oder Filter lockern.`:F.q?`Keine Strecke zu „${esc(F.q)}“. <button class="ref" data-act="qmap" data-q="${esc(F.q)}">Auf der Karte suchen</button>`:"Keine Strecke passt zu diesen Filtern."}</p>`;
+  if(!rs.length) h=`<p class="empty">${F.today?`Heute passt keine Strecke mit diesen Filtern mehr ins Tageslicht. „${todayLabel()}“ ausschalten oder Filter lockern.`:F.q?`Keine Strecke zu „${esc(F.q)}“. <button class="ref" data-act="qmap" data-q="${esc(F.q)}">Auf der Karte suchen</button>`:"Keine Strecke passt zu diesen Filtern."}</p>${!F.q&&F0!==JSON.stringify({...F,lv:[...F.lv].sort()})?resetBtn("r"):""}`;
   else if(F.sort==="lvl"){ for(const l of [1,2,3]){ const g=rs.filter(x=>x[0].lvl===l); if(!g.length) continue;
       h+=`<div class="gh" style="margin-top:20px"><h2 style="display:flex;align-items:center;gap:8px">${sig(l,13)}${LV[l]}</h2><span>${g.length}</span></div>`+g.map(x=>routeRow(x[0])).join(""); } }
   else { const g=F.sort==="num"?rs:[...rs].sort(F.sort==="late"?byLate:F.sort==="drive"?(a,b)=>a[0].min-b[0].min||a[0].lvl-b[0].lvl:(a,b)=>a[0].name.localeCompare(b[0].name,"de")); h=g.map(x=>routeRow(x[0])).join(""); }
@@ -1268,11 +1365,21 @@ function renderCamps(){
   else if(CF.sort==="drive") cs.sort((a,b)=>a[0].min-b[0].min);
   else if(CF.sort==="name") cs.sort((a,b)=>a[0].name.localeCompare(b[0].name,"de"));
   const SLC={num:"Sortiert nach Nummer",late:"Sortiert nach spätestem Start",drive:"Sortiert nach Anfahrt",name:"Sortiert von A bis Z"};
-  $("#cinfo").innerHTML=`<span>${SLC[CF.sort]}${LD!==uaeToday()?", Zeiten für morgen":""}</span><span>${cs.length} Camps</span>`;
-  let h=cs.length?cs.map(x=>campRow(x[0])).join(""):`<p class="empty">${CF.q?`Kein Camp zu „${esc(CF.q)}“. <button class="ref" data-act="qmap" data-q="${esc(CF.q)}">Auf der Karte suchen</button>`:"Kein Camp passt zu diesen Filtern."}</p>`;
+  const na=cs.filter(x=>isArea(x[0])).length, nc=cs.length-na;
+  $("#cinfo").innerHTML=`<span>${SLC[CF.sort]}${LD!==uaeToday()?", Zeiten für morgen":""}</span><span>${[nc?`${nc} ${nc===1?"Camp":"Camps"}`:"",na?`${na} ${na===1?"Areal":"Areale"}`:""].filter(Boolean).join(" · ")||"0 Camps"}</span>`;
+  let h=cs.length?cs.map(x=>campRow(x[0])).join(""):`<p class="empty">${CF.q?`Kein Camp zu „${esc(CF.q)}“. <button class="ref" data-act="qmap" data-q="${esc(CF.q)}">Auf der Karte suchen</button>`:"Kein Camp passt zu diesen Filtern."}</p>${!CF.q&&CF0!==JSON.stringify({...CF,acc:[...CF.acc].sort()})?resetBtn("c"):""}`;
   h+=`<div class="two" style="margin-top:18px"><button class="btn s sm" data-act="cmap"${cs.length?"":" disabled"}>${ic("karte")}Auf Karte</button><button class="btn s sm" data-goto="info:i-rules">${ic("rules")}Regeln</button></div>
-    <p class="src">„Start bis“ = späteste Abfahrt in Dubai, um 45 Minuten vor Sonnenuntergang am Camp zu sein – Zeit zum Aufbauen im Hellen.</p>${SATSRC}`;
+    <p class="src">„Start bis“ = späteste Abfahrt in Dubai, um 45 Minuten vor Sonnenuntergang am Camp zu sein – Zeit zum Aufbauen im Hellen. Areale (A01–A22) sind Gebiete statt fester Plätze; die Zeit gilt bis zur Mitte des Gebiets.</p>${SATSRC}`;
   $("#clist").innerHTML=h; thumbs($("#clist")); }
+
+function renderHikes(){
+  $("#hsw").innerHTML=exSwitch("hikes");
+  const LD=LDAY(), hs=HK.map(h=>[h,lstate(h,LD)]);
+  $("#hinfo").innerHTML=`<span>Kurze Wanderungen an den Strecken${LD!==uaeToday()?", Zeiten für morgen":""}</span><span>${hs.length} ${hs.length===1?"Wanderung":"Wanderungen"}</span>`;
+  let h=hs.map(x=>hikeRow(x[0])).join("");
+  h+=`<div class="two" style="margin-top:18px"><button class="btn s sm" data-act="hmap">${ic("karte")}Auf Karte</button><button class="btn s sm" data-goto="info:i-hikes">${ic("infos")}Mehr in Infos</button></div>
+    <p class="src">„Start bis“ = späteste Abfahrt in Dubai, um die Wanderung im Hellen zu beenden.</p>${SATSRC}`;
+  $("#hlist").innerHTML=h; thumbs($("#hlist")); }
 
 /* ---------- detail: terrain header in today's light, sheet with light window ---------- */
 let detail=null;
@@ -1308,7 +1415,8 @@ function lightWindow(o){ const LD=LDAY(), td=uaeToday(), kind=kindOf(o), l=lates
     :`Anfahrt ${fmtDur(drive)} ab Dubai + ${kind==="h"?`${fmtDur(dur)} vor Ort (Annahme)`:`Dauer ${fmtDur(dur)} (obere Angabe im Atlas)`} + ${buf} min Puffer vor Sonnenuntergang (${fmtMin(ss)} am Start). Ohne Pannen und Bergungen.${early?` Du wärst um ${fmtMin(arr0)} am Start, vor Sonnenaufgang (${fmtMin(rise)}); gerechnet ab Sonnenaufgang.`:""}`;
   return `<div class="lw"><div class="hd"><b>${isT?"Lichtfenster heute":`Lichtfenster morgen, ab 07:00`}</b>${v}</div>${budget({now:dep,arr,done,ss,col,nowLab:isT?"jetzt":"Abfahrt"})}
     <div class="ls"><span>${lbl}${isT?"":" (morgen)"}</span><b>${fmtMin(l.t)}</b></div><div class="why">${why}</div></div>`; }
-function dhHTML(o){ const d=DEMOF(o.id); if(!d) return `<div class="dh" style="aspect-ratio:390/200"></div>`;
+function dhHTML(o){ if(isArea(o)&&C2.th.items[o.id]) return `<div class="dh dha" data-act="dmap" role="link" tabindex="0" aria-label="Auf der Karte zeigen">${thumbEl(o.id,"dhs")}<span class="dhc">Satellit: Sentinel-2 cloudless 2023 © EOX</span></div>`;
+  const d=DEMOF(o.id); if(!d) return `<div class="dh" style="aspect-ratio:390/200"></div>`;
   return `<div class="dh" data-act="dmap" role="link" aria-label="Auf der Karte zeigen"><canvas width="2" height="2" aria-hidden="true"></canvas><svg class="ov" viewBox="0 0 ${d.w} ${d.h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${headerOverlay(o,d)}</svg></div>`; }
 function wpRow(w,i,fill){ const hol="pcx".includes(w[3]);
   return `<div class="wp"><span class="plt${hol?" h":""}">${i+1}</span><div class="m"><b>${esc(w[0])}</b><span>${KIND[w[3]]}</span><button class="co" data-copy="${f6(w[1])}, ${f6(w[2])}" aria-label="Koordinaten kopieren">${f6(w[1])}, ${f6(w[2])}</button></div>
@@ -1319,7 +1427,7 @@ function routeDetail(r){
   const st=r.wp[0], L=legs(r), lc=r.lc==="ok"?["ok","Geeignet"]:["wa",r.cat==="sand"?"Mit Erfahrung, AT-Reifen empfohlen":"Mit Erfahrung und Spotter"], one=r.wp.length===1;
   let h=dbarHTML(r.id,`${r.id} ${short(r.name)}`)+dhHTML(r);
   h+=`<div class="sheet"><div class="wrap"><div class="dk">${r.id}<span class="lvp l${r.lvl}">${sig(r.lvl,9)}${LV[r.lvl]}</span><span class="lvp lc">${catName(r)}</span>${isDone(r.id)?`<span class="lvp lc">${ic("check",' style="width:12px;height:12px;stroke-width:2.2"')}gefahren</span>`:""}</div>
-    <div class="dt"><h1>${esc(short(r.name))}</h1>${AR(r.id)?`<span class="ar">${esc(AR(r.id))}</span>`:""}</div><div class="dsub">${esc(r.region)}</div>
+    <div class="dt"><h1>${esc(short(r.name))}</h1>${AR(r.id)?`<span class="ar" lang="ar">${esc(AR(r.id))}</span>`:""}</div><div class="dsub">${esc(r.region)}</div>
     ${lightWindow(r)}
     <div class="facts3"><div><b>${esc(r.drive)}</b><span>Anfahrt, ${r.km} km</span></div><div><b>${esc(durShort(r.dur))}</b><span>Dauer</span></div><div><b>${elev(r.id)||esc(r.len)}</b><span>${elev(r.id)?"Höhe an den Wegpunkten":"Strecke"}</span></div></div>
     ${profile(r.id)?`<div class="prof">${profile(r.id)}</div>`:""}
@@ -1338,28 +1446,29 @@ function routeDetail(r){
   h+=markBtns(r.id,"Gefahren");
   h+=`<p class="src">Quelle: ${r.src.map(esc).join(" · ")} · Datenqualität ${r.q} · Anfahrt geschätzt (${r.km} km Straße) · Gelände: AWS Terrain Tiles, im Licht von jetzt.</p></div></div>`;
   return h; }
-function campDetail(c){
+function campDetail(c){ const ar=c.area, rEmi=[...new Set(c.route_ids.map(id=>RID[id]).filter(r=>r.emi!==c.emi).map(r=>`${r.id} beginnt in ${r.emi}`))];
   let h=dbarHTML(c.id,`${c.id} ${c.name}`)+dhHTML(c);
-  h+=`<div class="sheet"><div class="wrap"><div class="dk">${c.id}<span class="lvp lc">${ic("tent",' style="width:12px;height:12px;stroke-width:2"')}Camp</span><span class="lvp l${c.access}">${sig(c.access,9)}Zufahrt ${LV[c.access]}</span></div>
-    <div class="dt"><h1>${esc(c.name)}</h1>${AR(c.id)?`<span class="ar">${esc(AR(c.id))}</span>`:""}</div><div class="dsub">${esc(c.type)} · ${esc(c.region)}</div>
+  h+=`<div class="sheet"><div class="wrap"><div class="dk">${c.id}<span class="lvp lc${ar?" la":""}">${ic(ar?"area":"tent",' style="width:12px;height:12px;stroke-width:2"')}${ar?"Camp-Areal":"Camp"}</span><span class="lvp l${c.access}">${sig(c.access,9)}Zufahrt ${LV[c.access]}</span></div>
+    <div class="dt"><h1>${esc(c.name)}</h1>${AR(c.id)?`<span class="ar" lang="ar">${esc(AR(c.id))}</span>`:""}</div><div class="dsub">${esc(c.type)} · ${esc(c.region)}</div>
     ${lightWindow(c)}
     <div class="facts3"><div><b>${esc(c.drive)}</b><span>Anfahrt, ${c.km} km</span></div><div><b class="${LGC(c.legal[0])}" style="font-size:16px;white-space:normal">${LEGAL[c.legal[0]]}</b><span>Rechtslage</span></div><div><b>${elev(c.id)||"–"}</b><span>Höhe</span></div></div>
     <div class="cta">${ext(gNav(c.lat,c.lng),"btn p",ic("nav")+"Navigation starten")}<button class="btn s" data-fav="${c.id}" aria-pressed="${isFav(c.id)}" aria-label="${isFav(c.id)?"Aus Merkliste entfernen":"Merken"}">${ic("mark")}</button></div>
     <p class="lead">${esc(c.txt)}</p><div>${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`;
+  if(ar) h+=`<div class="abox">${ic("area")}<div><b>Gebiet statt fester Platz</b><span>Rund ${String(ar.r).replace(".",",")} km um die Mitte – im Gebiet einen geeigneten, ebenen Platz suchen, abseits von Pisten, Farmen und Wasserlinie.${ar.est?" Die Mitte ist geschätzt.":""} ${esc(ar.hint)}.</span></div></div>`;
   if(c.flood) h+=`<div class="alert"><b>Wadi-Lage:</b> bei Regenprognose nicht hier campen – Sturzflutgefahr.</div>`;
   h+=`<div class="two"><button class="btn s sm" data-act="dmap">${ic("karte")}Auf Karte</button><button class="btn s sm" data-plan="c:${c.id}">${ic("cal")}Tour planen</button></div>`+photosHTML(c);
-  h+=`<div class="sec"><h2>Koordinaten</h2><div class="wp"><span class="plt">${ic("tent",' style="width:16px;height:16px;stroke-width:2"')}</span><div class="m"><b>${esc(c.name)}</b><button class="co" data-copy="${f6(c.lat)}, ${f6(c.lng)}">${f6(c.lat)}, ${f6(c.lng)}</button></div>${ext(gNav(c.lat,c.lng),"ib p",ic("nav"),"Navigation zum Camp")}${ext(gPin(c.lat,c.lng),"ib",ic("pin"),"Camp in Google Maps zeigen")}</div></div>`;
-  h+=`<div class="sec"><h2>Fakten</h2><dl class="facts"><div><dt>Rechtslage (${esc(c.emi)})</dt><dd class="${LGC(c.legal[0])}">${esc(c.legal[1])}</dd></div><div><dt>Zufahrt</dt><dd>${LV[c.access]} (${LVF[c.access]})</dd></div><div><dt>Platz</dt><dd>${esc(c.cap)}</dd></div><div><dt>Region</dt><dd>${esc(c.region)}</dd></div></dl></div>`;
+  h+=`<div class="sec"><h2>${ar?"Mitte des Gebiets":"Koordinaten"}</h2><div class="wp"><span class="plt">${ic(ar?"area":"tent",' style="width:16px;height:16px;stroke-width:2"')}</span><div class="m"><b>${esc(c.name)}</b><button class="co" data-copy="${f6(c.lat)}, ${f6(c.lng)}">${f6(c.lat)}, ${f6(c.lng)}</button></div>${ext(gNav(c.lat,c.lng),"ib p",ic("nav"),"Navigation zum Camp")}${ext(gPin(c.lat,c.lng),"ib",ic("pin"),"Camp in Google Maps zeigen")}</div></div>`;
+  h+=`<div class="sec"><h2>Fakten</h2><dl class="facts"><div><dt>Rechtslage (${esc(c.emi)})</dt><dd class="${LGC(c.legal[0])}">${esc(c.legal[1])}</dd></div>${c.emi2?`<div><dt>Grenznähe</dt><dd class="wa">Weniger als 1 km bis ${esc(c.emi2)} – dort gilt eine andere Regel. Lage genau prüfen.</dd></div>`:""}${rEmi.length?`<div><dt>Emirat</dt><dd>${esc(rEmi.join(", "))}; für ${ar?"das Areal":"das Camp"} gilt die Regel von ${esc(c.emi)}.</dd></div>`:""}<div><dt>Zufahrt</dt><dd>${LV[c.access]} (${LVF[c.access]})</dd></div><div><dt>${ar?"Fläche":"Platz"}</dt><dd>${ar?`rund ${String(ar.r).replace(".",",")} km um die Mitte`:esc(c.cap)}</dd></div><div><dt>Region</dt><dd>${esc(c.region)}</dd></div></dl></div>`;
   const rs=c.route_ids.map(id=>RID[id]);
-  if(rs.length) h+=`<div class="sec"><h2>Strecken zum Camp</h2>${rs.map(r=>routeRow(r)).join("")}</div>`;
+  if(rs.length) h+=`<div class="sec"><h2>${ar?"Strecken im und am Gebiet":"Strecken zum Camp"}</h2>${rs.map(r=>routeRow(r)).join("")}</div>`;
   h+=markBtns(c.id,"Übernachtet");
-  h+=`<p class="src">Quelle: ${esc(c.src)} · Datenqualität ${c.q}</p></div></div>`;
+  h+=`<p class="src">Quelle: ${esc(c.src)} · Datenqualität ${c.q}${ar?" · Satellitenbild: Sentinel-2 cloudless 2023 © EOX (CC BY-NC-SA 4.0)":""}</p></div></div>`;
   return h; }
 function hikeDetail(hk){
   const st=hk.wp[0], end=hk.wp.filter(w=>"swe".includes(w[3])).pop()||st;
   let h=dbarHTML(hk.id,`${hk.id} ${hk.name}`)+dhHTML(hk);
   h+=`<div class="sheet"><div class="wrap"><div class="dk">${hk.id}<span class="lvp lc">${ic("walk",' style="width:12px;height:12px;stroke-width:2"')}Wanderung</span></div>
-    <div class="dt"><h1>${esc(hk.name)}</h1>${AR(hk.id)?`<span class="ar">${esc(AR(hk.id))}</span>`:""}</div><div class="dsub">${esc(hk.region)}</div>
+    <div class="dt"><h1>${esc(hk.name)}</h1>${AR(hk.id)?`<span class="ar" lang="ar">${esc(AR(hk.id))}</span>`:""}</div><div class="dsub">${esc(hk.region)}</div>
     ${lightWindow(hk)}
     <div class="facts3"><div><b>${esc(hk.drive)}</b><span>Anfahrt, ${hk.km} km</span></div><div><b style="font-size:16px;white-space:normal">${esc(hk.len)}</b><span>Länge</span></div><div><b>${elev(hk.id)||"–"}</b><span>Höhe</span></div></div>
     <div class="cta">${ext(gNav(st[1],st[2]),"btn p",ic("nav")+"Zum Start navigieren")}<button class="btn s" data-fav="${hk.id}" aria-pressed="${isFav(hk.id)}" aria-label="Merken">${ic("mark")}</button></div>
@@ -1381,7 +1490,7 @@ function renderDetail(){ if(!detail) return; const v=$("#v-detail"), o=OBJ(detai
 function dbarSolid(){ const b=$("#dbar"); if(!b||view!=="detail") return; const dh=$("#v-detail .dh"), lim=(dh?dh.offsetHeight:200)-70; b.classList.toggle("solid",scrollY>lim); }
 addEventListener("scroll",()=>{ if(view==="detail") dbarSolid(); },{passive:true});
 async function shareObj(o){ const k=kindOf(o), [lat,lng]=ctrOf(o), title=`${o.id} ${short(o.name)}`;
-  const text=[title, k==="r"?`${catName(o)} · ${LV[o.lvl]} · ${o.dur} · Anfahrt ${o.drive}`:k==="c"?`Camp · ${o.type} · Anfahrt ${o.drive}`:`Wanderung · ${o.len}`, `Start: ${gPin(lat,lng)}`].join("\n");
+  const text=[title, k==="r"?`${catName(o)} · ${LV[o.lvl]} · ${o.dur} · Anfahrt ${o.drive}`:k==="c"?`${o.area?"Camp-Areal":"Camp"} · ${o.type} · Anfahrt ${o.drive}`:`Wanderung · ${o.len}`, `Start: ${gPin(lat,lng)}`].join("\n");
   if(navigator.share){ try{ await navigator.share({title,text}); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
   copy(text); }
 
@@ -1409,8 +1518,8 @@ function campOpts(rid,sel){ const r=RID[rid], o=(c,pre="",post="")=>`<option val
   if(r){ // with a route: every camp, nearest first – drive time from the end of the route (as in the timeline), then km
     const tc=(C2.tc||{})[r.id]||{}, e=rEnd(r), est=c=>{ if(tc[c.id]) return tc[c.id]; const d=hav(e[0],e[1],c.lat,c.lng); return [Math.max(5,Math.ceil(d*1.4/50*12)*5),Math.round(d*1.4)]; };
     const list=C.map(c=>[c,est(c)]).sort((a,b)=>a[1][0]-b[1][0]||a[1][1]-b[1][1]);
-    return `<optgroup label="Nächste zuerst – Fahrzeit ab Ende ${r.id}">${list.map(([c,t])=>o(c,`${fmtDur(t[0])}, ${t[1]} km · `,r.camps.includes(c.id)?" · an der Strecke":"")).join("")}</optgroup>`; }
-  let h=""; for(const [g,t] of [[0,"Wüste"],[1,"Berg und Wadi"]]) h+=`<optgroup label="${t}">${C.filter(c=>c.grp===g).map(c=>o(c)).join("")}</optgroup>`; return h; }
+    return `<optgroup label="Nächste zuerst – Fahrzeit ab Ende ${r.id}">${list.map(([c,t])=>o(c,`${fmtDur(t[0])}, ${t[1]} km · `,r.camps.includes(c.id)?" · an der Strecke":c.area?" · Areal":"")).join("")}</optgroup>`; }
+  let h=""; for(const [g,t] of [[0,"Wüste"],[1,"Berg und Wadi"],[2,"Strand"]]) h+=`<optgroup label="${t}">${C.filter(c=>c.grp===g).map(c=>o(c,"",c.area?" · Areal":"")).join("")}</optgroup>`; return h; }
 function renderPlanForm(){ const w=$("#pformw"); if(!w) return;
   w.innerHTML=`<div class="gh" id="p-form" style="margin-top:22px"><h2>${PF.edit?"Tour bearbeiten":"Tour planen"}</h2></div><div class="card pform">
     <div class="frow"><label>Datum<input type="date" id="pf-d" value="${esc(PF.d)}"></label><label>Abfahrt Dubai<input type="time" id="pf-t" step="60" value="${esc(PF.t)}"></label></div>
@@ -1445,8 +1554,8 @@ function renderPlanOut(){ const box=$("#pout"); if(!box) return; const x=tripCal
   if(x.multi) v=vchip("in","Mehrtägige Tour – Licht gilt für den Starttag","clock");
   else if(x.margin>=0) v=vchip("ok",`${x.c?"Camp erreicht":"Strecke fertig"} ${fmtHM(x.margin+x.buf)} vor Sonnenuntergang`,"check");
   else v=vchip("no",`${fmtHM(-x.margin)} zu spät – spätestens ${fmtMin(x.latest)} losfahren`,"sunset");
-  let h=(x.c?photosMini(x.c,`Camp ${x.c.id} – Fotos aus der Umgebung`):"")+(x.r?photosMini(x.r,`Strecke ${x.r.id}`):"")+`<div class="pday">${esc(fmtDay(PF.d,{weekday:"long",day:"numeric",month:"long"}))}</div><div class="psub">${x.r?`${x.r.id} ${esc(short(x.r.name))}`:""}${x.r&&x.c?", danach ":""}${x.c?`Camp ${x.c.id}`:""}</div><div style="margin-top:9px">${v}</div>
-    <ol class="tl">${tl}</ol>
+  let h=(x.c?photosMini(x.c,`Camp ${x.c.id} – Fotos aus der Umgebung`):"")+(x.r?photosMini(x.r,`Strecke ${x.r.id}`):"")+`<div class="pday">${esc(fmtDay(PF.d,{weekday:"long",day:"numeric",month:"long"}))}</div><div class="psub">${x.r?`${x.r.id} ${esc(short(x.r.name))}`:""}${x.r&&x.c?", danach ":""}${x.c?`Camp ${x.c.id}`:""}</div><div style="margin-top:9px">${v}</div>${PF.d<uaeToday()?`<div style="margin-top:6px">${vchip("wa","Das Datum liegt in der Vergangenheit","cal")}</div>`:""}
+    <ol class="tl">${tl}</ol>${x.r&&x.r.warn.length?`<div class="alert"><b>Achtung auf ${x.r.id}</b><ul class="pl">${x.r.warn.map(w=>`<li>${refs(w)}</li>`).join("")}</ul></div>`:""}
     <p class="small mute" style="margin:10px 0 0">${x.multi?"":`Spätester Start für Tageslicht: <b class="cnd" style="color:var(--ink);font-weight:600">${fmtMin(x.latest)}</b> (${x.r&&x.c?`inkl. ${fmtDur(x.toCamp)} Fahrt zum Camp, `:""}mit ${x.buf} min Puffer für ${x.c?"den Camp-Aufbau":"den Rückweg zum Asphalt"}).`}</p>`;
   h+=`<div class="card"><div class="lm">${moonSVG(x.mo.phase,x.mo.frac)}<div><b style="font-weight:600">${moonName(x.mo.phase)} · ${Math.round(x.mo.frac*100)} %</b><div class="small ${sky[0]}">${sky[1]}</div></div></div>
     <div style="margin-top:12px">${vchip(sea[0],sea[1],sea[0]==="ok"?"check":"sun")}</div></div>`;
@@ -1471,7 +1580,7 @@ function renderPlanLists(){ const box=$("#plists"); if(!box) return; const td=ua
   if(past.length) h+=`<div class="gh"><h2>Vergangene Touren</h2><span>${past.length}</span></div>`+past.slice(0,6).map(t=>tripCard(t,true)).join("");
   box.innerHTML=h; }
 function renderPlan(soft){
-  $("#ptabs").innerHTML=[["trips","Touren"],["fav","Merkliste"],["log","Logbuch"]].map(([k,l])=>`<button role="tab" data-pt="${k}" aria-current="${PT===k}">${l}</button>`).join("");
+  $("#ptabs").innerHTML=[["trips","Touren"],["fav","Merkliste"],["log","Logbuch"]].map(([k,l])=>`<button role="tab" data-pt="${k}" aria-selected="${PT===k}">${l}</button>`).join("");
   if(PT==="trips"){ if(!soft||!$("#pf-d")){ $("#pbody").innerHTML='<div id="pformw"></div><div id="pout"></div><div id="plists"></div>'; renderPlanForm(); } renderPlanOut(); renderPlanLists(); }
   else $("#pbody").innerHTML=PT==="fav"?favHTML():logHTML();
   thumbs($("#pbody")); }
@@ -1493,9 +1602,20 @@ const refs = t => esc(t).replace(/\b([SRCH]\d{2})\b/g,(m,id)=>RID[id]||CID[id]||
 const CHEAT="https://claude.ai/artifact/LQgWniZ9xZdBm5PyLxufep";
 const cheatLink=(cls,inner)=>PWA?`<button class="${cls}" data-act="cheat">${inner}</button>`:`<a class="${cls}" href="${CHEAT}" target="_blank" rel="noopener">${inner}</a>`;
 const phTotal = () => new Set(Object.values(C2.ph||{}).flat().map(p=>p[0])).size;
+const SOS=[["999","Polizei"],["998","Rettungsdienst"],["997","Feuerwehr"],["996","Küstenwache"],["995","Suche und Rettung"]];
+const telA = (n,l,cls="sosb") => `<a class="${cls}" href="tel:${n}" target="_blank" rel="noopener" aria-label="${l} anrufen: ${n}"><b>${n}</b><span>${l}</span></a>`;
+function sosCard(){ return `<div class="card sos"><div class="sosg">${SOS.map(([n,l])=>telA(n,l)).join("")}${telA("9999","Notruf Oman","sosb om")}</div>
+  ${PWA&&navigator.geolocation?`<button class="btn s full sm" data-act="mypos">${ic("pin")}Meine Position kopieren (für den Notruf)</button>`:""}
+  <p class="small mute" style="margin:10px 0 0">Antippen ruft an. Durchgeben: wer, wo (Koordinaten oder Wegpunkt aus der App), was passiert ist, wie viele Verletzte. Im Gelände oft kein Netz – Satelliten-Notruf (iPhone ab 14, PLB) mitnehmen.</p></div>`; }
+function omanCard(){ const L=(A.oman||[]).filter(r=>r[0]!=="Quellen"), q=(A.oman||[]).find(r=>r[0]==="Quellen");
+  return `<div class="card small">${L.map(([t,x])=>`<div class="rule"><b>${esc(t)}</b>${esc(x)}</div>`).join("")}
+  <div class="rule"><b>In der App</b>Strecken und Camps gibt es bisher nur in den VAE; die Karte endet östlich der Grenze. Notruf im Oman: <a href="tel:9999" target="_blank" rel="noopener">9999</a>.</div>
+  ${q?`<p class="src" style="margin:8px 0 0">${esc(q[1])}</p>`:""}</div>`; }
+const INFOJ=[["i-sos","Notruf"],["i-oman","Grenze & Oman"],["i-rules","Regeln"],["i-closed","Gesperrt"],["i-hikes","Wanderungen"],["i-pack","Packliste"],["i-legend","Legende"],["i-src","Quellen"]];
 function renderInfo(){
   const loc=sunLoc(), sl=lightAt(loc.lat,loc.lng), MN={day:"Tag",golden:"Goldene Stunde",blue:"Blaue Stunde",night:"Nacht"};
-  let h=`<div class="ph"><h1>Infos</h1></div>`;
+  let h=`<div class="ph"><h1>Infos</h1></div><nav class="chips ij" aria-label="Abschnitte">${INFOJ.filter(([id])=>id!=="i-hikes"||HK.length).filter(([id])=>id!=="i-pack"||A.checklist).map(([id,l])=>`<button class="chip" data-goto="info:${id}">${l}</button>`).join("")}</nav>`;
+  h+=`<h2 id="i-sos">Notruf</h2>${sosCard()}`;
   h+=cheatLink("cheat",`${ic("sheet")}<span style="flex:1"><b>LC250 Wüsten-Cheat-Sheet</b><small>${PWA?"Spickzettel fürs Gelände, auch offline":"Spickzettel fürs Gelände, öffnet in Claude"}</small></span>${ic("chev")}`);
   h+=`<h2 id="i-look">Erscheinungsbild</h2><div class="card"><div class="seg2" style="margin-top:0" role="group" aria-label="Erscheinungsbild">${[["light","Hell"],["dark","Dunkel"],["auto","Sonnenstand"]].map(([k,l])=>`<button data-look="${k}" aria-pressed="${LOOK===k}">${l}</button>`).join("")}</div>
     <p class="small mute" style="margin:10px 0 0">${LOOK==="auto"?`Gerade: ${MN[sl.mode]}, Sonne ${deg(sl.alt)} über dem Horizont, gerechnet für ${loc.src==="GPS"?"deinen Standort":"Dubai"}. Die App wechselt selbst: Tag über 6°, goldene Stunde bis −4°, blaue Stunde bis −8°, danach Nacht.`:"Hell ist der Standard, auch abends. „Sonnenstand“ färbt App und Geländebilder nach der echten Sonne – abends also dunkel."}</p></div>`;
@@ -1510,32 +1630,33 @@ function renderInfo(){
     <div class="rule"><b>Navigation</b>Startet Google Maps mit Routenführung ab deinem Standort zum Startpunkt bzw. Camp.</div>
     <div class="rule"><b>Strecke in Google Maps</b>Legt die Wegpunkte als Route an (Start, Ziel, höchstens drei Zwischenstopps – mehr erlaubt die Google-Maps-App über Links nicht). Längere Strecken sind deshalb in Teile aufgeteilt.</div>
     <div class="rule"><b>Wichtig im Gelände</b>Google routet nur über Straßen und Pisten, die es kennt. Im Sand den Wegpunkten folgen – ideal mit GPX in OsmAnd, Gaia oder Wikiloc (Offline-Karten laden).</div>
-    <div class="rule"><b>Alle Punkte dauerhaft in Google Maps</b>Die KML-Datei aus dem Chat in Google My Maps importieren (mymaps.google.com › Neue Karte › Importieren). Die Karte erscheint dann in Google Maps unter Gespeichert › Karten.</div></div>`;
+    <div class="rule"><b>Alle Punkte dauerhaft in Google Maps</b>Die KML-Datei des Atlas (aus dem Chat mit Claude) in Google My Maps importieren (mymaps.google.com › Neue Karte › Importieren). Die Karte erscheint dann in Google Maps unter Gespeichert › Karten.</div></div>`;
+  h+=`<h2 id="i-oman">Grenze und Oman</h2>${omanCard()}`;
   h+=`<h2 id="i-rules">Regeln und Strafen</h2><p class="small mute" style="margin:0 0 4px">Stand Nov. 2026 – im Zweifel vorab bei Gemeinde oder Polizei fragen.</p><div class="card">${A.rules.map(r=>`<div class="rule"><b>${esc(r[0])}</b>${esc(r[1])}</div>`).join("")}</div>`;
-  h+=`<h2>Gesperrt oder nur geführt</h2><div class="card">${A.closed.map(x=>`<div class="rule"><b class="no">${esc(x.name)}</b>${esc(x.why)}${x.wp.map(w=>`<div class="small mute">${esc(w[0])}: <button class="co" data-copy="${f6(w[1])}, ${f6(w[2])}">${f6(w[1])}, ${f6(w[2])}</button></div>`).join("")}</div>`).join("")}</div>`;
+  h+=`<h2 id="i-closed">Gesperrt oder nur geführt</h2><div class="card">${A.closed.map(x=>`<div class="rule"><b class="no">${esc(x.name)}</b>${esc(x.why)}${x.wp.map(w=>`<div class="small mute">${esc(w[0])}: <button class="co" data-copy="${f6(w[1])}, ${f6(w[2])}">${f6(w[1])}, ${f6(w[2])}</button></div>`).join("")}</div>`).join("")}</div>`;
   h+=`<h2>Offroad-Parks und Hotspots</h2>${A.parks.map(p=>`<div class="card"><div class="small mute">${esc(p.typ)}</div><h3 style="margin-top:2px;font-size:17px">${esc(p.name)}</h3><div class="small mute">${esc(p.where)} · ${esc(p.t)}</div><p style="margin:8px 0">${esc(p.what)}</p><p style="margin:0 0 6px"><b style="font-weight:600">LC250:</b> ${refs(p.lc)}</p><p class="small mute" style="margin:0 0 10px">${refs(p.note)}</p>${ext("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.maps),"btn s full sm",ic("pin")+"In Google Maps suchen")}</div>`).join("")}`;
   h+=`<h2>Weitere Gebiete ohne geprüfte Wegpunkte</h2><div class="card">${A.nocoord.map(n=>`<div class="rule"><b>${esc(n[0])}</b>${esc(n[1])}</div>`).join("")}</div>`;
   if(A.checklist) h+=`<h2 id="i-pack">Packliste</h2><p class="small mute" style="margin:0 0 4px">Nach der Checkliste im Buch (S. 59).</p><div class="card small">${A.checklist.map(([t,xs])=>`<div class="rule"><b>${esc(t)}</b>${xs.map(esc).join(" · ")}</div>`).join("")}</div>`;
-  if(A.wildlife) h+=`<h2>Wildtiere und Erste Hilfe</h2><p class="small mute" style="margin:0 0 4px">Nach Buch S. 60. Notruf: Polizei 999 · Rettung 998.</p><div class="card small">${A.wildlife.map(([t,x])=>`<div class="rule"><b>${esc(t)}</b>${esc(x)}</div>`).join("")}</div>`;
+  if(A.wildlife) h+=`<h2>Wildtiere und Erste Hilfe</h2><p class="small mute" style="margin:0 0 4px">Nach Buch S. 60. Notruf: <a href="tel:999" target="_blank" rel="noopener">Polizei 999</a> · <a href="tel:998" target="_blank" rel="noopener">Rettung 998</a>.</p><div class="card small">${A.wildlife.map(([t,x])=>`<div class="rule"><b>${esc(t)}</b>${esc(x)}</div>`).join("")}</div>`;
   h+=`<h2 id="i-legend">Legende</h2><div class="card small">
     ${[1,2,3].map(l=>`<div class="rule"><b style="display:flex;align-items:center;gap:8px">${sig(l,13)}${LV[l]} <span class="mute" style="font-weight:400">· Stufe ${l}, ${LVF[l]}</span></b>${["Jedes 4x4/SUV mit reduziertem Luftdruck; kaum Bergungsrisiko.","Echte Dünen bzw. Geröll; Bergeausrüstung und zweites Fahrzeug empfohlen.","Steile Slipfaces, Stufen und Felsrampen; nur mit Erfahrung, Konvoi und Spotter."][l-1]}</div>`).join("")}
     <div class="rule"><b>Spätester Start</b>Uhrzeit, bis zu der du in Dubai losfahren musst: Sonnenuntergang am Start minus Anfahrt, Dauer (obere Angabe im Atlas) und Puffer (30 min Tagestour, 45 min mit Camp). Eine Faustregel ohne Pannen und Bergungen. Abendrot heißt: weniger als eine Stunde Zeit oder zu spät.</div>
     <div class="rule"><b>Geländebilder</b>Aus Höhendaten (AWS Terrain Tiles, rund 30 m Raster), im Gerät beleuchtet: Licht von Nordwesten, mit „Sonnenstand“ nach der echten Sonne bzw. dem Mond. Höhen leicht überhöht, enge Wadis und kleine Dünen werden geglättet.</div>
-    <div class="rule"><b>Karte</b>Durchgezogene Linie = Sand, gestrichelt = Fels/Wadi, Kennung am Streckenstart, Zelt = Camp, H = Wanderung. Anfahrt geschätzt ab Dubai-Zentrum.</div>
+    <div class="rule"><b>Karte</b>Durchgezogene Linie = Sand, gestrichelt = Fels/Wadi, Kennung am Streckenstart, Zelt = Camp, orange Fläche = Camp-Areal (A01–A22, ein Gebiet statt eines festen Platzes), H = Wanderung. Anfahrt geschätzt ab Dubai-Zentrum.</div>
     <div class="rule"><b>Grundkarte</b>Straßen weiß, Autobahnen breiter · Piste/Track braun gestrichelt (ab Zoomstufe 9,5) · rot schraffiert = Militärgebiet (Sperrzone) · grün gestrichelt = Schutzgebiet · Zapfsäule = Tankstelle (ab Zoom 11). Relief im Schweizer Stil mit Licht von Nordwesten, im Hajar Höhenlinien alle 100 m (alle 500 m kräftiger, mit Höhe). Straßen und Gebiete aus OpenStreetMap/Overture (Stand Nov. 2026): Pisten können fehlen oder gesperrt sein, vor Ort gelten Schilder.</div>
     <div class="rule"><b>Arabische Namen</b>Aus OpenStreetMap/Overture, nur wo ein Ort aus dem Namen im Umkreis von 8 km liegt oder der Name gut bekannt ist.</div>
     <div class="rule"><b>Datenqualität</b>A = offiziell/aktuell (2024–2026) · B = Buch (Nov. 2025) oder aktueller Bericht · C = ältere Einzelquelle, vor Ort prüfen.</div></div>`;
-  h+=`<h2>Quellen</h2><div class="card small"><ul class="srcl">${A.sources.map(s=>`<li>${/^https:\/\//.test(s[1])?`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}</li>`).join("")}</ul></div>
+  h+=`<h2 id="i-src">Quellen</h2><div class="card small"><ul class="srcl">${A.sources.map(s=>`<li>${/^https:\/\//.test(s[1])?`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`:esc(s[0])}</li>`).join("")}</ul></div>
   ${PWA?`<div class="card small"><b style="font-weight:600">Offline-App</b><p style="margin:6px 0 10px">Läuft ohne Netz vom Home-Bildschirm. Updates lädt sie automatisch, sobald sie mit Internet geöffnet wird.</p><button class="btn s full sm" data-act="lock">Auf diesem Gerät sperren</button>${phTotal()?`<p style="margin:14px 0 10px">Fotos vor Ort lädt die App erst beim Ansehen. Für unterwegs ohne Netz ${phTotal()===1?"das Foto":`alle ${phTotal()} Fotos`} vorab speichern:</p><button class="btn s full sm" data-act="phoff">${ic("cam")}Fotos offline speichern</button>`:""}${C2.sat?`<p style="margin:14px 0 10px">Die Satellitenkarte lädt nur die Ausschnitte, die du ansiehst. Für Touren ohne Netz alles vorab speichern (rund ${C2.satmb||21} MB):</p><button class="btn s full sm" data-act="satoff">Satellitenkarte offline speichern</button>`:""}</div>`:""}
   <p class="src">Grundkarte: © OpenStreetMap-Mitwirkende (ODbL), über Overture Maps Foundation (Release 2026-11-18) · Relief und Geländebilder: AWS Terrain Tiles (SRTM u. a.) · Vorschaubilder und Satellitenkarte: Sentinel-2 cloudless 2023 © EOX IT Services GmbH, enthält modifizierte Copernicus-Sentinel-Daten 2023 (CC BY-NC-SA 4.0; zugeschnitten bzw. neu kodiert, Strecken eingezeichnet) · Fotos vor Ort: Wikimedia Commons, freie Lizenzen; Urheber und Lizenz stehen beim jeweiligen Foto (verkleinert) · Kartenbibliothek MapLibre GL JS 5.24.1 · Schrift IBM Plex (SIL Open Font License).</p>
-  <p class="src">Daten identisch mit Atlas-PDF, GPX und KML · Stand Dezember 2026 · ${R.length} Strecken, ${C.length} Camps, ${R.reduce((s,r)=>s+r.wp.length,0)} Wegpunkte.</p>`;
+  <p class="src">Daten identisch mit Atlas-PDF, GPX und KML · Stand Dezember 2026 · ${R.length} Strecken, ${NC} Camps, ${NA} Camp-Areale, ${R.reduce((s,r)=>s+r.wp.length,0)} Wegpunkte. Areale aus Presse- und Tourismusquellen (Stand Dezember 2026), nicht Teil von PDF, GPX und KML.</p>`;
   $("#infow").innerHTML=h; thumbs($("#infow"));
 }
 
 /* ---------- views ---------- */
 let tab="home", view="home"; const scrolls={};
-const VIEWS=["home","routes","map","camps","plan","info","detail"];
-const navOf = v => v==="routes"||v==="camps" ? "explore" : v;
+const VIEWS=["home","routes","map","camps","hikes","plan","info","detail"];
+const navOf = v => v==="routes"||v==="camps"||v==="hikes" ? "explore" : v;
 function showView(v){
   if(view!=="map"&&view!=="detail") scrolls[view]=scrollY;
   view=v; for(const k of VIEWS) $("#v-"+k).hidden = k!==v; if(v!=="map"&&meWatch!==null) meStop();
@@ -1552,21 +1673,22 @@ function scrollTopAnim(){ cancelAnimationFrame(scrollAnim); const y0=scrollY; if
   scrollAnim=requestAnimationFrame(step); }
 for(const ev of ["touchstart","wheel"]) addEventListener(ev,()=>cancelAnimationFrame(scrollAnim),{passive:true});
 let mapRet=null;   // map view to return to after a camp, route or hike opened from the map
-function goTab(t,sm="top"){ mapRet=null; if(t==="explore") t=EX; if(t==="routes"||t==="camps") EX=t; tab=t; detail=null; renderTab(t); showView(t); if(t==="map") mapShown(); else if(sm==="top") scrollTopAnim(); }
-function renderTab(t){ if(t==="home") renderHome(); else if(t==="routes") renderRoutes(); else if(t==="camps") renderCamps(); else if(t==="plan") renderPlan(); else if(t==="info") renderInfo(); else if(t==="map") draw(); }
+function goTab(t,sm="top"){ mapRet=null; if(t==="explore") t=EX; if(t!=="home"&&tab==="home"&&view!=="detail") navPush("t"); if(t==="routes"||t==="camps"||t==="hikes") EX=t; tab=t; detail=null; renderTab(t); showView(t); if(t==="map") mapShown(); else if(sm==="top") scrollTopAnim(); }
+function renderTab(t){ if(t==="home") renderHome(); else if(t==="routes") renderRoutes(); else if(t==="camps") renderCamps(); else if(t==="hikes") renderHikes(); else if(t==="plan") renderPlan(); else if(t==="info") renderInfo(); else if(t==="map") draw(); }
 let stack=[];
 function mapCam(){ if(mapMode==="gl"&&GLM) return {c:GLM.getCenter(),z:GLM.getZoom(),b:GLM.getBearing(),p:GLM.getPitch()}; if(mapMode==="svg") return {vb:{...vb}}; return null; }
 function mapCamSet(k,ease){ if(!k) return;
   if(k.vb&&mapMode==="svg"){ if(ease) tween(k.vb); else { vb={...k.vb}; setVB(); } }
   else if(k.c&&mapMode==="gl"&&GLM){ const o={center:k.c,zoom:k.z,bearing:k.b,pitch:k.p}; if(ease) GLM.easeTo({...o,duration:glDur()}); else GLM.jumpTo(o); } }
-function openDetail(t,id){ mapRet=view==="map"?mapCam():view==="detail"?mapRet:null; cancelAnimationFrame(scrollAnim); if(detail) stack.push({...detail,y:scrollY}); else scrolls[tab]=scrollY; detail={t,id}; renderDetail(); showView("detail"); scrollTo(0,0); dbarSolid(); }
-function closeDetail(){ const prev=stack.pop()||null; if(prev){ detail={t:prev.t,id:prev.id}; renderDetail(); showView("detail"); scrollTo(0,prev.y||0); dbarSolid(); } else { detail=null; renderTab(tab); showView(tab); if(tab==="map") mapShown(true); else scrollTo(0,scrolls[tab]||0); } }
+function openDetail(t,id){ mapRet=view==="map"?mapCam():view==="detail"?mapRet:null; cancelAnimationFrame(scrollAnim); if(detail) stack.push({...detail,y:scrollY}); else scrolls[tab]=scrollY; detail={t,id}; renderDetail(); showView("detail"); scrollTo(0,0); dbarSolid(); navPush("d"); }
+function closeDetail(){ if(navTop()==="d") history.back(); else closeDetailNow(); }
+function closeDetailNow(){ const prev=stack.pop()||null; if(prev){ detail={t:prev.t,id:prev.id}; renderDetail(); showView("detail"); scrollTo(0,prev.y||0); dbarSolid(); } else { detail=null; renderTab(tab); showView(tab); if(tab==="map") mapShown(true); else scrollTo(0,scrolls[tab]||0); } }
 function rerender(){ if(view==="detail"){ const y=scrollY; renderDetail(); scrollTo(0,y); dbarSolid(); } else if(view==="plan") renderPlan(true); else renderTab(view); if(view==="map") showCard(); }
 // once a minute: light mode, light panel, lit images
 let lastLD=null;
 // time labels (latest start, "noch x min", "morgen") are refreshed every minute in place, without rebuilding pictures
 function ltRefresh(root){ if(!root) return; root.querySelectorAll("[data-open]").forEach(el=>{ const lt=el.querySelector(".lt"); if(!lt) return; const o=OBJ(el.dataset.open.split(":")[1]); if(!o) return;
-  const t=document.createElement("div"); t.innerHTML=ltHTML(lstate(o)); if(t.firstElementChild) lt.replaceWith(t.firstElementChild); }); }
+  const st=lstate(o), t=document.createElement("div"); t.innerHTML=ltHTML(st); if(t.firstElementChild) lt.replaceWith(t.firstElementChild); const sr=el.querySelector(".lt+.sr"); if(sr) sr.textContent=ltSR(st); }); }
 function tick(){ const changed=applyLight(), ld=LDAY(); if(changed) glTheme();
   const busy=document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
   if(lastLD&&ld!==lastLD){ lastLD=ld; if(view!=="detail"&&view!=="map"&&!busy) rerender(); } lastLD=ld;
@@ -1628,11 +1750,13 @@ function svgDraw(){
         h+=`<g ${a}>${act?`<circle cx="${x}" cy="${y}" r="${s*2}" fill="${col}" opacity=".25"/>`:""}<circle cx="${x}" cy="${y}" r="${s}" fill="${col}" stroke="var(--bg)" stroke-width="${1.8*u}"/>${me?`<text x="${x}" y="${y+3.3*u}" font-size="${8.5*u}" font-weight="600" text-anchor="middle" fill="var(--bg)" font-family="PlexC,sans-serif">${i+1}</text>`:""}<circle cx="${x}" cy="${y}" r="${14*u}" fill="transparent"/></g>`; }
     });
   }
-  for(const hk of HK){ const on=sel&&sel.t==="h"&&sel.id===hk.id; if(!(M.cats.has("hike")&&!M.set)&&!on) continue; const s0=hk.wp[0], [x,y]=P(s0[1],s0[2]), dim=sel&&!on;
+  for(const hk of HK){ const on=sel&&sel.t==="h"&&sel.id===hk.id; if(!(M.cats.has("hike")&&(!M.set||(M.set.h&&M.set.h.has(hk.id))))&&!on) continue; const s0=hk.wp[0], [x,y]=P(s0[1],s0[2]), dim=sel&&!on;
     if(on) h+=hikeOverlay(hk,u);
     h+=`<g class="mk" data-h="${hk.id}" opacity="${dim?.35:1}"><circle cx="${x}" cy="${y}" r="${(on?9:6.5)*u}" fill="var(--ink)" stroke="var(--bg)" stroke-width="${1.6*u}"/><text x="${x}" y="${y+3.4*u}" font-size="${(on?9:7.5)*u}" font-weight="600" text-anchor="middle" fill="var(--bg)" font-family="Plex,sans-serif">H</text><circle cx="${x}" cy="${y}" r="${15*u}" fill="transparent"/></g>`; }
+  for(const c of C){ if(!c.area) continue; const on=sel&&sel.t==="c"&&sel.id===c.id; if(!cOn(c)&&!on) continue;
+    h+=`<path class="mk" data-c="${c.id}" d="${c.area.poly.map(rg=>"M"+rg.map(q=>P(q[1],q[0]).map(v=>v.toFixed(1)).join(" ")).join("L")+"Z").join("")}" fill="var(--area)" fill-opacity="${on?.28:sel?.06:.14}" stroke="var(--areal)" stroke-width="${(on?2.2:1.3)*u}" stroke-dasharray="${3*u} ${2.2*u}"/>`; }
   for(const c of C){ const on=sel&&((sel.t==="c"&&sel.id===c.id)||(sr&&RID[sr].camps.includes(c.id))); if(!cOn(c)&&!on) continue; const [x,y]=P(c.lat,c.lng), dim=sel&&!on;
-    h+=`<g class="mk" data-c="${c.id}" opacity="${dim?.35:1}">${tent(x,y,(on?8.5:6)*u,"var(--ink)")}${(zoomed||on)?`<text x="${x+8*u}" y="${y+4*u}" font-size="${10*u}" font-weight="600" fill="var(--ink)" stroke="var(--land)" stroke-width="${3*u}" paint-order="stroke" font-family="PlexC,sans-serif">${c.id}</text>`:""}<circle cx="${x}" cy="${y}" r="${15*u}" fill="transparent"/></g>`; }
+    h+=`<g class="mk" data-c="${c.id}" opacity="${dim?.35:1}">${tent(x,y,(on?8.5:6)*u,c.area?"var(--areal)":"var(--ink)")}${(zoomed||on)?`<text x="${x+8*u}" y="${y+4*u}" font-size="${10*u}" font-weight="600" fill="var(--ink)" stroke="var(--land)" stroke-width="${3*u}" paint-order="stroke" font-family="PlexC,sans-serif">${c.id}</text>`:""}<circle cx="${x}" cy="${y}" r="${15*u}" fill="transparent"/></g>`; }
   if(ME){ const [x,y]=P(ME.lat,ME.lng); h+=`<circle cx="${x}" cy="${y}" r="${9*u}" fill="#1a73e8" stroke="#fff" stroke-width="${3*u}"/>`; }
   ov.innerHTML=h;
 }
@@ -1653,11 +1777,11 @@ function showCard(){
   else if(sel.t==="h"){ const hk=HID[sel.id], s0=hk.wp[0];
     h=`<div class="mh" data-open="h:${hk.id}">${thumbEl(hk.id)}<div class="m"><div class="k">${ic("walk",' style="width:12px;height:12px;stroke-width:2"')}${hk.id}<span>Wanderung, ${esc(hk.len)}</span></div><b>${esc(hk.name)}</b><span class="d">${esc(hk.drive)} ab Dubai${meDist(s0[1],s0[2])}</span></div>${ext(gNav(s0[1],s0[2]),"navr",ic("nav"),`Navigation zum Start von ${hk.id}`)}</div>`; }
   else { const c=CID[sel.id], st=lstate(c);
-    h=`<div class="mh" data-open="c:${c.id}">${thumbEl(c.id)}<div class="m"><div class="k">${ic("tent",' style="width:12px;height:12px;stroke-width:2"')}${c.id}<span>${esc(c.type)}, ${LEGAL[c.legal[0]]}</span></div><b>${esc(c.name)}</b><span class="d">${st.fits?`Abfahrt bis <b>${st.b}</b>, Aufbau im Hellen`:`<span class="no">Heute zu spät</span> für Aufbau im Hellen`}${meDist(c.lat,c.lng)}</span></div>${ext(gNav(c.lat,c.lng),"navr",ic("nav"),`Navigation zu ${c.id}`)}</div>`; }
+    h=`<div class="mh" data-open="c:${c.id}">${thumbEl(c.id)}<div class="m"><div class="k">${ic(c.area?"area":"tent",' style="width:12px;height:12px;stroke-width:2"')}${c.id}<span>${c.area?"Areal · ":""}${esc(c.type)}, <span class="${LGC(c.legal[0])}">${LEGAL[c.legal[0]]}</span></span></div><b>${esc(c.name)}</b><span class="d">${st.fits?`${LDAY()===uaeToday()?"Abfahrt bis":"Morgen Abfahrt bis"} <b>${st.b}</b>, Aufbau im Hellen`:`<span class="no">Heute zu spät</span> für Aufbau im Hellen`}${meDist(c.lat,c.lng)}</span></div>${ext(gNav(c.lat,c.lng),"navr",ic("nav"),`Navigation zu ${c.id}`)}</div>`; }
   mcard.innerHTML=close+h; mcard.hidden=false; thumbs(mcard);
 }
 // selection points as [lat,lng]
-function selLL(s){ if(s.t==="h") return HID[s.id].wp.map(w=>[w[1],w[2]]); if(s.t==="c"){ const c=CID[s.id], p=[[c.lat,c.lng]]; c.route_ids.forEach(id=>RID[id].wp.forEach(w=>p.push([w[1],w[2]]))); return p; }
+function selLL(s){ if(s.t==="h") return HID[s.id].wp.map(w=>[w[1],w[2]]); if(s.t==="c"&&CID[s.id].area) return CID[s.id].area.poly.flat().map(q=>[q[1],q[0]]); if(s.t==="c"){ const c=CID[s.id], p=[[c.lat,c.lng]]; c.route_ids.forEach(id=>RID[id].wp.forEach(w=>p.push([w[1],w[2]]))); return p; }
   const r=RID[s.id]; if(s.t==="w"){ const w=r.wp[s.i]; return [[w[1],w[2]]]; } return r.wp.map(w=>[w[1],w[2]]).concat(r.camps.map(id=>[CID[id].lat,CID[id].lng])); }
 function focusLL(ll){ if(mapMode==="gl") glFit(ll); else tween(fitPts(ll.map(a=>P(a[0],a[1])))); }
 function select(s, zoom){ sel=s; showCard(); draw(); if(s&&zoom) focusLL(selLL(s)); }
@@ -1680,7 +1804,7 @@ function mapFocus(s){ if(view!=="detail") mapRet=null; if(M.set && (s.t==="h"||(
   if(s.t==="h") M.cats.add("hike"); else if(s.t==="c") M.cats.add("camp"); else { M.cats.add(RID[s.id].cat); M.lv.add(RID[s.id].lvl); }
   pendingFocus={sel:s}; tab="map"; detail=null; stack=[]; showView("map"); mapShown(); }
 function mapWithSet(set){ M.set=set; M.cats=new Set(["sand","rock","camp","hike"]); M.lv=new Set([1,2,3]); sel=null;
-  const ll=[]; R.filter(r=>set.r.has(r.id)).forEach(r=>r.wp.forEach(w=>ll.push([w[1],w[2]]))); C.filter(c=>set.c.has(c.id)).forEach(c=>ll.push([c.lat,c.lng]));
+  const ll=[]; R.filter(r=>set.r.has(r.id)).forEach(r=>r.wp.forEach(w=>ll.push([w[1],w[2]]))); C.filter(c=>set.c.has(c.id)).forEach(c=>ll.push([c.lat,c.lng])); HK.filter(h=>set.h&&set.h.has(h.id)).forEach(h=>h.wp.forEach(w=>ll.push([w[1],w[2]])));
   pendingFocus=ll.length?{ll}:null; tab="map"; showView("map"); mapShown(); }
 // gestures: pan + pinch (simple map)
 const ptr=new Map(); let gest=null, moved=false;
@@ -1729,10 +1853,11 @@ function webgl(){ try{ const c=document.createElement("canvas"); return !!(c.get
 function loadGL(){ if(!glLib) glLib=new Promise((ok,no)=>{ if(window.maplibregl) return ok();
   const sc=document.createElement("script"); sc.src="maplibre-gl.js";
   sc.onload=()=>window.maplibregl?ok():no(new Error("lib")); sc.onerror=()=>no(new Error("lib")); document.head.appendChild(sc);
-  setTimeout(()=>no(new Error("timeout")),25000); }); return glLib; }
+  setTimeout(()=>no(new Error("timeout")),10000); }); return glLib; }
 function glFail(e){ if(e) console.warn("Vektorkarte nicht verfügbar – einfache Karte", e);
   try{ GLM&&GLM.remove(); }catch(_){} GLM=null; glReady=false; mapMode="svg"; $("#mload").hidden=true;
-  document.querySelectorAll(".glonly").forEach(b=>b.hidden=true); $("#mlayers").hidden=true; $("#mmeas").hidden=true; MS.on=false; if(view==="map") svgMapShown(); }
+  document.querySelectorAll(".glonly").forEach(b=>b.hidden=true); $("#mlayers").hidden=true; $("#mmeas").hidden=true; MS.on=false; $("#mfb").hidden=false; if(view==="map") svgMapShown(); }
+function glRetry(){ $("#mfb").hidden=true; glLib=null; mapMode=null; const el=$("#gl"); el.innerHTML=""; mapShown(); }
 
 // satellite map: Sentinel-2 cloudless 2023 (EOX), 256 px tiles z6-10 for the whole area, z11-14 around routes, camps and hikes.
 // The tiles are packed losslessly into JPEG sheets of 4 x 4 (the artifact may hold only so many files); C2.sat maps "z/x/y" to sheet*16+cell.
@@ -1765,7 +1890,7 @@ function glStyle(){
       minor:{type:"geojson",data:EMPTY,maxzoom:14,tolerance:.5},ct:{type:"geojson",data:EMPTY,maxzoom:13,tolerance:.4},places:src("places.json"),fuel:src("fuel.json"),
       rel:{type:"image",url:U+REL.uae.f,coordinates:REL.uae.c},relh:{type:"image",url:U+REL.haj.f,coordinates:REL.haj.c},
       s10:satSrc(6,10),s11:satSrc(11,11),s12:satSrc(12,12),s13:satSrc(13,13),s14:satSrc(14,14),
-      ovl:{type:"geojson",data:EMPTY},ovp:{type:"geojson",data:EMPTY},ovc:{type:"geojson",data:EMPTY},ovh:{type:"geojson",data:EMPTY},meas:{type:"geojson",data:EMPTY},pin:{type:"geojson",data:EMPTY},me:{type:"geojson",data:EMPTY}},
+      ova:{type:"geojson",data:EMPTY,tolerance:.5},om:{type:"geojson",data:{type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"Point",coordinates:[56.9,24.05]},properties:{k:"om",id:"om",n:"Oman\nnoch nicht in der App · Infos"}},{type:"Feature",geometry:{type:"Point",coordinates:[56.3,26.02]},properties:{k:"om",id:"om",n:"Musandam (Oman)\nnicht in der App"}}]}},ovl:{type:"geojson",data:EMPTY},ovp:{type:"geojson",data:EMPTY},ovc:{type:"geojson",data:EMPTY},ovh:{type:"geojson",data:EMPTY},meas:{type:"geojson",data:EMPTY},pin:{type:"geojson",data:EMPTY},me:{type:"geojson",data:EMPTY}},
     layers:[
       {id:"bg",type:"background",paint:{"background-color":p.sea}},
       {id:"outer",type:"fill",source:"outer",paint:{"fill-color":p.land}},
@@ -1806,6 +1931,8 @@ function glStyle(){
       place("pl2",2,8.5,"Plex-Sans-SemiBold",L(8.5,11.5,12,13.5),p.lab2),
       place("pl1",1,7,"Plex-Sans-SemiBold",L(7,12,12,15),p.lab),
       place("pl0",0,0,"Plex-Sans-Bold",L(5,11.5,8,14.5,12,18),p.lab),
+      {id:"ova-f",type:"fill",source:"ova",paint:{"fill-color":dk?"#F0A060":"#E07A2E","fill-opacity":["case",is("on",1),.26,["*",["get","op"],.13]]}},
+      {id:"ova-l",type:"line",source:"ova",layout:{"line-join":"round"},paint:{"line-color":dk?"#F0A060":"#B8540F","line-width":L(5,["case",is("on",1),2.4,1],10,["case",is("on",1),2.6,1.6]),"line-dasharray":[2.2,1.6],"line-opacity":["*",["get","op"],.9]}},
       {id:"ov-cas",type:"line",source:"ovl",filter:is("k","r"),layout:{"line-join":"round","line-cap":"round","line-sort-key":["get","s"]},paint:{"line-color":p.cas,"line-width":["case",ME,9,6.4],"line-opacity":["*",.9,["get","op"]]}},
       {id:"ov-sand",type:"line",source:"ovl",filter:["all",is("k","r"),is("cat","sand")],layout:{"line-join":"round","line-cap":"round","line-sort-key":["get","s"]},paint:{"line-color":["get","col"],"line-width":["case",ME,5,3.2],"line-opacity":["get","op"]}},
       {id:"ov-rock",type:"line",source:"ovl",filter:["all",is("k","r"),is("cat","rock")],layout:{"line-join":"round","line-sort-key":["get","s"]},paint:{"line-color":["get","col"],"line-width":["case",ME,5,3.2],"line-opacity":["get","op"],"line-dasharray":[2.2,1.4]}},
@@ -1817,10 +1944,11 @@ function glStyle(){
       {id:"ov-num",type:"symbol",source:"ovp",filter:["all",ME,["!=",["get","t"],"st"]],layout:{"text-field":["to-string",["get","n"]],"text-font":["Plex-Cond-SemiBold"],"text-size":10.5,"text-allow-overlap":true,"text-ignore-placement":true},paint:{"text-color":["case",is("hol",1),["get","col"],p.cas]}},
       {id:"ov-st",type:"circle",source:"ovp",filter:["all",is("t","st"),is("big",0)],layout:{"circle-sort-key":["get","s"]},paint:{"circle-radius":L(5,4.5,8,6.5),"circle-color":["get","col"],"circle-stroke-color":p.cas,"circle-stroke-width":2,"circle-opacity":["get","op"],"circle-stroke-opacity":["get","op"]}},
       {id:"ov-pill",type:"symbol",source:"ovp",filter:["all",is("t","st"),is("big",1)],layout:{"icon-image":["concat","pill|",["get","id"],"|",["to-string",["get","me"]],"|",T],"icon-anchor":"bottom","icon-allow-overlap":true,"icon-ignore-placement":true,"symbol-sort-key":["get","s"]},paint:{"icon-opacity":["get","op"]}},
-      {id:"ov-c",type:"symbol",source:"ovc",layout:{"icon-image":["concat","camp|",["to-string",["get","on"]],"|",T],"icon-size":L(5,["case",is("on",1),1,.62],8.5,["case",is("on",1),1.1,.9]),"icon-allow-overlap":true,"icon-ignore-placement":true,"text-field":["get","lab"],"text-font":["Plex-Cond-SemiBold"],"text-size":11.5,"text-anchor":"left","text-offset":[1.15,0],"text-allow-overlap":true,"text-optional":true,"symbol-sort-key":["get","s"]},paint:{"icon-opacity":["get","op"],"text-opacity":["get","op"],"text-color":p.lab,"text-halo-color":p.halo,"text-halo-width":1.6}},
+      {id:"ov-c",type:"symbol",source:"ovc",layout:{"icon-image":["concat",["case",is("a",1),"area|","camp|"],["to-string",["get","on"]],"|",T],"icon-size":L(5,["case",is("on",1),1,.62],8.5,["case",is("on",1),1.1,.9]),"icon-allow-overlap":true,"icon-ignore-placement":true,"text-field":["get","lab"],"text-font":["Plex-Cond-SemiBold"],"text-size":11.5,"text-anchor":"left","text-offset":[1.15,0],"text-allow-overlap":true,"text-optional":true,"symbol-sort-key":["get","s"]},paint:{"icon-opacity":["get","op"],"text-opacity":["get","op"],"text-color":p.lab,"text-halo-color":p.halo,"text-halo-width":1.6}},
       {id:"ov-hc",type:"circle",source:"ovh",paint:{"circle-radius":L(5,["case",is("t","pt"),6.5,is("on",1),10,5.5],8.5,["case",is("t","pt"),6.5,is("on",1),10,7.5]),"circle-color":["get","col"],"circle-stroke-color":p.cas,"circle-stroke-width":1.7,"circle-opacity":["get","op"],"circle-stroke-opacity":["get","op"]}},
       {id:"ov-ht",type:"symbol",source:"ovh",layout:{"text-field":["get","txt"],"text-font":["Plex-Sans-Bold"],"text-size":L(5,["case",is("t","pt"),9.5,is("on",1),10,7.5],8.5,["case",is("t","pt"),9.5,10]),"text-allow-overlap":true},paint:{"text-color":p.cas,"text-opacity":["get","op"]}},
       {id:"ov-hl",type:"symbol",source:"ovh",filter:is("t","h"),layout:{"text-field":["get","lab"],"text-font":["Plex-Cond-SemiBold"],"text-size":11.5,"text-anchor":"left","text-offset":[1.15,0],"text-allow-overlap":true},paint:{"text-color":["get","col"],"text-halo-color":p.halo,"text-halo-width":1.6,"text-opacity":["get","op"]}},
+      {id:"om-l",type:"symbol",source:"om",minzoom:5.6,layout:{"text-field":["get","n"],"text-font":["Plex-Sans-SemiBold"],"text-size":L(5.6,11,9,13),"text-max-width":14,"text-line-height":1.25,"text-allow-overlap":false},paint:{"text-color":dk?"#AEB8CC":"#5B5348","text-halo-color":dk?"#0F1420":"#FBF8F1","text-halo-width":1.6}},
       {id:"me-acc",type:"fill",source:"me",filter:is("k","acc"),paint:{"fill-color":"#1a73e8","fill-opacity":.13,"fill-outline-color":"#1a73e8"}},
       {id:"me-pt",type:"circle",source:"me",filter:is("k","pt"),paint:{"circle-radius":8,"circle-color":"#1a73e8","circle-stroke-color":"#fff","circle-stroke-width":3}},
       {id:"meas-l",type:"line",source:"meas",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":p.lab,"line-width":3,"line-dasharray":[1.4,1.1]}},
@@ -1840,7 +1968,7 @@ function glIcon(id){ const [k,a,b,c]=id.split("|"); const cv=document.createElem
     if(on&&r.lvl!==3){ g.strokeStyle=p.pillst; g.lineWidth=1.2*S; if(r.lvl===1){ g.beginPath(); g.arc(cx,cy,5.2*S*.95,0,Math.PI*2); g.stroke(); } else g.strokeRect(cx-4.6*S,cy-4.6*S,9.2*S,9.2*S); }
     g.fillStyle=on?p.pillst:p.pillt; g.textBaseline="middle"; g.fillText(a,x0+8*S+10*S+5*S,cy+.5*S);
     return {img:g.getImageData(0,0,cv.width,cv.height),pr:2}; }
-  if(k==="camp"){ const on=a==="1", S=2, n=24*S; cv.width=cv.height=n; const ink=c==="d"?"#C9D3E6":"#1B2230", bg=c==="d"?"#1B2438":"#FFFFFF";
+  if(k==="camp"||k==="area"){ const on=a==="1", S=2, n=24*S; cv.width=cv.height=n; const ar=k==="area", ink=ar?(c==="d"?"#F0A060":"#B8540F"):c==="d"?"#C9D3E6":"#1B2230", bg=c==="d"?"#1B2438":"#FFFFFF";
     g.beginPath(); g.arc(n/2,n/2,n/2-1.6*S,0,Math.PI*2); g.fillStyle=on?ink:bg; g.fill(); g.lineWidth=1.4*S; g.strokeStyle=on?bg:ink; g.stroke();
     g.save(); g.translate(n/2-6.9*S,n/2-7.4*S); g.scale(.575*S,.575*S); g.lineJoin="round"; g.lineWidth=2.5; g.strokeStyle=on?bg:ink; g.stroke(new Path2D("M3 19.5 12 5l9 14.5z")); g.stroke(new Path2D("m12 19.5-2.8-5.2h5.6z")); g.restore();
     return {img:g.getImageData(0,0,n,n),pr:2}; }
@@ -1853,20 +1981,22 @@ function glIcon(id){ const [k,a,b,c]=id.split("|"); const cv=document.createElem
   return {img:g.getImageData(0,0,cv.width,cv.height),pr:2}; }
 const FCx=f=>({type:"FeatureCollection",features:f}), Ftx=(type,coordinates,properties)=>({type:"Feature",geometry:{type,coordinates},properties});
 function glDraw(){ if(!glReady||!GLM) return; const L=isDark()?LCD:LCL, z=glZoomed;
-  const sr=sel&&(sel.t==="r"||sel.t==="w")?sel.id:null, lines=[], pts=[], cs=[], hs=[];
+  const sr=sel&&(sel.t==="r"||sel.t==="w")?sel.id:null, lines=[], pts=[], cs=[], hs=[], as=[];
   for(const r of R){ if(!(rOn(r)||r.id===sr)) continue; const rel=related(r), op=rel?1:.28, me=sr===r.id?1:0, col=L[r.lvl], s=me?2:rel?1:0;
     const lp=linePts(r).map(([w])=>[w[2],w[1]]);
     if(r.line&&lp.length>1) lines.push(Ftx("LineString",lp,{k:"r",id:r.id,cat:r.cat,col,op,me,s}));
     r.wp.forEach((w,i)=>{ const c=[w[2],w[1]];
       if(i===0) pts.push(Ftx("Point",c,{k:"r",id:r.id,i:0,t:"st",col,op,me,s:s*2+1,big:(z||me)?1:0}));
       else if(me||(z&&rel)) pts.push(Ftx("Point",c,{k:"r",id:r.id,i,n:i+1,t:w[3]==="x"?"x":"wp",hol:"pcx".includes(w[3])?1:0,col,op,me,s:s*2,act:sel&&sel.t==="w"&&sel.id===r.id&&sel.i===i?1:0})); }); }
-  for(const hk of HK){ const on=!!(sel&&sel.t==="h"&&sel.id===hk.id); if(!(M.cats.has("hike")&&!M.set)&&!on) continue; const op=sel&&!on?.35:1, col=L.h, s0=hk.wp[0];
+  for(const hk of HK){ const on=!!(sel&&sel.t==="h"&&sel.id===hk.id); if(!(M.cats.has("hike")&&(!M.set||(M.set.h&&M.set.h.has(hk.id))))&&!on) continue; const op=sel&&!on?.35:1, col=L.h, s0=hk.wp[0];
     if(on){ const lp=hk.wp.filter(w=>"swe".includes(w[3])).map(w=>[w[2],w[1]]); if(lp.length>1) lines.push(Ftx("LineString",lp,{k:"hp",id:hk.id,col}));
       hk.wp.forEach((w,i)=>{ if(i) hs.push(Ftx("Point",[w[2],w[1]],{k:"h",id:hk.id,t:"pt",txt:String(i+1),col,op:1})); }); }
     hs.push(Ftx("Point",[s0[2],s0[1]],{k:"h",id:hk.id,t:"h",txt:"H",lab:(z||on)?hk.id:"",col,op,on:on?1:0})); }
   for(const c of C){ const on=!!(sel&&((sel.t==="c"&&sel.id===c.id)||(sr&&RID[sr].camps.includes(c.id)))); if(!cOn(c)&&!on) continue;
-    cs.push(Ftx("Point",[c.lng,c.lat],{k:"c",id:c.id,op:sel&&!on?.35:1,on:sel&&sel.t==="c"&&sel.id===c.id?1:0,s:on?1:0,lab:(z||on)?c.id:""})); }
-  GLM.getSource("ovl").setData(FCx(lines)); GLM.getSource("ovp").setData(FCx(pts)); GLM.getSource("ovc").setData(FCx(cs)); GLM.getSource("ovh").setData(FCx(hs)); }
+    const me=sel&&sel.t==="c"&&sel.id===c.id?1:0, op=sel&&!on?.35:1;
+    if(c.area) as.push(Ftx(c.area.poly.length>1?"MultiPolygon":"Polygon",c.area.poly.length>1?c.area.poly.map(r=>[r]):[c.area.poly[0]],{k:"c",id:c.id,op,on:me}));
+    cs.push(Ftx("Point",[c.lng,c.lat],{k:"c",id:c.id,op,on:me,a:c.area?1:0,s:on?1:0,lab:(z||on)?c.id:""})); }
+  GLM.getSource("ovl").setData(FCx(lines)); GLM.getSource("ovp").setData(FCx(pts)); GLM.getSource("ovc").setData(FCx(cs)); GLM.getSource("ovh").setData(FCx(hs)); GLM.getSource("ova").setData(FCx(as)); }
 function glPad(){ const h=$("#gl").clientHeight||600, w=$("#gl").clientWidth||390; let top=110, bottom=(mcard.hidden?0:mcard.offsetHeight+8)+28;
   if(top+bottom>h-80){ const k=(h-80)/(top+bottom); top*=k; bottom*=k; } return {top,bottom,left:Math.min(30,w*.08),right:Math.min(70,w*.18)}; }
 const glDur=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?0:650;
@@ -1876,15 +2006,22 @@ function glFit(ll){ let x0=180,y0=90,x1=-180,y1=-90; for(const [la,ln] of ll){ x
 function glScale(){ if(!GLM) return; const mpp=40075016.686*Math.cos(GLM.getCenter().lat*Math.PI/180)/(512*2**GLM.getZoom());
   const m=[50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000].find(k=>k/mpp>=60)||200000;
   setScale(m<1000?m+" m":m/1000+" km",m/mpp); }
-const HITL=["ov-c","ov-hc","ov-x","ov-wp","ov-pill","ov-st","ov-hit"];
+const HITL=["ov-c","ov-hc","ov-x","ov-wp","ov-pill","ov-st","ov-hit","ova-f","om-l"];
 function glHits(pt){ const fs=GLM.queryRenderedFeatures([[pt.x-15,pt.y-15],[pt.x+15,pt.y+15]],{layers:HITL.filter(l=>GLM.getLayer(l))});
   const rank=f=>{ const g=HITL.indexOf(f.layer.id), grp=g<2?0:g<6?1:2; let d=0; if(f.geometry.type==="Point"){ const q=GLM.project(f.geometry.coordinates); d=Math.hypot(q.x-pt.x,q.y-pt.y); } return grp*1000+d; };
   return fs.sort((a,b)=>rank(a)-rank(b)); }
 function glClick(e){ if(!$("#mlayers").hidden){ closeLayers(); return; }
   if(MS.on){ MS.pts.push([+e.lngLat.lng.toFixed(5),+e.lngLat.lat.toFixed(5)]); measDraw(); return; }
-  const f=glHits(e.point)[0];
+  const fs=glHits(e.point), f=fs[0];
   if(!f){ if(sel){ sel=null; showCard(); draw(); } return; }
   const q=f.properties;
+  if(q.k==="om"){ goInfo("i-oman"); return; }
+  // several different objects under the finger: let the user pick instead of guessing
+  if(!(sel&&q.k==="r"&&sel.id===q.id&&sel.t!=="c")){ const seen=new Map();
+    for(const g of fs){ const p=g.properties; if(p.k==="om") continue; const key=(p.k==="r"?"r":p.k)+":"+p.id; if(seen.has(key)) continue;
+      let d=g.layer.id==="ova-f"?16:10; if(g.geometry.type==="Point"){ const pp=GLM.project(g.geometry.coordinates); d=Math.hypot(pp.x-e.point.x,pp.y-e.point.y); } seen.set(key,{t:p.k,id:p.id,d}); }
+    const L=[...seen.values()].sort((a,b)=>a.d-b.d);
+    if(L.length>1&&!(L[0].d<=8&&L[1].d-L[0].d>8)) return showPick(L.slice(0,8),L.length,e.lngLat); }
   if(q.k==="c") return select({t:"c",id:q.id});
   if(q.k==="h") return select({t:"h",id:q.id});
   const id=q.id, i=q.i===undefined?-1:+q.i;
@@ -1914,7 +2051,7 @@ function glInit(){ if(!webgl()) throw new Error("WebGL fehlt");
     return {data: buf?buf.slice(0):new ArrayBuffer(0)}; }); }
   const el=$("#gl"); el.hidden=false; svg.setAttribute("hidden","");
   GLM=new maplibregl.Map({container:el,style:glStyle(),bounds:GLX.uae,fitBoundsOptions:{padding:{top:110,bottom:28,left:12,right:70}},minZoom:4.6,maxZoom:16.5,
-    maxBounds:[[44.5,15.5],[63.5,31.5]],attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,pixelRatio:Math.min(devicePixelRatio||1,2),fadeDuration:120});
+    maxBounds:[[47.5,15.5],[59.2,31.0]],attributionControl:false,dragRotate:false,pitchWithRotate:false,touchPitch:false,pixelRatio:Math.min(devicePixelRatio||1,2),fadeDuration:120});
   mapMode="gl"; themeKey=isDark(); GLM.touchZoomRotate.disableRotation(); GLM.keyboard.disableRotation();
   GLM.on("styleimagemissing",e=>{ if(GLM.hasImage(e.id)) return; const im=glIcon(e.id); if(im) GLM.addImage(e.id,im.img,{pixelRatio:im.pr}); });
   GLM.on("style.load",glOnReady); GLM.on("load",()=>{ $("#mload").hidden=true; glOnReady(); });
@@ -1924,16 +2061,26 @@ function glInit(){ if(!webgl()) throw new Error("WebGL fehlt");
   setTimeout(()=>{ let ok=sawLand; try{ ok=ok||(!!GLM&&!!GJ.land&&GLM.isSourceLoaded("land")); }catch(_){} if(GLM&&!ok) glFail(new Error("Kartendaten nicht geladen")); },35000);
   GLM.on("move",glScale);
   GLM.on("zoom",()=>{ const z=GLM.getZoom()>=ZT; if(z!==glZoomed){ glZoomed=z; glDraw(); } glMinor(); });
+  GLM.on("zoomend",()=>{ if(ML.sat&&!satBlurSaid&&GLM.getZoom()>=13.6){ satBlurSaid=true; say("Satellitenbild: 10 m pro Pixel – schmale Pisten sind darauf kaum zu sehen",4500); } });
   GLM.on("click",glClick);
   GLM.on("dragstart",()=>{ meCentered=false; meFollow=false; }); GLM.on("zoomstart",e=>{ if(e&&e.originalEvent){ meCentered=false; meFollow=false; } });
   GLM.on("mousemove",e=>{ GLM.getCanvas().style.cursor=MS.on?"crosshair":glReady&&glHits(e.point).length?"pointer":""; });
   GLM.on("error",e=>console.warn("Karte:", e&&e.error&&e.error.message||e));
 }
-let themeKey=null;
+let themeKey=null, satBlurSaid=false;
 function glTheme(){ const k=isDark(); if(k===themeKey) return; themeKey=k; if(!GLM||!glReady) return; GLM.setStyle(glStyle(),{diff:true});
   const re=()=>{ try{ glLoadData(); glDraw(); pinDraw(); measDraw(); meDraw(); }catch(_){ GLM.once("idle",re); } }; re(); }
 setTimeout(()=>{ if(!mapMode && webgl()) loadGL().catch(()=>{}); },1500);
-window.__app={get GLM(){return GLM},get glReady(){return glReady},get sel(){return sel},get mapMode(){return mapMode},get S(){return S},get PF(){return PF},get LIGHT(){return LIGHT},get UIMODE(){return UIMODE},R,RID,mapFocus,tripCalc,lstate,LDAY}; // test hook
+window.__app={get view(){return view},get tab(){return tab},get MS(){return MS},openDetail,measStart,planWith,shareText,renderPlanOut,setPF:(k,v)=>{PF[k]=v;},get GLM(){return GLM},get glReady(){return glReady},get sel(){return sel},get mapMode(){return mapMode},get S(){return S},get PF(){return PF},get LIGHT(){return LIGHT},get UIMODE(){return UIMODE},R,RID,mapFocus,tripCalc,lstate,LDAY}; // test hook
+
+function goInfo(id){ goTab("info"); requestAnimationFrame(()=>{ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }); }
+function showPick(L,n,ll){ const nm=o=>o.t==="c"?CID[o.id]:o.t==="h"?HID[o.id]:RID[o.id];
+  const icn=o=>o.t==="c"?ic(CID[o.id].area?"area":"tent"):o.t==="h"?ic("walk"):sig(RID[o.id].lvl,11);
+  const sub=o=>o.t==="c"?(CID[o.id].area?"Areal":"Camp"):o.t==="h"?"Wanderung":catName(RID[o.id]);
+  mcard.innerHTML=`<button class="mclose glass" data-act="mclose" aria-label="Schließen">${ic("x")}</button><div class="mpick"><div class="mh2"><b>${n} Ziele an dieser Stelle</b><span>wähle eines</span></div>
+    <div class="pl2">${L.map(o=>`<button class="pi" data-msel="${o.t}:${o.id}">${`<span class="k2">${icn(o)}${o.id}</span>`}<span class="n2">${esc(short(nm(o).name))}</span><small>${sub(o)}</small></button>`).join("")}</div>
+    <button class="btn s sm full zz" data-pickzoom="${ll.lng.toFixed(5)},${ll.lat.toFixed(5)}">${ic("search")}Hineinzoomen</button></div>`;
+  sel=null; draw(); mcard.hidden=false; }
 // ---- Fotos vor Ort: frei lizenzierte Fotos (Wikimedia Commons) in der App, alles andere über die Web-Bildersuche
 // C2.ph[id] = [[datei, titel, urheber, lizenz, seite, km], ...]   C2.pq[id] = Suchbegriff für Google Bilder
 const PHO = id => (C2.ph&&C2.ph[id])||[];
@@ -1961,8 +2108,9 @@ document.body.insertAdjacentHTML("beforeend",`<div id="phv" class="phv" role="di
   <div id="phv-cap" class="phcap"></div></div>`);
 let PV=null;
 function phOpen(id,i,opener){ const L=PHO(id); if(!L.length) return; PV={id,i:Math.max(0,Math.min(i,L.length-1)),opener};
-  $("#phv").hidden=false; document.documentElement.classList.add("phlock"); phShow(); $("#phv [data-phv=close]").focus(); }
-function phClose(){ const v=$("#phv"); if(v.hidden) return; v.hidden=true; document.documentElement.classList.remove("phlock");
+  $("#phv").hidden=false; document.documentElement.classList.add("phlock"); navPush("ph"); phShow(); $("#phv [data-phv=close]").focus(); }
+function phClose(){ if(navTop()==="ph") history.back(); else phCloseNow(); }
+function phCloseNow(){ const v=$("#phv"); if(v.hidden) return; v.hidden=true; document.documentElement.classList.remove("phlock");
   const o=PV&&PV.opener; PV=null; $("#phv-img").removeAttribute("src"); if(o&&o.isConnected) o.focus(); }
 function phStep(d){ if(!PV) return; const n=PHO(PV.id).length; if(n<2) return; PV.i=(PV.i+d+n)%n; phShow(); }
 async function phShow(){ const L=PHO(PV.id), p=L[PV.i], o=OBJ(PV.id), k=kindOf(o), im=$("#phv-img"), key=PV.id+":"+PV.i;
@@ -2043,7 +2191,7 @@ function meCircle(){ const n=48,o=[],dl=ME.acc/111320,dg=ME.acc/(111320*Math.cos
 function meDraw(){ if(mapMode==="svg"){ if(view==="map") svgDraw(); return; } if(!GLM||!glReady) return; GLM.getSource("me").setData(FCx(ME?[Ftx("Polygon",[meCircle()],{k:"acc"}),Ftx("Point",[ME.lng,ME.lat],{k:"pt"})]:[])); }
 function meWatchStart(){ if(meWatch!==null) return; $("#zgps").setAttribute("aria-pressed","true");
   meWatch=navigator.geolocation.watchPosition(p=>{ ME={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.min(p.coords.accuracy||50,5000),t:Date.now()}; meDraw(); if(meFollow){ meFollow=false; if(view==="map") meCenter(meZ); } if(view==="map"&&sel) showCard(); },
-    e=>{ if(e.code===1) say("Standort nicht erlaubt – in den iOS-Einstellungen freigeben"); else if(meFollow) say("Kein GPS-Signal. Geh ins Freie oder warte 30 Sekunden."); meFollow=false; meStop(); },{enableHighAccuracy:true,maximumAge:10000,timeout:45000}); }
+    e=>{ if(e.code===1) say(GPSNO(),3500); else if(meFollow) say("Kein GPS-Signal. Geh ins Freie oder warte 30 Sekunden."); meFollow=false; meStop(); },{enableHighAccuracy:true,maximumAge:10000,timeout:45000}); }
 function meStart(){ if(!navigator.geolocation){ say("GPS nicht verfügbar"); return; } if(ME){ meCenter(); if(meWatch===null) meWatchStart(); return; }
   meFollow=true; say("Suche GPS …"); meWatchStart(); }
 $("#zgps").onclick=meStart;
@@ -2065,6 +2213,8 @@ document.addEventListener("click",e=>{
   const tb=t.closest("[data-tab]"); if(tb){ stack=[]; goTab(tb.dataset.tab); return; }
   const ex=t.closest("[data-ex]"); if(ex){ goTab(ex.dataset.ex); return; }
   const pl=t.closest("[data-plan]"); if(pl){ const [k,id,cid]=pl.dataset.plan.split(":"); planWith(k,id,cid,pl.dataset.note||""); return; }
+  const msl=t.closest("[data-msel]"); if(msl){ const i=msl.dataset.msel.indexOf(":"), k=msl.dataset.msel.slice(0,i), id=msl.dataset.msel.slice(i+1); select({t:k,id}); return; }
+  const pz=t.closest("[data-pickzoom]"); if(pz){ const [ln,la]=pz.dataset.pickzoom.split(",").map(Number); sel=null; showCard(); if(GLM) GLM.easeTo({center:[ln,la],zoom:Math.min(15,GLM.getZoom()+2.5),duration:glDur()}); return; }
   const gt=t.closest("[data-goto]"); if(gt){ const [tg,anc]=gt.dataset.goto.split(":"); stack=[]; goTab(tg,"none"); requestAnimationFrame(()=>{ const el=document.getElementById(anc); if(el) el.scrollIntoView({block:"start"}); }); return; }
   const pa=t.closest("[data-pact]"); if(pa){ const a=pa.dataset.pact; if(a==="save") planSave(); else if(a==="share") copy(shareText(PF.d,PF.t,PF.r,PF.c,PF.n)); else if(a==="map") mapFocus(PF.r?{t:"r",id:PF.r}:{t:"c",id:PF.c}); else if(a==="reset"){ PF=freshPF(); renderPlan(); } return; }
   const ta=t.closest("[data-tact]"); if(ta){ tripAct(ta.dataset.tact,ta.dataset.tid); return; }
@@ -2077,7 +2227,8 @@ document.addEventListener("click",e=>{
     else if(a==="dmap" && detail) mapFocus({t:detail.t,id:detail.id});
     else if(a==="share" && detail) shareObj(OBJ(detail.id));
     else if(a==="rmap"){ const rs=R.filter(rMatch).filter(r=>{ if(!F.today) return true; const s=lstate(r); return s.fits&&!s.multi; }); if(!rs.length) return; const cs=new Set(rs.flatMap(r=>r.camps)); mapWithSet({r:new Set(rs.map(r=>r.id)),c:cs,label:`${rs.length} Strecken`}); }
-    else if(a==="cmap"){ const cs=C.filter(cMatch).filter(c=>!CF.today||lstate(c).fits); if(!cs.length) return; mapWithSet({r:new Set(),c:new Set(cs.map(c=>c.id)),label:`${cs.length} Camps`}); }
+    else if(a==="hmap"){ mapWithSet({r:new Set(),c:new Set(),h:new Set(HK.map(h=>h.id)),label:`${HK.length} Wanderungen`}); }
+    else if(a==="cmap"){ const cs=C.filter(cMatch).filter(c=>!CF.today||lstate(c).fits); if(!cs.length) return; mapWithSet({r:new Set(),c:new Set(cs.map(c=>c.id)),label:`${cs.length} ${cs.some(isArea)?"Camps und Areale":"Camps"}`}); }
     else if(a==="alltoday"){ F.today=true; F.sort="late"; F.cat="all"; F.lv=new Set([1,2,3]); stack=[]; goTab("routes"); }
     else if(a==="carset") carSet();
     else if(a==="mclear"){ M.set=null; renderMapChips(); draw(); }
@@ -2087,9 +2238,15 @@ document.addEventListener("click",e=>{
     else if(a==="pinclear"){ PIN=null; pinDraw(); renderMapChips(); }
     else if(a==="mundo"){ MS.pts.pop(); measDraw(); }
     else if(a==="mclr"){ MS.pts=[]; measDraw(); }
-    else if(a==="mdone") measStop();
-    else if(a==="cheat"){ const f=$("#sheetfr"); if(!f.getAttribute("src")) f.setAttribute("src","cheatsheet.html"); $("#sheetov").hidden=false; }
-    else if(a==="cheatclose") $("#sheetov").hidden=true;
+    else if(a==="glretry") glRetry();
+    else if(a==="mdone"){ const n=MS.pts.length; let km=0; for(let i=1;i<n;i++) km+=hav(MS.pts[i-1][1],MS.pts[i-1][0],MS.pts[i][1],MS.pts[i][0]);
+      MS.on=false; $("#mmeas").hidden=true; $("#zmeas").setAttribute("aria-pressed","false"); measDraw();
+      if(n>1) say(`${fmtKm(km)} km Luftlinie – die Linie bleibt bis zur nächsten Messung`,4500); else measStop(); }
+    else if(a==="mypos"){ say("Suche Position …"); navigator.geolocation.getCurrentPosition(p=>{ const la=p.coords.latitude, ln=p.coords.longitude, ac=Math.round(p.coords.accuracy);
+        copy(`Mein Standort: ${f6(la)}, ${f6(ln)} (±${ac} m) – ${gPin(la,ln)}`); },e=>say(e.code===1?GPSNO():"Kein GPS-Signal – ins Freie gehen und erneut versuchen.",3500),{enableHighAccuracy:true,timeout:20000,maximumAge:60000}); }
+    else if(a==="plog"){ PT="log"; goTab("plan"); }
+    else if(a==="cheat"){ const f=$("#sheetfr"); if(!f.getAttribute("src")) f.setAttribute("src","cheatsheet.html"); $("#sheetov").hidden=false; navPush("sh"); }
+    else if(a==="cheatclose"){ if(navTop()==="sh") history.back(); else $("#sheetov").hidden=true; }
     else if(a==="bkcopy") copy(JSON.stringify({app:"offroad-uae",...S}));
     else if(a==="bkopen"){ BKO=!BKO; renderPlan(); if(BKO) requestAnimationFrame(()=>{ const t=$("#bkin"); if(t) t.focus(); }); }
     else if(a==="bkapply") bkApply();
@@ -2106,7 +2263,10 @@ document.addEventListener("click",e=>{
   if((b=t.closest("[data-rsort]"))){ F.sort=b.dataset.rsort; renderRoutes(); return; }
   if((b=t.closest("[data-csort]"))){ CF.sort=b.dataset.csort; renderCamps(); return; }
   if((b=t.closest("[data-cgrp]"))){ CF.grp=CF.grp===b.dataset.cgrp?"all":b.dataset.cgrp; renderCamps(); return; }
-  if((b=t.closest("[data-cacc]"))){ const v=+b.dataset.cacc; if(CF.acc.has(v)&&CF.acc.size>1) CF.acc.delete(v); else CF.acc.add(v); renderCamps(); return; }
+  if((b=t.closest("[data-cacc]"))){ const v=+b.dataset.cacc; if(CF.acc.size===3) CF.acc=new Set([v]); else if(CF.acc.has(v)){ CF.acc.delete(v); if(!CF.acc.size) CF.acc=new Set([1,2,3]); } else CF.acc.add(v); renderCamps(); return; }
+  if((b=t.closest("[data-ckind]"))){ CF.kind=b.dataset.ckind; renderCamps(); return; }
+  if((b=t.closest("[data-freset]"))){ if(b.dataset.freset==="r"){ Object.assign(F,{cat:"all",lv:new Set([1,2,3]),drive:0,camp:false,lc:false,todo:false,fav:false,sort:"num",today:false}); renderRoutes(); }
+    else { Object.assign(CF,{grp:"all",kind:"all",acc:new Set([1,2,3]),drive:0,nopermit:false,fav:false,sort:"num",today:false}); renderCamps(); } say("Filter zurückgesetzt"); return; }
   if((b=t.closest("[data-cdrive]"))){ CF.drive=+b.dataset.cdrive; renderCamps(); return; }
   if((b=t.closest("[data-ctog]"))){ const k=b.dataset.ctog; CF[k]=!CF[k]; renderCamps(); return; }
   if((b=t.closest("[data-mcat]"))){ const k=b.dataset.mcat; if(M.cats.size===4) M.cats=new Set([k]); else if(M.cats.has(k)){ M.cats.delete(k); if(!M.cats.size) M.cats=new Set(["sand","rock","camp","hike"]); } else M.cats.add(k); renderMapChips(); draw(); return; }
@@ -2159,6 +2319,17 @@ document.addEventListener("change",e=>{ const id=e.target.id;
   else if(id==="pf-c"){ PF.c=e.target.value; renderPlanOut(); } });
 
 if(PWA&&"serviceWorker" in navigator) navigator.serviceWorker.ready.then(()=>setConn("ok","Offline bereit")).catch(()=>{});
+/* ---------- system back button (Android) and browser back: close the topmost layer instead of leaving the app ---------- */
+let navN=0;
+function navPush(k){ try{ history.pushState({oa:++navN,k},""); }catch(_){} }
+function navTop(){ try{ const s=history.state; return s&&s.oa?s.k:null; }catch(_){ return null; } }
+addEventListener("popstate",()=>{
+  if(!$("#phv").hidden){ phCloseNow(); return; }
+  if(!$("#sheetov").hidden){ $("#sheetov").hidden=true; return; }
+  if(view==="detail"){ closeDetailNow(); return; }
+  if(tab!=="home") goTab("home"); });
+/* keyboard: elements with role=link (hero map, area header) open like a click */
+document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.getAttribute&&e.target.getAttribute("role")==="link"){ e.preventDefault(); e.target.click(); } });
 applyLight(); lastLD=LDAY();
 renderHome();
 }
