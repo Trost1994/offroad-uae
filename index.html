@@ -929,6 +929,7 @@ async function copy(t){
 }
 const ext = (href,cls,inner,label) => `<a class="${cls}" href="${href}" target="_blank" rel="noopener"${label?` aria-label="${esc(label)}"`:""}>${inner}</a>`;
 const linePts = r => r.wp.map((w,i)=>[w,i]).filter(([w])=>"swe".includes(w[3]));
+const rLine = r => r.trk ? r.trk.map(q=>[q[1],q[0]]) : linePts(r).map(([w])=>[w[1],w[2]]);   // [lat,lng]
 function legs(r){ const idx=linePts(r); if(!r.line||idx.length<2) return []; const out=[]; for(let a=0;a<idx.length-1;a+=4) out.push(idx.slice(a,Math.min(a+5,idx.length))); return out; }
 const allCoords = r => r.wp.map((w,i)=>`${r.id}-${i+1} ${w[0]}: ${f6(w[1])}, ${f6(w[2])}`).join("\n");
 const short = s => String(s).replace(/\s*\((DCT|DCT, 2 Tage)\)/,"");
@@ -1129,7 +1130,7 @@ function drawThumb(cv,id,bmp){ const t=C2.th.items[id], o=OBJ(id); if(!t||!o) re
       const v=Math.min(u,1.6*dpr); g.fillStyle="rgba(224,122,46,.14)"; g.fill(); g.setLineDash([]); g.lineWidth=3.6*v; g.strokeStyle="rgba(255,255,255,.8)"; g.stroke(); g.setLineDash([4*v,3*v]); g.lineWidth=2*v; g.strokeStyle="#C2570C"; g.stroke(); g.setLineDash([]); } }
   else if(kind==="c"){ const x=X(o.lng), y=Y(o.lat), s=6.5*u; g.beginPath(); g.moveTo(x,y-s); g.lineTo(x+s*1.05,y+s*.72); g.lineTo(x-s*1.05,y+s*.72); g.closePath();
     g.lineJoin="round"; g.lineWidth=2.4*u; g.strokeStyle="#FFFFFF"; g.stroke(); g.fillStyle=col; g.fill(); }
-  else { const pts=linePts(o).map(([w])=>[X(w[2]),Y(w[1])]);
+  else { const pts=(kind==="r"?rLine(o):linePts(o).map(([w])=>[w[1],w[2]])).map(q=>[X(q[1]),Y(q[0])]);
     if((kind==="h"||o.line)&&pts.length>1){ g.lineJoin="round"; g.lineCap="round"; g.beginPath(); pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
       g.setLineDash([]); g.lineWidth=5*u; g.strokeStyle="rgba(255,255,255,.92)"; g.stroke(); if(kind==="h") g.setLineDash([3.2*u,2.6*u]); g.lineWidth=2.8*u; g.strokeStyle=col; g.stroke(); g.setLineDash([]);
       dot(pts[0][0],pts[0][1],3.7*u,col,"#FFFFFF",1.7*u); const e=pts[pts.length-1]; dot(e[0],e[1],3.2*u,"#FFFFFF",col,1.9*u); }
@@ -1200,7 +1201,7 @@ function profile(id){ const p=(C2.prof[id]||{}).p; if(!p||p.length<2) return "";
   const W=350, H=46, km=p[p.length-1][0]||1, lo=Math.min(...p.map(q=>q[1])), hi=Math.max(...p.map(q=>q[1])), a=lo-Math.max(20,(hi-lo)*.25), b=hi+Math.max(10,(hi-lo)*.1);
   const X=t=>t/km*W, Y=e=>H-(e-a)/(b-a)*H, line=p.map((q,i)=>(i?"L":"M")+X(q[0]).toFixed(1)+" "+Y(q[1]).toFixed(1)).join("");
   const step=km>40?20:km>16?5:km>6?2:1, ticks=[]; for(let t=0;t<=km+.01;t+=step) ticks.push(t);
-  return `<svg viewBox="0 0 ${W} ${H+16}" width="${W}" height="${H+16}" role="img" aria-label="Höhe an den Wegpunkten, ${lo} bis ${hi} m"><defs><linearGradient id="pg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9926A" stop-opacity=".75"/><stop offset="1" stop-color="#B9926A" stop-opacity=".12"/></linearGradient></defs><path d="${line}L${W} ${H}L0 ${H}Z" fill="url(#pg${id})"/><path d="${line}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>${p.map(q=>`<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="2.4" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.3"/>`).join("")}<path d="M0 ${H+.5}H${W}" stroke="var(--faint)"/>${ticks.map(t=>`<text x="${X(t)+(t?0:1)}" y="${H+13}" text-anchor="${t?(X(t)>W-20?"end":"middle"):"start"}" font-family="PlexC,Plex,sans-serif" font-weight="500" font-size="10.5" fill="var(--mute)">${String(Math.round(t*10)/10).replace(".",",")} km</text>`).join("")}</svg>`; }
+  return `<svg viewBox="0 0 ${W} ${H+16}" width="${W}" height="${H+16}" role="img" aria-label="Höhenprofil, ${lo} bis ${hi} m"><defs><linearGradient id="pg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9926A" stop-opacity=".75"/><stop offset="1" stop-color="#B9926A" stop-opacity=".12"/></linearGradient></defs><path d="${line}L${W} ${H}L0 ${H}Z" fill="url(#pg${id})"/><path d="${line}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>${(C2.prof[id].d?[p[0],p[p.length-1]]:p).map(q=>`<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="2.4" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.3"/>`).join("")}<path d="M0 ${H+.5}H${W}" stroke="var(--faint)"/>${ticks.map(t=>`<text x="${X(t)+(t?0:1)}" y="${H+13}" text-anchor="${t?(X(t)>W-20?"end":"middle"):"start"}" font-family="PlexC,Plex,sans-serif" font-weight="500" font-size="10.5" fill="var(--mute)">${String(Math.round(t*10)/10).replace(".",",")} km</text>`).join("")}</svg>`; }
 const vchip = (k,t,i) => `<span class="vd ${k}">${ic(i)}${t}</span>`;
 
 /* ---------- list rows ---------- */
@@ -1280,7 +1281,7 @@ function heroMap(){ const u=(HX1-HX0)/Math.max(320,Math.min(innerWidth||390,1100
   if(B.emir) h+=`<path d="${B.emir}" fill="none" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 3" opacity=".45" vector-effect="non-scaling-stroke"/>`;
   h+=`<path d="${B.border}" fill="none" stroke="var(--mink)" stroke-width="1.2" stroke-dasharray="7 3 1.5 3" opacity=".5" vector-effect="non-scaling-stroke"/>`;
   for(const r of B.roads) if(r.t==="maj") h+=`<path d="${r.d}" fill="none" stroke="var(--road)" stroke-width="1.2" opacity=".55" vector-effect="non-scaling-stroke"/>`;
-  for(const r of R){ const pts=linePts(r).map(([w])=>P(w[1],w[2]).join(",")).join(" ");
+  for(const r of R){ const pts=rLine(r).map(q=>P(q[0],q[1]).join(",")).join(" ");
     if(r.line&&pts.includes(" ")) h+=`<polyline points="${pts}" fill="none" stroke="${LVC[r.lvl]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"${r.cat==="rock"?' stroke-dasharray="6 4"':""}/>`; }
   for(const c of C){ const [x,y]=P(c.lat,c.lng); h+=tent(x,y,3.3*u,"var(--ink2)"); }
   for(const r of R){ const [x,y]=P(r.wp[0][1],r.wp[0][2]); h+=`<circle cx="${x}" cy="${y}" r="${4.2*u}" fill="${LVC[r.lvl]}" stroke="#fff" stroke-width="${1.3*u}"/>`; }
@@ -1442,13 +1443,13 @@ function headerOverlay(o,d){ const pj=projOf(d), k=d.w/Math.max(320,Math.min(inn
   const camp=(c,on)=>{ const [x,y]=pj(c.lat,c.lng), s=on?1.25:1; return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k*s})"><circle r="11" fill="${on?"#1B2230":"#fff"}" stroke="${on?"#fff":"#1B2230"}" stroke-width="1.6"/><g transform="translate(-7 -7.5) scale(.58)" fill="none" stroke="${on?"#fff":"#1B2230"}" stroke-width="2.4" stroke-linejoin="round">${I.tent}</g></g>${on?`<text x="${(x+16*k).toFixed(1)}" y="${(y+5*k).toFixed(1)}" font-family="Plex,sans-serif" font-size="${14*k}" font-weight="600" fill="#1B2230" stroke="rgba(246,246,243,.9)" stroke-width="${3*k}" paint-order="stroke">${c.id}</text>`:""}`; };
   const rcol = r => r.lvl===1?"#2F7A4D":r.lvl===2?"#2556A3":"#1B2230";
   let h="";
-  if(kind==="r"){ const lp=linePts(o).map(([w])=>[w[1],w[2]]);
+  if(kind==="r"){ const lp=rLine(o);
     if(o.line) h+=line(lp,rcol(o),o.cat==="rock"?[7,5]:null);
     o.wp.forEach((w,i)=>{ if(i>0&&i<o.wp.length-1) h+=dot(w[1],w[2]); });
     o.camps.forEach(id=>h+=camp(CID[id],false));
     const s=o.wp[0], e=o.wp[o.wp.length-1]; if(o.wp.length>1) h+=mk(e[1],e[2],"B"); h+=mk(s[1],s[2],o.wp.length>1?"A":"S"); }
   else if(kind==="h"){ const lp=o.wp.filter(w=>"swe".includes(w[3])).map(w=>[w[1],w[2]]); h+=line(lp,"#1B2230",[1.5,5]); const s=o.wp[0]; h+=mk(s[1],s[2],"S"); }
-  else { o.route_ids.forEach(id=>{ const r=RID[id]; if(r.line) h+=line(linePts(r).map(([w])=>[w[1],w[2]]),rcol(r),r.cat==="rock"?[7,5]:null); }); C.filter(c=>c.id!==o.id&&c.route_ids.some(x=>o.route_ids.includes(x))).forEach(c=>h+=camp(c,false)); h+=camp(o,true); }
+  else { o.route_ids.forEach(id=>{ const r=RID[id]; if(r.line) h+=line(rLine(r),rcol(r),r.cat==="rock"?[7,5]:null); }); C.filter(c=>c.id!==o.id&&c.route_ids.some(x=>o.route_ids.includes(x))).forEach(c=>h+=camp(c,false)); h+=camp(o,true); }
   return h; }
 async function headerPaint(o){ const d=DEMOF(o.id); if(!d) return; const [lat,lng]=ctrOf(o);
   try{ const v=await lit(d.name,{ck:"dh:"+d.name,lat,lng,q:d.q,f:2,cell:d.cell,pal:d.pal,exag:exagFor(d.lo,d.hi),soft:10}); const cv=$("#v-detail .dh canvas"); if(cv&&detail&&DEMOF(detail.id).name===d.name) paint(cv,v); }
@@ -1479,15 +1480,15 @@ function routeDetail(r){
   h+=`<div class="sheet"><div class="wrap"><div class="dk">${r.id}<span class="lvp l${r.lvl}">${sig(r.lvl,9)}${LV[r.lvl]}</span><span class="lvp lc">${catName(r)}</span>${isDone(r.id)?`<span class="lvp lc">${ic("check",' style="width:12px;height:12px;stroke-width:2.2"')}gefahren</span>`:""}</div>
     <div class="dt"><h1>${esc(short(r.name))}</h1>${AR(r.id)?`<span class="ar" lang="ar">${esc(AR(r.id))}</span>`:""}</div><div class="dsub">${esc(r.region)}</div>
     ${lightWindow(r)}
-    <div class="facts3"><div><b>${esc(r.drive)}</b><span>Anfahrt, ${r.km} km</span></div><div><b>${esc(durShort(r.dur))}</b><span>Dauer</span></div><div><b>${elev(r.id)||esc(r.len)}</b><span>${elev(r.id)?"Höhe an den Wegpunkten":"Strecke"}</span></div></div>
-    ${profile(r.id)?`<div class="prof">${profile(r.id)}</div>`:""}
+    <div class="facts3"><div><b>${esc(r.drive)}</b><span>Anfahrt, ${r.km} km</span></div><div><b>${esc(durShort(r.dur))}</b><span>Dauer</span></div><div><b>${elev(r.id)||esc(r.len)}</b><span>${elev(r.id)?((C2.prof[r.id]||{}).d?"Höhe entlang der Linie":"Höhe an den Wegpunkten"):"Strecke"}</span></div></div>
+    ${profile(r.id)?`<div class="prof">${profile(r.id)}${(C2.prof[r.id]||{}).d?`<p class="small mute" style="margin:4px 0 0">${(C2.prof[r.id].asc!=null?`Anstieg gesamt ca. ${C2.prof[r.id].asc} m · steilste Stelle ca. ${C2.prof[r.id].gr} % · `:"")}aus Höhendaten (30-m-Raster), Dünen und Stufen geglättet</p>`:""}</div>`:""}
     <div class="cta">${ext(gNav(st[1],st[2]),"btn p",ic("nav")+(one?"Navigation starten":"Zum Start navigieren"))}<button class="btn s" data-fav="${r.id}" aria-pressed="${isFav(r.id)}" aria-label="${isFav(r.id)?"Aus Merkliste entfernen":"Merken"}">${ic("mark")}</button></div>
     <p class="lead">${esc(r.txt)}</p>
     <div class="two"><button class="btn s sm" data-act="dmap">${ic("karte")}Auf Karte</button><button class="btn s sm" data-plan="r:${r.id}">${ic("cal")}Tour planen</button></div>${photosHTML(r)}`;
   if(L.length) h+=`<div class="sec"><h2>In Google Maps</h2><div class="legs">${L.map((seg,k)=>ext(gRoute(seg.map(([w])=>w)),"btn s full",ic("route")+(L.length===1?`Ganze Strecke, ${seg.length} Punkte`:`Teil ${k+1}: Wegpunkt ${seg[0][1]+1} bis ${seg[seg.length-1][1]+1}`))).join("")}</div>
     <p class="small mute" style="margin:10px 0 0">Google routet nur über bekannte Straßen und Pisten – im Gelände den Wegpunkten folgen. Pro Link höchstens drei Zwischenstopps${L.length>1?", daher in Teilen":""}.</p></div>`;
   h+=`<div class="sec"><h2>Wegpunkte</h2>${r.wp.map((w,i)=>wpRow(w,i)).join("")}<button class="btn s full sm" style="margin-top:10px" data-copy="${esc(allCoords(r))}">${ic("copy")}Alle Koordinaten kopieren</button></div>`;
-  h+=`<div class="sec"><h2>Fakten</h2><dl class="facts"><div><dt>Strecke</dt><dd>${esc(r.len)}</dd></div><div><dt>Untergrund</dt><dd>${esc(r.ground)}</dd></div><div><dt>Fahrzeug</dt><dd>${esc(r.car)}</dd></div><div><dt>LC250 (Serie)</dt><dd class="${lc[0]}">${lc[1]}</dd></div>${r.best?`<div><dt>Beste Zeit</dt><dd>${esc(r.best)}</dd></div>`:""}${r.net?`<div><dt>Netz</dt><dd>${esc(r.net)}</dd></div>`:""}</dl></div>`;
+  h+=`<div class="sec"><h2>Fakten</h2><dl class="facts"><div><dt>Strecke</dt><dd>${esc(r.len)}</dd></div><div><dt>Untergrund</dt><dd>${esc(r.ground)}</dd></div>${r.trk?`<div><dt>Linie</dt><dd>${r.trkPct>=50?`folgt auf ${r.trkPct} % den Pisten aus OpenStreetMap, sonst Luftlinie`:r.trkPct>0?`nur zu ${r.trkPct} % auf bekannten Pisten, sonst Luftlinie`:"Luftlinie zwischen den Wegpunkten – im Gelände den Wegpunkten folgen"} · ca. ${String(r.lkm).replace(".",",")} km</dd></div>`:""}<div><dt>Fahrzeug</dt><dd>${esc(r.car)}</dd></div><div><dt>LC250 (Serie)</dt><dd class="${lc[0]}">${lc[1]}</dd></div>${r.best?`<div><dt>Beste Zeit</dt><dd>${esc(r.best)}</dd></div>`:""}${r.net?`<div><dt>Netz</dt><dd>${esc(r.net)}</dd></div>`:""}</dl></div>`;
   if(r.steps.length) h+=`<div class="sec"><h2>Roadbook</h2><ol class="steps">${r.steps.map(s=>`<li>${refs(s)}</li>`).join("")}</ol></div>`;
   if(r.hl.length) h+=`<div class="sec"><h2>Highlights</h2><ul class="pl">${r.hl.map(x=>`<li>${refs(x)}</li>`).join("")}</ul></div>`;
   if(r.warn.length) h+=`<div class="alert"><b>Achtung</b><ul class="pl">${r.warn.map(x=>`<li>${refs(x)}</li>`).join("")}</ul></div>`;
@@ -1754,7 +1755,7 @@ function kitHTML(x){ const r=x.r, sand=r&&r.cat==="sand", m=ymd(PF.d)[1], hot=m>
 // fuel: estimate for the whole tour against the tank; rule of thumb "turn back at half a tank"
 const VEHK="offroad-uae-veh", VEH0={tank:110,road:11,sand:25,rock:18}; let VEH={...VEH0}, VEHO=false;
 try{ const v=JSON.parse(localStorage.getItem(VEHK)||"{}"); for(const k in VEH0) if(typeof v[k]==="number"&&v[k]>0&&v[k]<500) VEH[k]=v[k]; }catch(_){}
-function fuelHTML(x,fu){ const r=x.r, oneway=r?r.km:x.c.km, off=r&&!x.multi?Math.round((r.airlen||0)*1.4):0, toC=r&&x.c?x.tcKm:0;
+function fuelHTML(x,fu){ const r=x.r, oneway=r?r.km:x.c.km, off=r&&!x.multi?Math.round(r.lkm?r.lkm*(r.trkPct>=50?1.05:1.3):(r.airlen||0)*1.4):0, toC=r&&x.c?x.tcKm:0;
   const lOut=oneway*VEH.road/100, lOff=off*(r&&r.cat==="sand"?VEH.sand:VEH.rock)/100, lTot=lOut*2+lOff+toC*VEH.road/100, pct=Math.round(lTot/VEH.tank*100), half=lOut+lOff>VEH.tank/2;
   let h=`<div class="card"><h3>Tanken und Reichweite</h3>`;
   if(fu) h+=`<div class="wp" style="padding:0 0 10px"><span class="plt">${ic("fuel",' style="width:16px;height:16px;stroke-width:1.8"')}</span><div class="m"><b>${esc(fu.n)}</b><span>${fmtKm(fu.km)} km Luftlinie vom ${x.r?"Start":"Camp"} · letzte Tankstelle laut OpenStreetMap</span></div>${ext(gNav(fu.lat,fu.lng),"ib p",ic("nav"),"Navigation zur Tankstelle")}</div>`;
@@ -1813,7 +1814,7 @@ function renderInfo(){
     ${[1,2,3].map(l=>`<div class="rule"><b style="display:flex;align-items:center;gap:8px">${sig(l,13)}${LV[l]} <span class="mute" style="font-weight:400">· Stufe ${l}, ${LVF[l]}</span></b>${["Jedes 4x4/SUV mit reduziertem Luftdruck; kaum Bergungsrisiko.","Echte Dünen bzw. Geröll; Bergeausrüstung und zweites Fahrzeug empfohlen.","Steile Slipfaces, Stufen und Felsrampen; nur mit Erfahrung, Konvoi und Spotter."][l-1]}</div>`).join("")}
     <div class="rule"><b>Spätester Start</b>Uhrzeit, bis zu der du in Dubai losfahren musst: Sonnenuntergang am Start minus Anfahrt, Dauer (obere Angabe im Atlas) und Puffer (30 min Tagestour, 45 min mit Camp). Eine Faustregel ohne Pannen und Bergungen. Abendrot heißt: weniger als eine Stunde Zeit oder zu spät.</div>
     <div class="rule"><b>Geländebilder</b>Aus Höhendaten (AWS Terrain Tiles, rund 30 m Raster), im Gerät beleuchtet: Licht von Nordwesten, mit „Sonnenstand“ nach der echten Sonne bzw. dem Mond. Höhen leicht überhöht, enge Wadis und kleine Dünen werden geglättet.</div>
-    <div class="rule"><b>Karte</b>Durchgezogene Linie = Sand, gestrichelt = Fels/Wadi, Kennung am Streckenstart, Zelt = Camp, orange Fläche = Camp-Areal (A01–A22, ein Gebiet statt eines festen Platzes), H = Wanderung. Anfahrt geschätzt ab Dubai-Zentrum.</div>
+    <div class="rule"><b>Karte</b>Durchgezogene Linie = Sand, gestrichelt = Fels/Wadi, Kennung am Streckenstart, Zelt = Camp, orange Fläche = Camp-Areal (A01–A22, ein Gebiet statt eines festen Platzes), H = Wanderung. Fels- und Wadi-Strecken folgen, wo es passt, den Pisten aus OpenStreetMap; sonst verbindet eine Luftlinie die Wegpunkte – im Gelände gelten immer die Wegpunkte. Anfahrt geschätzt ab Dubai-Zentrum.</div>
     <div class="rule"><b>Grundkarte</b>Straßen weiß, Autobahnen breiter · Piste/Track braun gestrichelt (ab Zoomstufe 9,5) · rot schraffiert = Militärgebiet (Sperrzone) · grün gestrichelt = Schutzgebiet · Zapfsäule = Tankstelle (ab Zoom 11). Relief im Schweizer Stil mit Licht von Nordwesten, im Hajar Höhenlinien alle 100 m (alle 500 m kräftiger, mit Höhe). Straßen und Gebiete aus OpenStreetMap/Overture (Stand Nov. 2026): Pisten können fehlen oder gesperrt sein, vor Ort gelten Schilder.</div>
     <div class="rule"><b>Arabische Namen</b>Aus OpenStreetMap/Overture, nur wo ein Ort aus dem Namen im Umkreis von 8 km liegt oder der Name gut bekannt ist.</div>
     <div class="rule"><b>Datenqualität</b>A = offiziell/aktuell (2024–2026) · B = Buch (Nov. 2025) oder aktueller Bericht · C = ältere Einzelquelle, vor Ort prüfen.</div></div>`;
@@ -1913,7 +1914,7 @@ function svgDraw(){
   const sr = sel&&(sel.t==="r"||sel.t==="w")?sel.id:null;
   const list=R.filter(r=>rOn(r)||r.id===sr); if(sr){ const i=list.findIndex(r=>r.id===sr); if(i>=0) list.push(list.splice(i,1)[0]); }
   for(const r of list){ const rel=related(r), op=rel?1:.28, me=sr===r.id, col=LVC[r.lvl];
-    const pts=linePts(r).map(([w])=>P(w[1],w[2]).join(",")).join(" ");
+    const pts=rLine(r).map(q=>P(q[0],q[1]).join(",")).join(" ");
     if(r.line&&pts.includes(" ")){ h+=`<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${me?5:3}" opacity="${op}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" ${r.cat==="rock"?'stroke-dasharray="7 5"':''}/>`;
       h+=`<polyline class="mk" data-r="${r.id}" points="${pts}" fill="none" stroke="transparent" stroke-width="18" vector-effect="non-scaling-stroke"/>`; }
     r.wp.forEach((w,i)=>{ const [x,y]=P(w[1],w[2]); const a=`class="mk" data-r="${r.id}" data-i="${i}" opacity="${op}"`;
@@ -2158,7 +2159,7 @@ const FCx=f=>({type:"FeatureCollection",features:f}), Ftx=(type,coordinates,prop
 function glDraw(){ if(!glReady||!GLM) return; const L=isDark()?LCD:LCL, z=glZoomed;
   const sr=sel&&(sel.t==="r"||sel.t==="w")?sel.id:null, lines=[], pts=[], cs=[], hs=[], as=[];
   for(const r of R){ if(!(rOn(r)||r.id===sr)) continue; const rel=related(r), op=rel?1:.28, me=sr===r.id?1:0, col=L[r.lvl], s=me?2:rel?1:0;
-    const lp=linePts(r).map(([w])=>[w[2],w[1]]);
+    const lp=r.trk||linePts(r).map(([w])=>[w[2],w[1]]);
     if(r.line&&lp.length>1) lines.push(Ftx("LineString",lp,{k:"r",id:r.id,cat:r.cat,col,op,me,s}));
     r.wp.forEach((w,i)=>{ const c=[w[2],w[1]];
       if(i===0) pts.push(Ftx("Point",c,{k:"r",id:r.id,i:0,t:"st",col,op,me,s:s*2+1,big:(z||me)?1:0}));
