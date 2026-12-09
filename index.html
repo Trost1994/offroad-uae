@@ -470,7 +470,7 @@ html.phlock,html.phlock body{overflow:hidden}
   <div class="mtop"><button class="msb glass" data-act="msopen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/></svg>Ort, Strecke oder Camp</button><div class="chips" id="mchips"></div></div>
   <div class="msearch glass" id="msearch" hidden><div class="msbar"><div class="sfield"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/></svg><input type="search" id="msq" placeholder="Ort, Strecke oder Camp" aria-label="Karte durchsuchen" autocomplete="off" enterkeyhint="search"><button class="sx" type="button" aria-label="Suche löschen" hidden><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div><button class="btn s sm" data-act="msclose">Fertig</button></div><div class="msres" id="msres" role="listbox" aria-label="Suchergebnisse"></div></div>
   <div class="mpanel glass" id="mlayers" hidden></div>
-  <div class="mmeas glass" id="mmeas" hidden><div class="mv" aria-live="polite">Tippe auf die Karte, um Punkte zu setzen</div><div class="btns"><button class="btn s sm" data-act="mundo">Letzter weg</button><button class="btn s sm" data-act="mclr">Neu</button><button class="btn p sm" data-act="mdone">Fertig</button></div></div>
+  <div class="mmeas glass" id="mmeas" hidden><div class="mv" aria-live="polite">Tippe auf die Karte, um Punkte zu setzen</div><div class="btns"><button class="btn s sm" data-act="mundo">Letzten Punkt löschen</button><button class="btn s sm" data-act="mclr">Neu</button><button class="btn p sm" data-act="mdone">Fertig</button></div></div>
   <div class="scale" id="scale" aria-hidden="true"><svg width="18" height="26" viewBox="0 0 22 30"><path d="M11 1 19 26 11 21 3 26z" fill="var(--ink)"/><path d="M11 1 11 21 3 26z" fill="var(--surf)" stroke="var(--ink)" stroke-width="1"/></svg><div class="sb"><i></i><span>10 km</span></div></div>
   <div class="mctl glass">
     <button id="zlay" class="glonly" aria-label="Kartenebenen und Ausschnitte" aria-expanded="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="m12 4 8.5 4.3L12 12.6 3.5 8.3z"/><path d="m3.5 12.2 8.5 4.3 8.5-4.3"/><path d="m3.5 16 8.5 4.3 8.5-4.3"/></svg></button>
@@ -1000,9 +1000,9 @@ function drawThumb(cv,id,bmp){ const t=C2.th.items[id], o=OBJ(id); if(!t||!o) re
       g.setLineDash([]); g.lineWidth=5*u; g.strokeStyle="rgba(255,255,255,.92)"; g.stroke(); if(kind==="h") g.setLineDash([3.2*u,2.6*u]); g.lineWidth=2.8*u; g.strokeStyle=col; g.stroke(); g.setLineDash([]);
       dot(pts[0][0],pts[0][1],3.7*u,col,"#FFFFFF",1.7*u); const e=pts[pts.length-1]; dot(e[0],e[1],3.2*u,"#FFFFFF",col,1.9*u); }
     else for(const w of o.wp.filter(w=>w[3]==="p"||w[3]==="s")) dot(X(w[2]),Y(w[1]),3.6*u,col,"#FFFFFF",1.7*u); }
-  cv.dataset.done=id+UIMODE; cv.classList.add("on"); }
+  cv.dataset.thdone=id+UIMODE; cv.classList.add("on"); }
 const TQ=[]; let tqRun=false;
-function thumbs(root){ (root||document).querySelectorAll("canvas[data-th]").forEach(cv=>{ const id=cv.dataset.th; if(!C2.th.items[id]||!OBJ(id)||cv.dataset.done===id+UIMODE) return;
+function thumbs(root){ (root||document).querySelectorAll("canvas[data-th]").forEach(cv=>{ const id=cv.dataset.th; if(!C2.th.items[id]||!OBJ(id)||cv.dataset.thdone===id+UIMODE) return;
     const b=SATC.get(id); if(b){ drawThumb(cv,id,b); return; } if(!TQ.includes(cv)) TQ.push(cv); });
   if(!tqRun) tqNext(); }
 async function tqNext(){ const cv=TQ.shift(); if(!cv){ tqRun=false; return; } tqRun=true;
@@ -1110,14 +1110,17 @@ function shareText(ds,t,rid,cid,note){ const x=tripCalc(ds,t,rid,cid); if(!x) re
   if(x.r) L.push(`Start: ${gPin(x.loc[0],x.loc[1])}`);
   if(x.c) L.push(`Camp: ${x.c.id} ${x.c.name} – ${gPin(x.c.lat,x.c.lng)}`);
   L.push(`Sonnenuntergang: ${fmtMin(x.sun.set)}${x.multi?"":` · spätestens losfahren: ${fmtMin(x.latest)}`}`);
+  if(!x.multi&&x.margin<0) L.push(`ACHTUNG: Zeitplan zu knapp – ${fmtDur(-x.margin)} zu spät für die Ankunft vor Sonnenuntergang (mit ${x.buf} min Puffer)`);
+  if(x.c) L.push(`Rechtslage Camp: ${LEGAL[x.c.legal[0]]}`);
   if(note) L.push(`Notiz: ${note}`);
-  L.push("Notruf UAE: Polizei 999 · Rettung 998");
+  L.push("Notruf UAE: Polizei 999 · Rettung 998 · Feuerwehr 997 · Küstenwache 996 · Suche und Rettung 995");
   return L.join("\n"); }
 
 /* ---------- planner state (used by Heute and Planung) ---------- */
+const planCamp = r => r.camps.find(i=>CID[i]&&!["no","unk"].includes(CID[i].legal[0]))||r.camps[0]||"";
 const freshPF = () => ({d:nextSat(), t:"07:00", r:"", c:"", n:"", edit:null});
 let PF=freshPF(), PX=null, PDEL=null, PT="trips";
-function planWith(k,id){ PF={...freshPF()}; if(k==="r"&&RID[id]){ PF.r=id; PF.c=RID[id].camps[0]||""; } else if(k==="c"&&CID[id]){ PF.c=id; PF.r=CID[id].route_ids[0]||""; }
+function planWith(k,id,cid,note){ PF={...freshPF()}; if(note) PF.n=note; if(k==="r"&&RID[id]){ PF.r=id; PF.c=cid&&CID[cid]?cid:planCamp(RID[id]); } else if(k==="c"&&CID[id]){ PF.c=id; PF.r=CID[id].route_ids[0]||""; }
   PT="trips"; stack=[]; goTab("plan","none"); requestAnimationFrame(()=>{ const f=$("#p-form"); if(f) f.scrollIntoView({block:"start"}); }); }
 
 /* ---------- Heute ---------- */
@@ -1168,11 +1171,12 @@ function todayHTML(){ const td=uaeToday(); if(LDAY()!==td) return "";
     (fit.length>3?`<div class="more2"><button class="btn s sm" data-act="alltoday">${ic("entdecken")}Alle ${fit.length} in Entdecken</button></div>`:""); }
 function renderHome(){
   const td=uaeToday(), sat=wkStart(), sun=addDays(sat,1), loc=sunLoc(), sunD=sunAt(sat,A.origin[0],A.origin[1]), mo=moonAt(sat), sky=moonSky(mo.frac), sea=season(sat);
-  const wkI=A.weekends[isoWeek(td)%A.weekends.length], wid=(/\b([SRC]\d{2})\b/.exec(wkI.txt)||[])[1];
+  const wkI=A.weekends[isoWeek(td)%A.weekends.length], wIds=[...wkI.txt.matchAll(/\b([SRCH]\d{2})\b/g)].map(m=>m[1]),
+    wR=wIds.find(i=>"SR".includes(i[0])&&RID[i]), wC=wIds.find(i=>i[0]==="C"&&CID[i]), wX=[...new Set(wIds.filter(i=>i!==wR&&i!==wC))], wid=wR||wC;
   const up=S.trips.filter(t=>t.d>=td).sort((a,b)=>a.d.localeCompare(b.d)||a.t.localeCompare(b.t))[0];
   const dr=R.filter(r=>isDone(r.id)).length, dc=C.filter(c=>isDone(c.id)).length, dh=HK.filter(x=>isDone(x.id)).length;
   // first screen = map with title + the three boxes; everything else starts below the fold
-  let h=`<div class="hfirst"><div class="hhero" data-tab="map" role="link" aria-label="Zur Karte">${heroMap()}<div class="htitle"><h1>Offroad<br>UAE</h1><p>Wüste, Wadis und Camps – von Liwa bis Musandam</p></div><span class="hcta">${ic("karte")}Karte öffnen</span></div>
+  let h=`<div class="hfirst"><div class="hhero" data-tab="map" role="link" aria-label="Zur Karte">${heroMap()}<div class="htitle"><h1>Offroad<br>UAE</h1><p>Wüste, Wadis und Camps – von Liwa bis Ras al-Khaimah</p></div><span class="hcta">${ic("karte")}Karte öffnen</span></div>
     <div class="wrap hk"><div class="kpis"><div class="kpi"><b>${R.length}</b><span>Strecken</span></div><div class="kpi"><b>${C.length}</b><span>Camps</span></div><div class="kpi"><b>${dr}<small> /${R.length}</small></b><span>gefahren</span></div></div></div></div><div class="wrap">`;
   HT=todayHTML(); h+=`<div id="htoday">${HT}</div>`;
   if(PWA&&navigator.geolocation&&(LIGHT.mode==="night"||LIGHT.mode==="blue"||carGet())) h+=carCard();
@@ -1183,7 +1187,7 @@ function renderHome(){
   h+=`<div class="gh"><h2>Dieses Wochenende</h2><span>${td>=sat?"läuft":inDays(dayDiff(td,sat))}</span></div><div class="wk"><div class="when"><div><b>${esc(fmtDay(sat,{weekday:"short",day:"numeric",month:"short"}))} – ${esc(fmtDay(sun,{weekday:"short",day:"numeric"}))}</b><span>Licht für Dubai · ${moonName(mo.phase)}</span></div>${moonSVG(mo.phase,mo.frac,44)}</div>
     <div class="f3"><div><b>${fmtMin(sunD.rise)}</b><span>Sonnenaufgang</span></div><div><b>${fmtMin(sunD.set)}</b><span>Sonnenuntergang</span></div><div><b>${Math.round(mo.frac*100)} %</b><span>${sky[0]==="ok"?"Mond, gute Sterne":"Mondlicht"}</span></div></div>
     <p><b style="font-weight:600">${esc(wkI.title)}</b> <span class="mute">· ${esc(wkI.len)}</span><br>${refs(wkI.txt)}</p><p class="small mute" style="margin-top:-4px">${sea[1]}</p>
-    ${wid?`<button class="btn p sm" data-plan="${wid[0]==="C"?"c":"r"}:${wid}">${ic("cal")}Diese Tour planen</button>`:""}</div>`;
+    ${wid?`<button class="btn p sm" data-plan="${wR?"r":"c"}:${wid}${wR&&wC?":"+wC:""}" data-note="${wX.length?"Außerdem: "+wX.join(", "):""}">${ic("cal")}Diese Tour planen</button>`:""}</div>`;
   h+=`<div class="gh"><h2>Empfehlungen</h2></div><div class="picks">${A.picks.map(p=>{ const isC=p.id[0]==="C", o=isC?CID[p.id]:RID[p.id]; return `<button class="pk" data-open="${isC?"c":"r"}:${p.id}"><canvas data-th="${p.id}" width="2" height="2" aria-hidden="true" style="object-fit:cover"></canvas><div class="pt"><small>${esc(p.title)}</small><b>${isC?"":sig(o.lvl,10)+" "}${p.id} ${esc(short(p.name))}</b><span>${esc(p.why)}</span></div></button>`; }).join("")}</div>`;
   const quick=R.filter(r=>r.min<=60&&!isDone(r.id)).sort((a,b)=>a.min-b.min).slice(0,3);
   h+=`<div class="gh"><h2>Schnell erreichbar</h2><span>bis 1 h Anfahrt, noch offen</span></div>`+(quick.length?quick.map(r=>routeRow(r)).join(""):`<p class="empty">Alle nahen Strecken gefahren.</p>`);
@@ -1216,8 +1220,9 @@ const SATSRC=`<p class="src">Vorschaubilder: Sentinel-2 cloudless 2023 © EOX, e
 /* ---------- Entdecken: filters ---------- */
 const F = {cat:"all", lv:new Set([1,2,3]), drive:0, camp:false, lc:false, todo:false, fav:false, q:"", sort:"num", today:false};
 const CF = {grp:"all", acc:new Set([1,2,3]), drive:0, nopermit:false, fav:false, q:"", sort:"num", today:false};
-const rText = r => `${r.id} ${r.name} ${r.region} ${r.emi} ${r.ground} ${r.txt} ${r.hl.join(" ")} ${AR(r.id)}`.toLowerCase();
-const cText = c => `${c.id} ${c.name} ${c.type} ${c.region} ${c.tags.join(" ")} ${c.txt} ${AR(c.id)}`.toLowerCase();
+const qNorm = v => { let s=fold(v).trim(); const m=/^([srch]) ?0?(\d{1,2})$/.exec(s); if(m) s=m[1]+m[2].padStart(2,"0"); return s; };
+const rText = r => fold(`${r.id} ${r.name} ${r.region} ${r.emi} ${r.ground} ${r.txt} ${r.hl.join(" ")} ${AR(r.id)}`);
+const cText = c => fold(`${c.id} ${c.name} ${c.type} ${c.region} ${c.tags.join(" ")} ${c.txt} ${AR(c.id)}`);
 const rMatch = r => (F.cat==="all"||F.cat===r.cat) && F.lv.has(r.lvl) && (!F.drive||r.min<=F.drive) && (!F.camp||r.camps.length) && (!F.lc||r.lc==="ok") && (!F.todo||!isDone(r.id)) && (!F.fav||isFav(r.id)) && (!F.q||rText(r).includes(F.q));
 const cMatch = c => (CF.grp==="all"||String(c.grp)===CF.grp) && CF.acc.has(c.access) && (!CF.drive||c.min<=CF.drive) && (!CF.nopermit||(c.legal[0]!=="no"&&c.legal[0]!=="unk")) && (!CF.fav||isFav(c.id)) && (!CF.q||cText(c).includes(CF.q));
 const chip = (attr,val,label,on,extra="",cls="") => `<button class="chip${cls?" "+cls:""}" ${attr}="${val}" aria-pressed="${on}">${extra}${label}</button>`;
@@ -1250,7 +1255,7 @@ function renderRoutes(){
   const SL={num:"Sortiert nach Nummer",late:"Sortiert nach spätestem Start",lvl:"Sortiert nach Stufe",drive:"Sortiert nach Anfahrt",name:"Sortiert von A bis Z"};
   $("#rinfo").innerHTML=`<span>${SL[F.sort]}${LD!==uaeToday()?", Zeiten für morgen":""}</span><span>${rs.length} ${rs.length===1?"Strecke":"Strecken"}</span>`;
   let h="";
-  if(!rs.length) h=`<p class="empty">${F.today?`Heute passt keine Strecke mit diesen Filtern mehr ins Tageslicht. „${todayLabel()}“ ausschalten oder Filter lockern.`:"Keine Strecke passt. Filter lockern oder Suche leeren."}</p>`;
+  if(!rs.length) h=`<p class="empty">${F.today?`Heute passt keine Strecke mit diesen Filtern mehr ins Tageslicht. „${todayLabel()}“ ausschalten oder Filter lockern.`:F.q?`Keine Strecke zu „${esc(F.q)}“. <button class="ref" data-act="qmap" data-q="${esc(F.q)}">Auf der Karte suchen</button>`:"Keine Strecke passt zu diesen Filtern."}</p>`;
   else if(F.sort==="lvl"){ for(const l of [1,2,3]){ const g=rs.filter(x=>x[0].lvl===l); if(!g.length) continue;
       h+=`<div class="gh" style="margin-top:20px"><h2 style="display:flex;align-items:center;gap:8px">${sig(l,13)}${LV[l]}</h2><span>${g.length}</span></div>`+g.map(x=>routeRow(x[0])).join(""); } }
   else { const g=F.sort==="num"?rs:[...rs].sort(F.sort==="late"?byLate:F.sort==="drive"?(a,b)=>a[0].min-b[0].min||a[0].lvl-b[0].lvl:(a,b)=>a[0].name.localeCompare(b[0].name,"de")); h=g.map(x=>routeRow(x[0])).join(""); }
@@ -1264,7 +1269,7 @@ function renderCamps(){
   else if(CF.sort==="name") cs.sort((a,b)=>a[0].name.localeCompare(b[0].name,"de"));
   const SLC={num:"Sortiert nach Nummer",late:"Sortiert nach spätestem Start",drive:"Sortiert nach Anfahrt",name:"Sortiert von A bis Z"};
   $("#cinfo").innerHTML=`<span>${SLC[CF.sort]}${LD!==uaeToday()?", Zeiten für morgen":""}</span><span>${cs.length} Camps</span>`;
-  let h=cs.length?cs.map(x=>campRow(x[0])).join(""):`<p class="empty">Kein Camp passt. Filter lockern oder Suche leeren.</p>`;
+  let h=cs.length?cs.map(x=>campRow(x[0])).join(""):`<p class="empty">${CF.q?`Kein Camp zu „${esc(CF.q)}“. <button class="ref" data-act="qmap" data-q="${esc(CF.q)}">Auf der Karte suchen</button>`:"Kein Camp passt zu diesen Filtern."}</p>`;
   h+=`<div class="two" style="margin-top:18px"><button class="btn s sm" data-act="cmap"${cs.length?"":" disabled"}>${ic("karte")}Auf Karte</button><button class="btn s sm" data-goto="info:i-rules">${ic("rules")}Regeln</button></div>
     <p class="src">„Start bis“ = späteste Abfahrt in Dubai, um 45 Minuten vor Sonnenuntergang am Camp zu sein – Zeit zum Aufbauen im Hellen.</p>${SATSRC}`;
   $("#clist").innerHTML=h; thumbs($("#clist")); }
@@ -1423,9 +1428,9 @@ function renderPlanOut(){ const box=$("#pout"); if(!box) return; const x=tripCal
   if(sd.rise<x.dep) ev.push([sd.rise,"sunrise","Sonnenaufgang",place]);
   ev.push([x.dep,"car","Abfahrt Dubai",`Anfahrt ${fmtDur(x.drive)}, geschätzt ab Zentrum`]);
   if(x.r) ev.push([x.arr,"tire",`Start ${x.r.id}`,esc(x.r.wp[0][0])]);
-  if(x.r&&!x.multi) ev.push([x.end,"flag","Strecke geschafft",`Dauer laut Atlas ${esc(x.r.dur)}, gerechnet mit ${fmtDur(x.dur)}`]);
+  if(x.r&&!x.multi) ev.push([x.end,"flag","Strecke geschafft",`Dauer laut Atlas: ${esc(x.r.dur)}, gerechnet mit ${fmtDur(x.dur)}`]);
   if(x.r&&x.c&&!x.multi) ev.push([x.end,"car",`Fahrt zum Camp ${x.c.id}`,x.tcSand?`ca. ${fmtDur(x.toCamp)} · ${x.tcKm} km querfeldein durch den Sand · geschätzt (Luftlinie + 30 %, 18 km/h)`:`ca. ${fmtDur(x.toCamp)} · ${x.tcKm} km${x.tcOff>=1?`, davon ca. ${x.tcOff} km abseits der Straße`:""}${x.tcRough?" · grob geschätzt (Luftlinie)":" · geschätzt nach OpenStreetMap-Straßennetz"}`]);
-  if(x.c&&!x.multi) ev.push([x.r?x.campArr:x.arr,"tent",`Camp ${x.c.id}`,esc(x.c.name)]);
+  if(x.c&&!x.multi) ev.push([x.r?x.campArr:x.arr,"tent",`Camp ${x.c.id}`,`${esc(x.c.name)} · <span class="${LGC(x.c.legal[0])}">Rechtslage: ${LEGAL[x.c.legal[0]]}</span>`]);
   if(sd.g2) ev.push([sd.g2,"sun","Goldene Stunde",`bis ${fmtMin(sd.set)}`]);
   ev.push([sd.set,"sunset","Sonnenuntergang",place]);
   ev.push([x.sun.dusk,"moon","Ende der Dämmerung","danach dunkel"]);
@@ -1439,7 +1444,7 @@ function renderPlanOut(){ const box=$("#pout"); if(!box) return; const x=tripCal
   if(x.multi) v=vchip("in","Mehrtägige Tour – Licht gilt für den Starttag","clock");
   else if(x.margin>=0) v=vchip("ok",`${x.c?"Camp erreicht":"Strecke fertig"} ${fmtHM(x.margin+x.buf)} vor Sonnenuntergang`,"check");
   else v=vchip("no",`${fmtHM(-x.margin)} zu spät – spätestens ${fmtMin(x.latest)} losfahren`,"sunset");
-  let h=(x.c?photosMini(x.c,`Camp ${x.c.id} – so sieht es aus`):"")+(x.r?photosMini(x.r,`Strecke ${x.r.id}`):"")+`<div class="pday">${esc(fmtDay(PF.d,{weekday:"long",day:"numeric",month:"long"}))}</div><div class="psub">${x.r?`${x.r.id} ${esc(short(x.r.name))}`:""}${x.r&&x.c?", danach ":""}${x.c?`Camp ${x.c.id}`:""}</div><div style="margin-top:9px">${v}</div>
+  let h=(x.c?photosMini(x.c,`Camp ${x.c.id} – Fotos aus der Umgebung`):"")+(x.r?photosMini(x.r,`Strecke ${x.r.id}`):"")+`<div class="pday">${esc(fmtDay(PF.d,{weekday:"long",day:"numeric",month:"long"}))}</div><div class="psub">${x.r?`${x.r.id} ${esc(short(x.r.name))}`:""}${x.r&&x.c?", danach ":""}${x.c?`Camp ${x.c.id}`:""}</div><div style="margin-top:9px">${v}</div>
     <ol class="tl">${tl}</ol>
     <p class="small mute" style="margin:10px 0 0">${x.multi?"":`Spätester Start für Tageslicht: <b class="cnd" style="color:var(--ink);font-weight:600">${fmtMin(x.latest)}</b> (${x.r&&x.c?`inkl. ${fmtDur(x.toCamp)} Fahrt zum Camp, `:""}mit ${x.buf} min Puffer für ${x.c?"den Camp-Aufbau":"den Rückweg zum Asphalt"}).`}</p>`;
   h+=`<div class="card"><div class="lm">${moonSVG(x.mo.phase,x.mo.frac)}<div><b style="font-weight:600">${moonName(x.mo.phase)} · ${Math.round(x.mo.frac*100)} %</b><div class="small ${sky[0]}">${sky[1]}</div></div></div>
@@ -1990,7 +1995,7 @@ function setLayer(k,on){ if(!(k in ML)) return; ML[k]=on; try{ localStorage.setI
   if(GLM&&glReady){ for(const [g,ids] of Object.entries(LG)) for(const id of ids) if(GLM.getLayer(id)) GLM.setLayoutProperty(id,"visibility",lgOn(g)?"visible":"none");
     if(GLM.getLayer("water")) GLM.setLayoutProperty("water","visibility",ML.sat?"none":"visible"); }
   if(k==="contours"&&on) glMinor(); satUI(); if(!$("#mlayers").hidden) renderLayerPanel(); }
-$("#zsat").onclick=()=>{ setLayer("sat",!ML.sat); say(ML.sat?"Satellitenbild an":"Karte"); };
+$("#zsat").onclick=()=>{ setLayer("sat",!ML.sat); say(ML.sat?"Satellitenbild an":"Satellitenbild aus"); };
 $("#zlay").onclick=()=>{ const p=$("#mlayers"), open=p.hidden; if(open){ renderLayerPanel(); if(MS.on) measStop(); msClose(); } p.hidden=!open; $("#zlay").setAttribute("aria-expanded",String(open)); };
 function measDraw(){ const n=MS.pts.length; let km=0; for(let i=1;i<n;i++) km+=hav(MS.pts[i-1][1],MS.pts[i-1][0],MS.pts[i][1],MS.pts[i][0]);
   $("#mmeas .mv").textContent = n<2 ? (n?"Nächsten Punkt antippen …":"Tippe auf die Karte, um Punkte zu setzen") : `${fmtKm(km)} km Luftlinie · ${n} Punkte`;
@@ -2052,7 +2057,7 @@ document.addEventListener("click",e=>{
   const zm=t.closest("[data-zoom]"); if(zm){ zoomTo(zm.dataset.zoom); closeLayers(); return; }
   const tb=t.closest("[data-tab]"); if(tb){ stack=[]; goTab(tb.dataset.tab); return; }
   const ex=t.closest("[data-ex]"); if(ex){ goTab(ex.dataset.ex); return; }
-  const pl=t.closest("[data-plan]"); if(pl){ const [k,id]=pl.dataset.plan.split(":"); planWith(k,id); return; }
+  const pl=t.closest("[data-plan]"); if(pl){ const [k,id,cid]=pl.dataset.plan.split(":"); planWith(k,id,cid,pl.dataset.note||""); return; }
   const gt=t.closest("[data-goto]"); if(gt){ const [tg,anc]=gt.dataset.goto.split(":"); stack=[]; goTab(tg,"none"); requestAnimationFrame(()=>{ const el=document.getElementById(anc); if(el) el.scrollIntoView({block:"start"}); }); return; }
   const pa=t.closest("[data-pact]"); if(pa){ const a=pa.dataset.pact; if(a==="save") planSave(); else if(a==="share") copy(shareText(PF.d,PF.t,PF.r,PF.c,PF.n)); else if(a==="map") mapFocus(PF.r?{t:"r",id:PF.r}:{t:"c",id:PF.c}); else if(a==="reset"){ PF=freshPF(); renderPlan(); } return; }
   const ta=t.closest("[data-tact]"); if(ta){ tripAct(ta.dataset.tact,ta.dataset.tid); return; }
@@ -2060,7 +2065,7 @@ document.addEventListener("click",e=>{
   const msi=t.closest("[data-msi]"); if(msi){ msPick(+msi.dataset.msi); return; }
   const ly=t.closest("[data-lay]"); if(ly){ if(ly.disabled) return; setLayer(ly.dataset.lay, ly.getAttribute("aria-checked")!=="true"); return; }
   const op=t.closest("[data-open]"); if(op){ const [k,id]=op.dataset.open.split(":"); openDetail(k,id); return; }
-  const ac=t.closest("[data-act]"); if(ac){ const a=ac.dataset.act; if(a==="phoff"){ phOffline(ac); return; } if(a==="satoff"){ satOffline(ac); return; }
+  const ac=t.closest("[data-act]"); if(ac){ const a=ac.dataset.act; if(a==="phoff"){ phOffline(ac); return; } if(a==="qmap"){ const q=ac.dataset.q||""; goTab("map"); setTimeout(()=>{ msOpen(); $("#msq").value=q; msRender(); },60); return; } if(a==="satoff"){ satOffline(ac); return; }
     if(a==="back") closeDetail();
     else if(a==="dmap" && detail) mapFocus({t:detail.t,id:detail.id});
     else if(a==="share" && detail) shareObj(OBJ(detail.id));
@@ -2100,8 +2105,8 @@ document.addEventListener("click",e=>{
   if((b=t.closest("[data-mcat]"))){ const k=b.dataset.mcat; if(M.cats.size===4) M.cats=new Set([k]); else if(M.cats.has(k)){ M.cats.delete(k); if(!M.cats.size) M.cats=new Set(["sand","rock","camp","hike"]); } else M.cats.add(k); renderMapChips(); draw(); return; }
   if((b=t.closest("[data-mlv]"))){ const v=+b.dataset.mlv; if(M.lv.size===3) M.lv=new Set([v]); else if(M.lv.has(v)){ M.lv.delete(v); if(!M.lv.size) M.lv=new Set([1,2,3]); } else M.lv.add(v); renderMapChips(); draw(); return; }
 });
-let qt; $("#rq").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ F.q=e.target.value.trim().toLowerCase(); renderRoutes(); },120); });
-$("#cq").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ CF.q=e.target.value.trim().toLowerCase(); renderCamps(); },120); });
+let qt; $("#rq").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ F.q=qNorm(e.target.value); renderRoutes(); },120); });
+$("#cq").addEventListener("input",e=>{ clearTimeout(qt); qt=setTimeout(()=>{ CF.q=qNorm(e.target.value); renderCamps(); },120); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(!$("#sheetov").hidden){ $("#sheetov").hidden=true; return; } if(view==="detail") closeDetail(); else if(view==="map"){ if(!$("#msearch").hidden) msClose(); else if(!$("#mlayers").hidden) closeLayers(); else if(MS.on) measStop(); else if(sel){ sel=null; showCard(); draw(); if(mapRet){ mapCamSet(mapRet,true); mapRet=null; } } } } });
 /* ---------- swipe back from the left edge (detail pages, cheat sheet), like iOS ---------- */
 { const EDGE=28; let g=null;
@@ -2143,7 +2148,7 @@ document.addEventListener("input",e=>{ const id=e.target.id; if(id==="pf-n") PF.
 document.addEventListener("change",e=>{ const id=e.target.id;
   if(id==="pf-d"){ if(e.target.value) PF.d=e.target.value; renderPlanOut(); }
   else if(id==="pf-t"){ PF.t=e.target.value||"07:00"; renderPlanOut(); }
-  else if(id==="pf-r"){ PF.r=e.target.value; const r=RID[PF.r]; if(r) PF.c=r.camps.includes(PF.c)?PF.c:(r.camps[0]||""); renderPlanForm(); renderPlanOut(); }
+  else if(id==="pf-r"){ PF.r=e.target.value; const r=RID[PF.r]; if(r) PF.c=r.camps.includes(PF.c)?PF.c:planCamp(r); renderPlanForm(); renderPlanOut(); }
   else if(id==="pf-c"){ PF.c=e.target.value; renderPlanOut(); } });
 
 if(PWA&&"serviceWorker" in navigator) navigator.serviceWorker.ready.then(()=>setConn("ok","Offline bereit")).catch(()=>{});
