@@ -503,6 +503,35 @@ html.phlock,html.phlock body{overflow:hidden}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .mfb{position:absolute;left:calc(10px + env(safe-area-inset-left));right:calc(70px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));z-index:5;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:13.5px;line-height:1.35;background:var(--glass2)}
 .mfb span{flex:1}
+
+/* Planer 2.0 */
+.sug{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.sug:first-of-type{border-top:0}
+.sug .m{flex:1;min-width:0}.sug .m b{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px}
+.sug .m>span{display:block;font-size:13px;color:var(--mute);line-height:1.35;margin-top:2px}
+.sug.on .m b{color:var(--acc)}
+.sel{display:inline-flex;align-items:center;gap:4px;font:600 13px/1 var(--sans);color:var(--okfg);flex:none}
+.sel svg.i{width:14px;height:14px}
+.dep{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--surf)}
+.dep>div{flex:1}.dep b{display:block;font-weight:600}.dep span{display:block;font-size:13px;color:var(--mute);line-height:1.4;margin-top:2px}
+.sky{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.sky>div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}
+.sky>div span{color:var(--mute)}.sky>div b{font-weight:600;text-align:right}.sky small{font-weight:400;color:var(--mute)}
+.wxl{list-style:none;margin:0;padding:0}.wxl li{display:flex;gap:9px;align-items:baseline;padding:3px 0;font-size:14.5px}
+.wxl li i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--okfg);transform:translateY(-1px)}
+.wxl li.wa i{background:var(--sonne)}.wxl li.no i{background:var(--rot)}
+.wk3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px}
+.wk3 span{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:9px;background:var(--sub)}
+.wk3 span.cur{outline:2px solid var(--acc)}
+.wk3 span i{width:8px;height:8px;border-radius:50%;background:var(--okfg)}.wk3 span.wa i{background:var(--sonne)}.wk3 span.no i{background:var(--rot)}
+.wk3 b{font-weight:600;margin-left:auto}
+.tyre{margin:0}.tyre>div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.tyre dt{color:var(--mute)}.tyre dd{margin:0;text-align:right;font-weight:500}
+.fbar{height:10px;border-radius:5px;background:var(--sub);overflow:hidden}.fbar i{display:block;height:100%;border-radius:5px;background:var(--okfg)}
+.fbar i.wa{background:var(--sonne)}.fbar i.no{background:var(--rot)}
+.veh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 10px}
+.veh label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute)}
+.veh input{height:40px;border-radius:10px;border:0;background:var(--sub);color:var(--ink);padding:0 10px;font:500 16px/1 var(--sans)}
 </style>
 </head>
 <body>
@@ -1456,6 +1485,7 @@ function campDetail(c){ const ar=c.area, rEmi=[...new Set(c.route_ids.map(id=>RI
     <p class="lead">${esc(c.txt)}</p><div>${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`;
   if(ar) h+=`<div class="abox">${ic("area")}<div><b>Gebiet statt fester Platz</b><span>Rund ${String(ar.r).replace(".",",")} km um die Mitte – im Gebiet einen geeigneten, ebenen Platz suchen, abseits von Pisten, Farmen und Wasserlinie.${ar.est?" Die Mitte ist geschätzt.":""} ${esc(ar.hint)}.</span></div></div>`;
   if(c.flood) h+=`<div class="alert"><b>Wadi-Lage:</b> bei Regenprognose nicht hier campen – Sturzflutgefahr.</div>`;
+  h+=skyCard(c);
   h+=`<div class="two"><button class="btn s sm" data-act="dmap">${ic("karte")}Auf Karte</button><button class="btn s sm" data-plan="c:${c.id}">${ic("cal")}Tour planen</button></div>`+photosHTML(c);
   h+=`<div class="sec"><h2>${ar?"Mitte des Gebiets":"Koordinaten"}</h2><div class="wp"><span class="plt">${ic(ar?"area":"tent",' style="width:16px;height:16px;stroke-width:2"')}</span><div class="m"><b>${esc(c.name)}</b><button class="co" data-copy="${f6(c.lat)}, ${f6(c.lng)}">${f6(c.lat)}, ${f6(c.lng)}</button></div>${ext(gNav(c.lat,c.lng),"ib p",ic("nav"),"Navigation zum Camp")}${ext(gPin(c.lat,c.lng),"ib",ic("pin"),"Camp in Google Maps zeigen")}</div></div>`;
   h+=`<div class="sec"><h2>Fakten</h2><dl class="facts"><div><dt>Rechtslage (${esc(c.emi)})</dt><dd class="${LGC(c.legal[0])}">${esc(c.legal[1])}</dd></div>${c.emi2?`<div><dt>Grenznähe</dt><dd class="wa">Weniger als 1 km bis ${esc(c.emi2)} – dort gilt eine andere Regel. Lage genau prüfen.</dd></div>`:""}${rEmi.length?`<div><dt>Emirat</dt><dd>${esc(rEmi.join(", "))}; für ${ar?"das Areal":"das Camp"} gilt die Regel von ${esc(c.emi)}.</dd></div>`:""}<div><dt>Zufahrt</dt><dd>${LV[c.access]} (${LVF[c.access]})</dd></div><div><dt>${ar?"Fläche":"Platz"}</dt><dd>${ar?`rund ${String(ar.r).replace(".",",")} km um die Mitte`:esc(c.cap)}</dd></div><div><dt>Region</dt><dd>${esc(c.region)}</dd></div></dl></div>`;
@@ -1537,8 +1567,8 @@ function renderPlanOut(){ const box=$("#pout"); if(!box) return; const x=tripCal
   if(sd.rise) ev.push([sd.rise,"sunrise","Sonnenaufgang",place]);
   ev.push([x.dep,"car","Abfahrt Dubai",`Anfahrt ${fmtDur(x.drive)}, geschätzt ab Zentrum`]);
   if(x.r&&x.early) ev.push([x.arr,"clock","Ankunft am Start",`noch dunkel – bis Sonnenaufgang ${fmtMin(x.sun.rise)} warten`]);
-  if(x.r) ev.push([x.start,"tire",`Start ${x.r.id}`,esc(x.r.wp[0][0])]);
-  if(x.r&&!x.multi) ev.push([x.end,"flag","Strecke geschafft",`Dauer laut Atlas: ${esc(x.r.dur)}, gerechnet mit ${fmtDur(x.dur)}`]);
+  if(x.r) ev.push([x.start,"tire",`Start ${x.r.id}`,`${esc(x.r.wp[0][0])} · Luft ablassen auf ${x.r.cat==="sand"?"1,2 bar (17 psi)":"1,8 bar (26 psi)"}`]);
+  if(x.r&&!x.multi) ev.push([x.end,"flag","Strecke geschafft",`Dauer laut Atlas: ${esc(x.r.dur)}, gerechnet mit ${fmtDur(x.dur)} · danach aufpumpen auf 2,3 bar`]);
   if(x.r&&x.c&&!x.multi) ev.push([x.end,"car",`Fahrt zum Camp ${x.c.id}`,x.tcSand?`ca. ${fmtDur(x.toCamp)} · ${x.tcKm} km querfeldein durch den Sand · geschätzt (Luftlinie + 30 %, 18 km/h)`:`ca. ${fmtDur(x.toCamp)} · ${x.tcKm} km${x.tcOff>=1?`, davon ca. ${x.tcOff} km abseits der Straße`:""}${x.tcRough?" · grob geschätzt (Luftlinie)":" · geschätzt nach OpenStreetMap-Straßennetz"}`]);
   if(x.c&&!x.multi) ev.push([x.r?x.campArr:x.arr,"tent",`Camp ${x.c.id}`,`${esc(x.c.name)} · <span class="${LGC(x.c.legal[0])}">Rechtslage: ${LEGAL[x.c.legal[0]]}</span>`]);
   if(sd.g2) ev.push([sd.g2,"sun","Goldene Stunde",`bis ${fmtMin(sd.set)}`]);
@@ -1556,12 +1586,11 @@ function renderPlanOut(){ const box=$("#pout"); if(!box) return; const x=tripCal
   else v=vchip("no",`${fmtHM(-x.margin)} zu spät – spätestens ${fmtMin(x.latest)} losfahren`,"sunset");
   let h=(x.c?photosMini(x.c,`Camp ${x.c.id} – Fotos aus der Umgebung`):"")+(x.r?photosMini(x.r,`Strecke ${x.r.id}`):"")+`<div class="pday">${esc(fmtDay(PF.d,{weekday:"long",day:"numeric",month:"long"}))}</div><div class="psub">${x.r?`${x.r.id} ${esc(short(x.r.name))}`:""}${x.r&&x.c?", danach ":""}${x.c?`Camp ${x.c.id}`:""}</div><div style="margin-top:9px">${v}</div>${PF.d<uaeToday()?`<div style="margin-top:6px">${vchip("wa","Das Datum liegt in der Vergangenheit","cal")}</div>`:""}
     <ol class="tl">${tl}</ol>${x.r&&x.r.warn.length?`<div class="alert"><b>Achtung auf ${x.r.id}</b><ul class="pl">${x.r.warn.map(w=>`<li>${refs(w)}</li>`).join("")}</ul></div>`:""}
-    <p class="small mute" style="margin:10px 0 0">${x.multi?"":`Spätester Start für Tageslicht: <b class="cnd" style="color:var(--ink);font-weight:600">${fmtMin(x.latest)}</b> (${x.r&&x.c?`inkl. ${fmtDur(x.toCamp)} Fahrt zum Camp, `:""}mit ${x.buf} min Puffer für ${x.c?"den Camp-Aufbau":"den Rückweg zum Asphalt"}).`}</p>`;
+    <p class="small mute" style="margin:10px 0 0">${x.multi?"":`Spätester Start für Tageslicht: <b class="cnd" style="color:var(--ink);font-weight:600">${fmtMin(x.latest)}</b> (${x.r&&x.c?`inkl. ${fmtDur(x.toCamp)} Fahrt zum Camp, `:""}mit ${x.buf} min Puffer für ${x.c?"den Camp-Aufbau":"den Rückweg zum Asphalt"}).`}</p>${depHTML(x)}${suggestHTML(x)}`;
   h+=`<div class="card"><div class="lm">${moonSVG(x.mo.phase,x.mo.frac)}<div><b style="font-weight:600">${moonName(x.mo.phase)} · ${Math.round(x.mo.frac*100)} %</b><div class="small ${sky[0]}">${sky[1]}</div></div></div>
-    <div style="margin-top:12px">${vchip(sea[0],sea[1],sea[0]==="ok"?"check":"sun")}</div></div>`;
-  if(fu) h+=`<div class="card"><h3>Tanken vor dem Start</h3><div class="wp" style="padding-bottom:0"><span class="plt">${ic("fuel",' style="width:16px;height:16px;stroke-width:1.8"')}</span><div class="m"><b>${esc(fu.n)}</b><span>${fmtKm(fu.km)} km Luftlinie vom ${x.r?"Start":"Camp"} · nächste Tankstelle laut OpenStreetMap</span></div>${ext(gNav(fu.lat,fu.lng),"ib p",ic("nav"),"Navigation zur Tankstelle")}</div></div>`;
+    ${x.c?skyHTML(PF.d,x.c.lat,x.c.lng):""}<div style="margin-top:12px">${vchip(sea[0],sea[1],sea[0]==="ok"?"check":"sun")}</div></div>`+wxBox(x)+kitHTML(x)+fuelHTML(x,fu);
   h+=`<div class="pacts"><button class="btn p wide" data-pact="save">${ic("check")}${PF.edit?"Änderungen speichern":"Tour speichern"}</button><button class="btn s sm" data-pact="share">${ic("share")}Text kopieren</button>${ext(gNav(x.loc[0],x.loc[1]),"btn s sm",ic("nav")+(x.r?"Zum Start":"Zum Camp"))}<button class="btn s sm" data-pact="map">${ic("karte")}Auf Karte</button><button class="btn s sm" data-pact="reset">${PF.edit?"Abbrechen":"Zurücksetzen"}</button></div>`;
-  box.innerHTML=h; phLoad(box); }
+  box.innerHTML=h; phLoad(box); wxFill(x); }
 function packHTML(t){ return `<div class="pack">${A.checklist.map(([g,xs],gi)=>`<div class="lab">${esc(g)}</div>${xs.map((x,i)=>{ const k=gi+"-"+i, on=t.ck.includes(k); return `<button class="ck" role="checkbox" aria-checked="${on}" data-ck="${t.id}|${k}"><i></i><span>${esc(x)}</span></button>`; }).join("")}`).join("")}</div>`; }
 const packTotal = () => A.checklist.reduce((s,g)=>s+g[1].length,0);
 function tripCard(t,past){ const r=t.r?BYKEY[t.r]:null, c=t.c?BYKEY[t.c]:null, x=tripCalc(t.d,t.t,r&&r.id,c&&c.id), n=dayDiff(uaeToday(),t.d);
@@ -1596,6 +1625,120 @@ function tripAct(a,id){ const t=S.trips.find(x=>x.id===id); if(!t) return;
   else if(a==="pack"){ PX=PX===id?null:id; renderPlanLists(); }
   else if(a==="done"){ if(t.r) S.done[t.r]=t.d; if(t.c) S.done[t.c]=t.d; say("Im Logbuch eingetragen"); commit(); }
   else if(a==="del"){ if(PDEL!==id){ PDEL=id; renderPlanLists(); return; } S.trips=S.trips.filter(x=>x.id!==id); PDEL=null; if(PF.edit===id){ PF=freshPF(); renderPlanForm(); } say("Tour gelöscht"); commit(); } }
+
+/* ---------- Planer 2.0: camp suggestion, recommended departure, night sky, weather, tyres, fuel range ---------- */
+const LGS={ok:0,info:1,warn:2,unk:3,no:5};
+// best camps or areas for a route: short drive from its end, legal first, the route's own camps preferred
+function campSuggest(r,ds,t){ const tc=(C2.tc||{})[r.id]||{}, e=rEnd(r);
+  const est=c=>{ if(tc[c.id]) return tc[c.id]; const d=hav(e[0],e[1],c.lat,c.lng); return [Math.max(5,Math.ceil(d*1.4/50*12)*5),Math.round(d*1.4),0]; };
+  return C.map(c=>{ const tt=est(c), on=r.camps.includes(c.id), nice=c.tags.find(x=>/windgeschützt|Sterne|dunkel|Aussicht|ruhig|einsam/i.test(x));
+      return {c,tt,on,nice,sc:tt[0]+25*(LGS[c.legal[0]]??3)-(on?15:0)-(nice?5:0)}; })
+    .filter(o=>o.tt[0]<=120).sort((a,b)=>a.sc-b.sc).slice(0,3)
+    .map(o=>{ const x=tripCalc(ds,t,r.id,o.c.id); return {...o,light:x&&!x.multi?x.margin>=0:true}; }); }
+function suggestHTML(x){ if(!x.r||x.multi) return ""; const L=campSuggest(x.r,PF.d,PF.t); if(!L.length) return "";
+  return `<div class="card"><h3>Camp-Vorschlag zu ${x.r.id}</h3><p class="small mute" style="margin:-2px 0 8px">Kurze Fahrt ab Streckenende, erlaubte Plätze zuerst.</p>${L.map(o=>{ const c=o.c, cur=PF.c===c.id;
+    return `<div class="sug${cur?" on":""}"><div class="m"><b>${ic(c.area?"area":"tent",' style="width:13px;height:13px;stroke-width:2"')}${c.id} ${esc(c.name)}</b><span>${fmtDur(o.tt[0])} ab Ende ${x.r.id} · <span class="${LGC(c.legal[0])}">${LEGAL[c.legal[0]]}</span>${o.on?" · an der Strecke":""}${o.nice?" · "+esc(o.nice):""}${o.light?"":` · <span class="no">Aufbau nicht mehr im Hellen</span>`}</span></div>
+      ${cur?`<span class="sel">${ic("check")}gewählt</span>`:`<button class="btn s sm" data-pcamp="${c.id}">Nehmen</button>`}</div>`; }).join("")}</div>`; }
+
+// recommended departure: an hour of reserve (45 min with camp), but not before the start can be reached at sunrise
+function recDep(x){ if(!x||x.multi) return null; const first=x.r&&x.sun.rise?Math.ceil((x.sun.rise-x.drive)/15)*15:5*60;
+  const t=Math.floor((x.latest-(x.c?45:60))/15)*15; return {t:Math.max(first,t), tight:t<first, first}; }
+function depHTML(x){ const d=recDep(x); if(!d) return ""; const same=hm(PF.t)===d.t;
+  return `<div class="dep"><div><b>Empfohlene Abfahrt: ${fmtMin(d.t)}</b><span>${d.tight?"Der Tag ist knapp: früher geht nicht, weil du sonst vor Sonnenaufgang im Gelände wärst.":`Rückwärts vom Sonnenuntergang gerechnet, mit ${x.c?"45":"60"} min Reserve vor dem spätesten Start (${fmtMin(x.latest)}).`}</span></div>${same?`<span class="sel">${ic("check")}eingestellt</span>`:`<button class="btn s sm" data-pdep="${fmtMin(d.t)}">Übernehmen</button>`}</div>`; }
+
+// night sky: hours that are dark (sun below −18°) and moonless, and when the core of the Milky Way stands above 10°
+const RADD=Math.PI/180;
+function starAlt(date,lat,lng,raD,decD){ const d=date.valueOf()/864e5-0.5+2440588-2451545, H=RADD*(280.16+360.9856235*d)+RADD*lng-RADD*raD, phi=RADD*lat, dc=RADD*decD;
+  return Math.asin(Math.sin(phi)*Math.sin(dc)+Math.cos(phi)*Math.cos(dc)*Math.cos(H))/RADD; }
+const NSKY=new Map();
+function nightSky(ds,lat,lng){ const key=ds+lat.toFixed(2)+lng.toFixed(2); if(NSKY.has(key)) return NSKY.get(key);
+  const t0=utcOf(ds,13), frac=AST.moon(new Date(+t0+6*36e5)).frac, out={dark:[],core:[],frac}; let dk=null, co=null, k=0;
+  for(;k<=14*6;k++){ const t=new Date(+t0+k*6e5), s=AST.sunPos(t,lat,lng).alt, m=AST.moonPos(t,lat,lng).alt, isD=s<-18&&(m<-0.5||frac<0.08), isC=isD&&starAlt(t,lat,lng,266.4,-29.0)>10;
+    if(isD&&!dk) dk=t; if(!isD&&dk){ out.dark.push([dk,t]); dk=null; } if(isC&&!co) co=t; if(!isC&&co){ out.core.push([co,t]); co=null; } }
+  const tEnd=new Date(+t0+14*36e5); if(dk) out.dark.push([dk,tEnd]); if(co) out.core.push([co,tEnd]);
+  NSKY.set(key,out); return out; }
+const spanTxt = L => L.map(([a,b])=>`${fmtMin(uaeMin(a))}–${fmtMin(uaeMin(b))}`).join(", ");
+const spanMin = L => L.reduce((s,[a,b])=>s+(b-a)/6e4,0);
+function skyHTML(ds,lat,lng){ const n=nightSky(ds,lat,lng), dm=spanMin(n.dark), cm=spanMin(n.core);
+  return `<div class="sky"><div><span>Dunkel und ohne Mond</span><b>${dm>=20?`${spanTxt(n.dark)} <small>(${fmtDur(dm)})</small>`:"kaum – der Mond ist fast die ganze Nacht da"}</b></div>
+    <div><span>Milchstraße (Zentrum)</span><b>${cm>=20?`${spanTxt(n.core)} <small>tief im Süden</small>`:"in dieser Nacht nicht zu sehen"}</b></div>
+    ${cm<20?`<p class="small mute" style="margin:6px 0 0">Das helle Zentrum steht im Winter nachts unter dem Horizont; am besten März bis September bei Neumond.</p>`:""}</div>`; }
+
+// weather (offline app only): Open-Meteo forecast at the start, cached for 3 hours
+const WXK="offroad-uae-wx"; let WX={}; const WXP={};
+try{ WX=JSON.parse(localStorage.getItem(WXK)||"{}"); }catch(_){ WX={}; }
+const wxKey=(la,ln)=>la.toFixed(1)+","+ln.toFixed(1);
+function wxSave(){ try{ const ks=Object.keys(WX).sort((a,b)=>WX[b].t-WX[a].t).slice(0,4); localStorage.setItem(WXK,JSON.stringify(Object.fromEntries(ks.map(k=>[k,WX[k]])))); }catch(_){} }
+function wxLoad(la,ln){ const k=wxKey(la,ln), c=WX[k]; if(c&&Date.now()-c.t<3*36e5) return Promise.resolve(c); if(WXP[k]) return WXP[k];
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${la.toFixed(3)}&longitude=${ln.toFixed(3)}&hourly=temperature_2m,precipitation,wind_gusts_10m,visibility&daily=precipitation_sum&timezone=Asia%2FDubai&forecast_days=16&past_days=1`;
+  WXP[k]=fetch(u).then(r=>{ if(!r.ok) throw new Error("Wetter "+r.status); return r.json(); }).then(j=>{ const v={t:Date.now(),h:j.hourly,d:j.daily}; WX[k]=v; wxSave(); return v; })
+    .catch(e=>{ if(c) return c; throw e; }).finally(()=>{ delete WXP[k]; });
+  return WXP[k]; }
+const WXL={ok:0,wa:1,no:2};
+// one day: daytime 07–18 h, with a camp also the night until 08 h; rain of the day before counts for wadis
+function wxEval(v,ds,o){ const H=v.h, i0=H.time.indexOf(ds+"T00:00"); if(i0<0) return null;
+  const rng=(a,b)=>{ const L=[]; for(let i=i0+a;i<=i0+b&&i<H.time.length;i++) L.push(i); return L; };
+  const day=rng(7,18), night=o.camp?rng(19,32):[], all=[...day,...night]; if(!day.length) return null;
+  const val=(k,i)=>H[k]&&H[k][i]!=null?H[k][i]:null, nums=(k,L)=>L.map(i=>val(k,i)).filter(x=>x!=null);
+  const g=Math.max(0,...nums("wind_gusts_10m",all)), tmax=Math.max(...nums("temperature_2m",day)), tn=nums("temperature_2m",night), tmin=tn.length?Math.min(...tn):null,
+    vis=nums("visibility",rng(4,10)), vmin=vis.length?Math.min(...vis):null, d0=v.d.time.indexOf(ds), rain=(v.d.precipitation_sum[d0]||0)+(d0>0?(v.d.precipitation_sum[d0-1]||0):0);
+  const rows=[];
+  rows.push(g>=55?["no",`Böen bis ${Math.round(g)} km/h – Sandsturm möglich, Dünen meiden`]:g>=40?["wa",`Böen bis ${Math.round(g)} km/h – Sand weht, Zelt gut abspannen`]:["ok",`Wind ruhig, Böen bis ${Math.round(g)} km/h`]);
+  if(o.wadi) rows.push(rain>=1?["no",`${fmtKm(rain)} mm Regen (Vortag und Tag) – Wadi-Fluten möglich, nicht ins Wadi`]:rain>=0.2?["wa",`Etwas Regen (${fmtKm(rain)} mm) – Wadis beobachten`]:["ok","Kein Regen – Wadis trocken"]);
+  else if(rain>=5) rows.push(["wa",`${fmtKm(rain)} mm Regen – Sand fester, Pisten matschig`]);
+  rows.push(tmax>=40?["no",`Bis ${Math.round(tmax)} °C – Hitze, nur frühmorgens fahren`]:tmax>=35?["wa",`Bis ${Math.round(tmax)} °C – viel Wasser mitnehmen`]:["ok",`Tagsüber bis ${Math.round(tmax)} °C`]);
+  if(tmin!=null) rows.push(tmin<8?["wa",`Nachts bis ${Math.round(tmin)} °C – warmer Schlafsack`]:["ok",`Nachts um ${Math.round(tmin)} °C`]);
+  if(vmin!=null&&vmin<1000) rows.push(["wa",`Morgens Nebel möglich (Sicht ${vmin<100?"unter 100":Math.round(vmin/100)*100} m)`]);
+  return {lvl:rows.reduce((m,r)=>Math.max(m,WXL[r[0]]),0),rows}; }
+const LVW=["ok","wa","no"], WXT=["Gutes Wetter","Mit Einschränkung","Ungünstig"];
+function wxBox(x){ if(!PWA) return `<div class="card"><h3>Wetter am Ziel</h3><p class="small mute" style="margin:0 0 10px">Die Wetter-Ampel gibt es in der Offline-App; Claude-Seiten dürfen keine Wetterdienste abfragen.</p>${ext("https://www.ncm.gov.ae/","btn s sm full",ic("sun")+"Vorhersage beim NCM ansehen")}</div>`;
+  return `<div class="card" id="pwx"><h3>Wetter am Ziel</h3><p class="small mute" style="margin:0">Lädt Vorhersage …</p></div>`; }
+function wxFill(x){ if(!PWA) return; const box=$("#pwx"); if(!box) return; const key=PF.d+PF.r+PF.c, [la,ln]=x.loc, o={camp:!!x.c,wadi:!!((x.r&&x.r.cat==="rock")||(x.c&&x.c.flood))};
+  const days=dayDiff(uaeToday(),PF.d);
+  if(days>15){ box.innerHTML=`<h3>Wetter am Ziel</h3><p class="small mute" style="margin:0">Vorhersage gibt es ab 16 Tage vorher – noch ${days-15} ${days-15===1?"Tag":"Tage"} warten.</p>`; return; }
+  if(days<-1){ box.innerHTML=`<h3>Wetter am Ziel</h3><p class="small mute" style="margin:0">Datum liegt zurück – keine Vorhersage.</p>`; return; }
+  wxLoad(la,ln).then(v=>{ if(PF.d+PF.r+PF.c!==key||!box.isConnected) return; const e=wxEval(v,PF.d,o);
+    if(!e){ box.innerHTML=`<h3>Wetter am Ziel</h3><p class="small mute" style="margin:0">Für dieses Datum keine Vorhersage.</p>`; return; }
+    const wd=ymd(PF.d), dow=utcOf(PF.d,12).getUTCDay(); let wk="";
+    if(dow===5||dow===6||dow===0){ const sat=addDays(PF.d,dow===6?0:dow===0?-1:1), ds=[addDays(sat,-1),sat,addDays(sat,1)], ev=ds.map(d=>[d,wxEval(v,d,o)]).filter(a=>a[1]);
+      if(ev.length>1){ const best=ev.reduce((b,a)=>a[1].lvl<b[1].lvl?a:b);
+        wk=`<div class="wk3">${ev.map(([d,r])=>`<span class="${LVW[r.lvl]}${d===PF.d?" cur":""}"><i></i>${esc(fmtDay(d,{weekday:"short"}))}</span>`).join("")}<b>Bester Tag: ${esc(fmtDay(best[0],{weekday:"long"}))}</b></div>`; } }
+    const age=Math.round((Date.now()-v.t)/6e4);
+    box.innerHTML=`<h3>Wetter am Ziel</h3><div style="margin:2px 0 8px">${vchip(LVW[e.lvl],WXT[e.lvl],e.lvl?"sunset":"check")}</div><ul class="wxl">${e.rows.map(([k,t])=>`<li class="${k}"><i></i>${esc(t)}</li>`).join("")}</ul>${wk}
+      <p class="src" style="margin:8px 0 0">Vorhersage für den ${x.r?"Start":"Camp"}punkt · Wetterdaten: Open-Meteo.com (CC BY 4.0) · Stand vor ${age<60?age+" min":fmtDur(age)}${age>180?" – offline, beim nächsten Netz neu":""}</p>`; })
+  .catch(()=>{ if(box.isConnected) box.innerHTML=`<h3>Wetter am Ziel</h3><p class="small mute" style="margin:0">Keine Verbindung – die Vorhersage lädt, sobald du online bist.</p>`; }); }
+
+// tyres, kit and convoy: start values from the LC250 cheat sheet (265/65 R18)
+function kitHTML(x){ const r=x.r, sand=r&&r.cat==="sand", m=ymd(PF.d)[1], hot=m>=5&&m<=10;
+  let h=`<div class="card"><h3>Reifen und Ausrüstung</h3>`;
+  if(r&&(r.lvl===3||(sand&&r.lvl===2))) h+=`<div style="margin:0 0 10px">${vchip(r.lvl===3?"no":"wa","Nicht allein fahren – mindestens zwei Autos","flag")}</div>`;
+  if(r) h+=`<dl class="tyre"><div><dt>Anfahrt</dt><dd>2,3 bar · 33 psi</dd></div><div><dt>${sand?"Im Sand":"Schotter und Wadi"}</dt><dd>${sand?"1,2 bar · 17 psi, Weichsand bis 1,0 bar · 15 psi":"1,8 bar · 26 psi"}</dd></div><div><dt>Danach</dt><dd>kalt auf 2,3 bar aufpumpen, nach 30 min nachmessen</dd></div></dl>`;
+  const L=[];
+  if(sand) L.push("Recovery-Boards (2–4)","Schaufel mit langem Stiel","Kompressor und Druckprüfer","Kinetisches Seil ≥ 8 t, Soft-Shackles");
+  if(sand&&r.lvl>=2) L.push("Fahnenmast und Funkgerät für den Konvoi");
+  if(r&&!sand) L.push("Handschuhe, Spotter für Stufen","Reifen-Flickset, Wagenheber mit Platte","Unterfahrschutz vorher prüfen");
+  if(x.c) L.push("Wasser: 5 l pro Person und Tag","Feuerschale – kein Feuer auf dem Boden","Stirnlampe, warme Jacke für die Nacht","Müllsäcke – alles wieder mitnehmen");
+  if(hot) L.push("Extra Wasser und Schatten – Hitze");
+  h+=`<div class="lab" style="margin-top:${r?10:0}px">Für diese Tour zusätzlich</div><ul class="pl small">${L.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>
+    <p class="src" style="margin:8px 0 0">Druck: Startwerte aus dem LC250-Cheat-Sheet für die Serienreifen 265/65 R18; mit anderen Reifen anpassen.</p></div>`;
+  return h; }
+
+// fuel: estimate for the whole tour against the tank; rule of thumb "turn back at half a tank"
+const VEHK="offroad-uae-veh", VEH0={tank:110,road:11,sand:25,rock:18}; let VEH={...VEH0}, VEHO=false;
+try{ const v=JSON.parse(localStorage.getItem(VEHK)||"{}"); for(const k in VEH0) if(typeof v[k]==="number"&&v[k]>0&&v[k]<500) VEH[k]=v[k]; }catch(_){}
+function fuelHTML(x,fu){ const r=x.r, oneway=r?r.km:x.c.km, off=r&&!x.multi?Math.round((r.airlen||0)*1.4):0, toC=r&&x.c?x.tcKm:0;
+  const lOut=oneway*VEH.road/100, lOff=off*(r&&r.cat==="sand"?VEH.sand:VEH.rock)/100, lTot=lOut*2+lOff+toC*VEH.road/100, pct=Math.round(lTot/VEH.tank*100), half=lOut+lOff>VEH.tank/2;
+  let h=`<div class="card"><h3>Tanken und Reichweite</h3>`;
+  if(fu) h+=`<div class="wp" style="padding:0 0 10px"><span class="plt">${ic("fuel",' style="width:16px;height:16px;stroke-width:1.8"')}</span><div class="m"><b>${esc(fu.n)}</b><span>${fmtKm(fu.km)} km Luftlinie vom ${x.r?"Start":"Camp"} · letzte Tankstelle laut OpenStreetMap</span></div>${ext(gNav(fu.lat,fu.lng),"ib p",ic("nav"),"Navigation zur Tankstelle")}</div>`;
+  h+=`<div class="fbar"><i style="width:${Math.min(100,pct)}%" class="${pct>80?"no":pct>50?"wa":"ok"}"></i></div>
+    <p style="margin:8px 0 0">Rund <b>${Math.round(lTot)} l</b> für die ganze Tour – ${pct} % von ${VEH.tank} l.</p>
+    <p class="small mute" style="margin:4px 0 0">${oneway} km Straße hin und zurück${off?`, ca. ${off} km ${r.cat==="sand"?"Sand":"Gelände"}`:""}${toC?`, ${toC} km zum Camp`:""} · ${VEH.road} l/100 km Straße, ${r&&r.cat==="sand"?VEH.sand:VEH.rock} l/100 km im Gelände (Annahme)</p>`;
+  if(half) h+=`<div style="margin-top:8px">${vchip("wa","Am Ende des Geländes wäre mehr als der halbe Tank weg – vorher volltanken","fuel")}</div>`;
+  h+=VEHO?`<div class="veh"><label>Tank (l)<input type="number" inputmode="numeric" id="veh-tank" value="${VEH.tank}" min="20" max="300"></label><label>Straße (l/100 km)<input type="number" inputmode="decimal" id="veh-road" value="${VEH.road}" min="3" max="40" step="0.5"></label><label>Sand<input type="number" inputmode="decimal" id="veh-sand" value="${VEH.sand}" min="5" max="80" step="1"></label><label>Fels<input type="number" inputmode="decimal" id="veh-rock" value="${VEH.rock}" min="5" max="80" step="1"></label></div><button class="btn s sm" data-veh="close">${ic("check")}Fertig</button>`
+    :`<button class="btn s sm" style="margin-top:10px" data-veh="open">${ic("edit")}Tank und Verbrauch anpassen</button>`;
+  return h+`</div>`; }
+function skyCard(c){ const ds=LDAY(), mo=moonAt(ds), sk=moonSky(mo.frac);
+  return `<div class="card nsky"><div class="lm">${moonSVG(mo.phase,mo.frac,36)}<div><b style="font-weight:600">Nachthimmel ${ds===uaeToday()?"heute":"morgen"} · ${moonName(mo.phase)}, ${Math.round(mo.frac*100)} %</b><div class="small ${sk[0]}">${sk[1]}</div></div></div>${skyHTML(ds,c.lat,c.lng)}</div>`; }
 
 /* ---------- Infos ---------- */
 const refs = t => esc(t).replace(/\b([SRCH]\d{2})\b/g,(m,id)=>RID[id]||CID[id]||HID[id]?`<button class="ref" data-open="${id[0]==="C"?"c":id[0]==="H"?"h":"r"}:${id}">${id}</button>`:m);
@@ -2216,6 +2359,9 @@ document.addEventListener("click",e=>{
   const msl=t.closest("[data-msel]"); if(msl){ const i=msl.dataset.msel.indexOf(":"), k=msl.dataset.msel.slice(0,i), id=msl.dataset.msel.slice(i+1); select({t:k,id}); return; }
   const pz=t.closest("[data-pickzoom]"); if(pz){ const [ln,la]=pz.dataset.pickzoom.split(",").map(Number); sel=null; showCard(); if(GLM) GLM.easeTo({center:[ln,la],zoom:Math.min(15,GLM.getZoom()+2.5),duration:glDur()}); return; }
   const gt=t.closest("[data-goto]"); if(gt){ const [tg,anc]=gt.dataset.goto.split(":"); stack=[]; goTab(tg,"none"); requestAnimationFrame(()=>{ const el=document.getElementById(anc); if(el) el.scrollIntoView({block:"start"}); }); return; }
+  const pcm=t.closest("[data-pcamp]"); if(pcm){ PF.c=pcm.dataset.pcamp; renderPlanForm(); renderPlanOut(); say(`Camp ${PF.c} übernommen`); return; }
+  const pdp=t.closest("[data-pdep]"); if(pdp){ PF.t=pdp.dataset.pdep; renderPlanForm(); renderPlanOut(); say(`Abfahrt ${PF.t} übernommen`); return; }
+  const vh=t.closest("[data-veh]"); if(vh){ VEHO=vh.dataset.veh==="open"; renderPlanOut(); return; }
   const pa=t.closest("[data-pact]"); if(pa){ const a=pa.dataset.pact; if(a==="save") planSave(); else if(a==="share") copy(shareText(PF.d,PF.t,PF.r,PF.c,PF.n)); else if(a==="map") mapFocus(PF.r?{t:"r",id:PF.r}:{t:"c",id:PF.c}); else if(a==="reset"){ PF=freshPF(); renderPlan(); } return; }
   const ta=t.closest("[data-tact]"); if(ta){ tripAct(ta.dataset.tact,ta.dataset.tid); return; }
   const ckb=t.closest("[data-ck]"); if(ckb){ const [id,k]=ckb.dataset.ck.split("|"), tr=S.trips.find(x=>x.id===id); if(tr){ tr.ck=tr.ck.includes(k)?tr.ck.filter(x=>x!==k):[...tr.ck,k]; tr.u=Date.now(); commit(); } return; }
@@ -2316,7 +2462,8 @@ document.addEventListener("change",e=>{ const id=e.target.id;
   if(id==="pf-d"){ if(e.target.value) PF.d=e.target.value; renderPlanOut(); }
   else if(id==="pf-t"){ PF.t=e.target.value||"07:00"; renderPlanOut(); }
   else if(id==="pf-r"){ PF.r=e.target.value; const r=RID[PF.r]; if(r) PF.c=r.camps.includes(PF.c)?PF.c:planCamp(r); renderPlanForm(); renderPlanOut(); }
-  else if(id==="pf-c"){ PF.c=e.target.value; renderPlanOut(); } });
+  else if(id==="pf-c"){ PF.c=e.target.value; renderPlanOut(); }
+  else if(/^veh-/.test(id)){ const k=id.slice(4), v=+String(e.target.value).replace(",","."); if(v>0&&v<500){ VEH[k]=v; try{ localStorage.setItem(VEHK,JSON.stringify(VEH)); }catch(_){} } renderPlanOut(); } });
 
 if(PWA&&"serviceWorker" in navigator) navigator.serviceWorker.ready.then(()=>setConn("ok","Offline bereit")).catch(()=>{});
 /* ---------- system back button (Android) and browser back: close the topmost layer instead of leaving the app ---------- */
