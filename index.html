@@ -549,6 +549,9 @@ html.phlock,html.phlock body{overflow:hidden}
 #zrec[aria-pressed=true]{background:#D22F27;color:#fff}
 .trk{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.trk .m{flex:1;min-width:0}.trk .m b{display:block;font-weight:600;font-size:15px}.trk .m span{font-size:13px;color:var(--mute)}
 .cb2{display:flex;gap:6px;flex:none}
+.lookg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lookg .btn{min-height:46px;font-size:14.5px;padding:0 10px}
+.lcbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--sub)}.lcbar span{min-width:3px}
+.lcdot{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 5px 0 0;vertical-align:0}
 </style>
 </head>
 <body>
@@ -868,6 +871,7 @@ const LVC = {1:"var(--l1)",2:"var(--l2)",3:"var(--l3)"};
 const catName = r => r.cat==="sand"?"Sand":"Fels";
 const AR = id => (C2.ar||{})[id]||"";
 const I = {
+  globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.7 5.2 3.7 8.5s-1.2 6.1-3.7 8.5c-2.5-2.4-3.7-5.2-3.7-8.5s1.2-6.1 3.7-8.5z"/>',
  heute:'<path d="M3 17.5h18"/><path d="M6.5 17.5a5.5 5.5 0 0 1 11 0"/><path d="M12 6.5V4M5.6 9.1 3.9 7.4M18.4 9.1l1.7-1.7"/><path d="M7 21h10"/>',
  search:'<circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.4 4.4"/>',
  layers:'<path d="m12 4 8.5 4.3L12 12.6 3.5 8.3z"/><path d="m3.5 12.2 8.5 4.3 8.5-4.3"/><path d="m3.5 16 8.5 4.3 8.5-4.3"/>',
@@ -1482,7 +1486,7 @@ function dhHTML(o){ if((isArea(o)||!DEMOF(o.id))&&C2.th.items[o.id]) return `<di
   return `<div class="dh" data-act="dmap" role="link" aria-label="Auf der Karte zeigen"><canvas width="2" height="2" aria-hidden="true"></canvas><svg class="ov" viewBox="0 0 ${d.w} ${d.h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${headerOverlay(o,d)}</svg></div>`; }
 function wpRow(w,i,fill){ const hol="pcx".includes(w[3]);
   return `<div class="wp"><span class="plt${hol?" h":""}">${i+1}</span><div class="m"><b>${esc(w[0])}</b><span>${KIND[w[3]]}</span><button class="co" data-copy="${f6(w[1])}, ${f6(w[2])}" aria-label="Koordinaten kopieren">${f6(w[1])}, ${f6(w[2])}</button></div>
-  ${ext(gNav(w[1],w[2]),"ib p",ic("nav"),`Navigation zu Wegpunkt ${i+1}`)}${ext(gPin(w[1],w[2]),"ib",ic("pin"),`Wegpunkt ${i+1} in Google Maps zeigen`)}</div>`; }
+  ${ext(gNav(w[1],w[2]),"ib p",ic("nav"),`Navigation zu Wegpunkt ${i+1}`)}${lookIcon(w,i)}${ext(gPin(w[1],w[2]),"ib",ic("pin"),`Wegpunkt ${i+1} in Google Maps zeigen`)}</div>`; }
 function markBtns(id,doneLabel){ return `<div class="two"><button class="btn s" data-fav="${id}" aria-pressed="${isFav(id)}">${ic("mark")}${isFav(id)?"Gemerkt":"Merken"}</button><button class="btn s" data-done="${id}" aria-pressed="${isDone(id)}">${ic("check")}${isDone(id)?`${doneLabel} ${fmtDate(doneAt(id))}`:doneLabel}</button></div>`; }
 const elev = id => { const p=C2.prof[id]; if(!p) return null; return p.e!=null?`${p.e} m`:p.lo===p.hi?`${p.lo} m`:`${p.lo}–${p.hi} m`; };
 function routeDetail(r){
@@ -1499,6 +1503,7 @@ function routeDetail(r){
   if(L.length) h+=`<div class="sec"><h2>In Google Maps</h2><div class="legs">${L.map((seg,k)=>ext(gRoute(seg.map(([w])=>w)),"btn s full",ic("route")+(L.length===1?`Ganze Strecke, ${seg.length} Punkte`:`Teil ${k+1}: Wegpunkt ${seg[0][1]+1} bis ${seg[seg.length-1][1]+1}`))).join("")}</div>
     <p class="small mute" style="margin:10px 0 0">Google routet nur über bekannte Straßen und Pisten – im Gelände den Wegpunkten folgen. Pro Link höchstens drei Zwischenstopps${L.length>1?", daher in Teilen":""}.</p></div>`;
   h+=`<div class="sec"><h2>Wegpunkte</h2>${r.wp.map((w,i)=>wpRow(w,i)).join("")}<button class="btn s full sm" style="margin-top:10px" data-copy="${esc(allCoords(r))}">${ic("copy")}Alle Koordinaten kopieren</button></div>`;
+  h+=lookHTML(r,st[1],st[2],"Start (WP1); jeder Wegpunkt oben hat ein Globus-Symbol fürs Luftbild");
   h+=`<div class="sec"><h2>Fakten</h2><dl class="facts">${omFact(r)}<div><dt>Strecke</dt><dd>${esc(r.len)}</dd></div><div><dt>Untergrund</dt><dd>${esc(r.ground)}</dd></div>${r.trk?`<div><dt>Linie</dt><dd>${r.trkPct>=50?`folgt auf ${r.trkPct} % Straßen und Pisten aus OpenStreetMap, sonst Luftlinie`:r.trkPct>0?`nur zu ${r.trkPct} % auf bekannten Pisten, sonst Luftlinie`:"Luftlinie zwischen den Wegpunkten – im Gelände den Wegpunkten folgen"} · ca. ${String(r.lkm).replace(".",",")} km</dd></div>`:""}<div><dt>Fahrzeug</dt><dd>${esc(r.car)}</dd></div><div><dt>LC250 (Serie)</dt><dd class="${lc[0]}">${lc[1]}</dd></div>${r.best?`<div><dt>Beste Zeit</dt><dd>${esc(r.best)}</dd></div>`:""}${r.net?`<div><dt>Netz</dt><dd>${esc(r.net)}</dd></div>`:""}</dl></div>`;
   if(r.steps.length) h+=`<div class="sec"><h2>Roadbook</h2><ol class="steps">${r.steps.map(s=>`<li>${refs(s)}</li>`).join("")}</ol></div>`;
   if(r.hl.length) h+=`<div class="sec"><h2>Highlights</h2><ul class="pl">${r.hl.map(x=>`<li>${refs(x)}</li>`).join("")}</ul></div>`;
@@ -1522,6 +1527,7 @@ function campDetail(c){ const ar=c.area, rEmi=[...new Set(c.route_ids.map(id=>RI
   h+=skyCard(c);
   h+=`<div class="two"><button class="btn s sm" data-act="dmap">${ic("karte")}Auf Karte</button><button class="btn s sm" data-plan="c:${c.id}">${ic("cal")}Tour planen</button></div>`+photosHTML(c);
   h+=`<div class="sec"><h2>${ar?"Mitte des Gebiets":"Koordinaten"}</h2><div class="wp"><span class="plt">${ic(ar?"area":"tent",' style="width:16px;height:16px;stroke-width:2"')}</span><div class="m"><b>${esc(c.name)}</b><button class="co" data-copy="${f6(c.lat)}, ${f6(c.lng)}">${f6(c.lat)}, ${f6(c.lng)}</button></div>${ext(gNav(c.lat,c.lng),"ib p",ic("nav"),"Navigation zum Camp")}${ext(gPin(c.lat,c.lng),"ib",ic("pin"),"Camp in Google Maps zeigen")}</div></div>`;
+  h+=lookHTML(c,c.lat,c.lng,ar?"Mitte des Areals":"Genaue Camp-Koordinate")+envHTML(c);
   h+=`<div class="sec"><h2>Fakten</h2><dl class="facts">${omFact(c)}<div><dt>Rechtslage (${esc(c.emi)})</dt><dd class="${LGC(c.legal[0])}">${esc(c.legal[1])}</dd></div>${c.emi2?`<div><dt>Grenznähe</dt><dd class="wa">Weniger als 1 km bis ${esc(c.emi2)} – dort gilt eine andere Regel. Lage genau prüfen.</dd></div>`:""}${rEmi.length?`<div><dt>Emirat</dt><dd>${esc(rEmi.join(", "))}; für ${ar?"das Areal":"das Camp"} gilt die Regel von ${esc(c.emi)}.</dd></div>`:""}<div><dt>Zufahrt</dt><dd>${LV[c.access]} (${LVF[c.access]})</dd></div><div><dt>${ar?"Fläche":"Platz"}</dt><dd>${ar?`rund ${String(ar.r).replace(".",",")} km um die Mitte`:esc(c.cap)}</dd></div><div><dt>Region</dt><dd>${esc(c.region)}</dd></div></dl></div>`;
   const rs=c.route_ids.map(id=>RID[id]);
   if(rs.length) h+=`<div class="sec"><h2>${ar?"Strecken im und am Gebiet":"Strecken zum Camp"}</h2>${rs.map(r=>routeRow(r)).join("")}</div>`;
@@ -1540,6 +1546,7 @@ function hikeDetail(hk){
     <p class="lead">${esc(hk.txt)}</p><p class="small"><b style="font-weight:600">Anfahrt:</b> ${esc(hk.car)}</p>${isOM(hk)?`<dl class="facts" style="margin-top:10px">${omFact(hk)}</dl>`:""}${photosHTML(hk)}`;
   if(hk.warn.length) h+=`<div class="alert"><b>Achtung</b><ul class="pl">${hk.warn.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
   h+=`<div class="sec"><h2>Wegpunkte</h2>${hk.wp.map((w,i)=>wpRow(w,i)).join("")}<button class="btn s full sm" style="margin-top:10px" data-copy="${esc(hk.wp.map((w,i)=>`${hk.id}-${i+1} ${w[0]}: ${f6(w[1])}, ${f6(w[2])}`).join("\n"))}">${ic("copy")}Alle Koordinaten kopieren</button>${ext(gPin(end[1],end[2]),"btn s full sm",ic("pin")+"Ziel in Google Maps")}</div>`;
+  h+=lookHTML(hk,st[1],st[2],"Start der Wanderung");
   if(hk.combo_ids.length) h+=`<div class="sec"><h2>Passt zu</h2>${hk.combo_ids.map(id=>routeRow(RID[id])).join("")}</div>`;
   h+=notesHTML(hk);
   h+=markBtns(hk.id,"Gewandert");
@@ -2298,7 +2305,7 @@ const phWeb = (o,cls,lab) => ext(gImg(phQ(o)),cls,ic("cam")+(lab||"Fotos im Web"
 function phTiles(o,cls){ const L=PHO(o.id), k=kindOf(o);
   return `<div class="phs${cls?" "+cls:""}">${L.map((p,i)=>`<button class="pht" data-ph="${o.id}:${i}" aria-label="Foto ${i+1} von ${L.length} groß zeigen: ${esc(p[1])}"><img data-phf="${p[0]}" alt="" decoding="async"><span class="phd">${phKm(p[5],k)}</span></button>`).join("")}</div>`; }
 function photosHTML(o){ const L=PHO(o.id), k=kindOf(o);
-  if(!L.length) return `<div class="sec"><h2>Fotos vor Ort</h2><p class="small mute" style="margin:0 0 10px">Für diesen Spot gibt es keine frei lizenzierten Fotos. Die Web-Bildersuche zeigt meist Blog- und Instagram-Bilder.</p>${phWeb(o,"btn s sm full")}</div>`;
+  if(!L.length) return `<div class="sec"><h2>Fotos vor Ort</h2><p class="small mute" style="margin:0 0 10px">Für diesen Spot gibt es keine frei lizenzierten Fotos. Die Web-Bildersuche zeigt meist Blog- und Instagram-Bilder, oft aus der weiteren Umgebung – genauer ist „Vor Ort ansehen“.</p>${phWeb(o,"btn s sm full")}</div>`;
   const far=Math.max(...L.map(p=>p[5]));
   return `<div class="sec"><h2>Fotos vor Ort</h2>${phTiles(o)}<p class="small mute" style="margin:0 0 10px">${L.length===1?"Ein freies Foto":`${L.length} freie Fotos`} von Wikimedia Commons, ${far<0.15?"direkt am Spot":`bis ${fmtKm(far)} km ${phWhere(k)} entfernt`}. Tippen zeigt Vollbild und Urheber.</p>${phWeb(o,"btn s sm full","Mehr Fotos im Web")}</div>`; }
 function photosMini(o,label){ const L=PHO(o.id);
@@ -2459,6 +2466,45 @@ async function trkAct(a,id){ const L=await IDB.all("tracks"), t=L.find(x=>x.id==
   if(a==="del"){ const b=document.querySelector(`[data-trk="del:${id}"]`); if(b&&b.dataset.sure!=="1"){ b.dataset.sure="1"; say("Noch einmal tippen zum Löschen",2500); return; }
     await IDB.del("tracks",id); if(SHOWTRK&&SHOWTRK.id===id) SHOWTRK=null; say("Spur gelöscht"); tracksFill(); } }
 const navR=(lat,lng,label,name)=>GEO?`<div class="nb2"><button class="navr s" data-tgt="${f6(lat)},${f6(lng)}" data-tgtn="${esc(name)}" aria-label="Pfeil zu ${esc(name)}">${ic("compass")}</button>${ext(gNav(lat,lng),"navr",ic("nav"),label)}</div>`:ext(gNav(lat,lng),"navr",ic("nav"),label);
+// ---- Vor Ort ansehen (A): genaue Koordinate in Google Earth (3D), Google Maps (Luftbild), Apple Karten und Street View.
+// Die scharfen, lizenzierten Bilder bleiben bei den Anbietern; die App öffnet nur die Stelle.
+const LL6 = (a,b) => `${(+a).toFixed(6)},${(+b).toFixed(6)}`;
+const VOR = {
+  earth:(la,lo,h)=>`https://earth.google.com/web/@${LL6(la,lo)},${Math.max(0,Math.round(h||0))}a,650d,35y,0h,55t,0r`,
+  gsat:(la,lo)=>`https://www.google.com/maps/@?api=1&map_action=map&center=${LL6(la,lo)}&zoom=18&basemap=satellite`,
+  apple:(la,lo,n)=>`https://maps.apple.com/?ll=${LL6(la,lo)}&t=k&z=18${n?"&q="+encodeURIComponent(n):""}`,
+  sv:(la,lo)=>`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${LL6(la,lo)}`
+};
+function lookHTML(o,la,lo,label){ const h=(C2.el||{})[o.id], n=short(o.name);
+  return `<div class="sec"><h2>Vor Ort ansehen</h2><p class="small mute" style="margin:0 0 10px">${esc(label)} – scharfe Luftbilder und Gelände in 3D in der jeweiligen App (Internet nötig).</p>
+  <div class="lookg">${ext(VOR.earth(la,lo,h),"btn s sm",ic("peak")+"3D-Gelände",`${n} in Google Earth in 3D zeigen`)}${ext(VOR.gsat(la,lo),"btn s sm",ic("globe")+"Luftbild",`${n} als Luftbild in Google Maps zeigen`)}${ext(VOR.apple(la,lo,n),"btn s sm",ic("pin")+"Apple Karten",`${n} als Satellitenbild in Apple Karten zeigen`)}${ext(VOR.sv(la,lo),"btn s sm",ic("walk")+"Straßenansicht",`Straßenansicht nahe ${n} zeigen`)}</div>
+  <p class="small mute" style="margin:8px 0 0">Straßenansicht gibt es nur an manchen Straßen; ohne Bild in der Nähe zeigt Google die Karte.</p></div>`; }
+const lookIcon = (w,i) => ext(VOR.gsat(w[1],w[2]),"ib",ic("globe"),`Wegpunkt ${i+1} als Luftbild zeigen`);
+
+// ---- Umgebungs-Check (B): Kartendaten im Umkreis, offline (C2.env, gebaut mit c2/env_build.py)
+// env = {b:[nächstes Gebäude m, Anzahl ≤500 m | im Areal, Anzahl ≤1 km], f:[Zäune/Mauern/Tore ≤500 m | im Areal, nächstes m],
+//        lc:[[WorldCover-Klasse, %],...], ag: nächste Farm m, pw: nächste Stromleitung m, rd:[Asphalt m, Piste m], a:1 bei Arealen}
+const LCN = {10:["Bäume","#3E7B3A"],20:["Sträucher","#97A83F"],30:["Gras","#CDBF63"],40:["Acker","#E2A93B"],50:["bebaut","#B4493A"],60:["Sand, Kies, Fels","#D8C6A2"],80:["Wasser","#3F7FC0"],90:["Feuchtgebiet","#4E9A93"],95:["Mangroven","#245F45"],100:["Moos","#B9B9B9"]};
+const fm = m => m==null?null:m<1000?`${Math.max(10,Math.round(m/10)*10)} m`:`${fmtKm(m/1000)} km`;
+function envVerdict(e){ const ar=!!e.a, b=e.b[1], f=e.f[0], tr=(e.lc.find(x=>x[0]===10)||[0,0])[1], sh=(e.lc.find(x=>x[0]===20)||[0,0])[1];
+  const veg = tr>=5?` Baumgruppen auf rund ${tr} % der Fläche.`:sh>=5?` Vereinzelt Sträucher (${sh} %).`:" Kaum Bewuchs erfasst.";
+  if(ar) return (b>20?`Im Areal liegen Siedlungen (${b} Gebäude) – ruhige Plätze abseits davon suchen.`:b?`Wenige Gebäude im Areal (${b}) – Abstand halten.`:"Im Areal sind keine Gebäude kartiert.")+veg;
+  if(!b&&!f) return `Abgelegen: keine Gebäude und keine Zäune im Umkreis von 500 m kartiert.${veg}`;
+  if(b) return `Nicht allein: ${b} Gebäude im Umkreis von 500 m – möglicherweise Privatgrund, Abstand halten.${veg}`;
+  return `Keine Gebäude in 500 m, aber Zäune, Mauern oder Tore kartiert – auf Absperrungen achten.${veg}`; }
+function envHTML(o){ const e=(C2.env||{})[o.id]; if(!e) return ""; const ar=!!e.a, [bn,b1,b2]=e.b, [fn,fd]=e.f, rows=[];
+  rows.push(["Gebäude", ar ? `${b1?`${b1} im Areal kartiert`:"keine im Areal kartiert"}${bn!=null?` · nächstes zur Mitte ${fm(bn)}`:""}`
+                           : `${b1?`${b1} im Umkreis von 500 m`:"keine im Umkreis von 500 m"}${b2>b1?` · ${b2} bis 1 km`:""}${bn!=null?` · nächstes ${fm(bn)}`:" · keins in 2,5 km"}`]);
+  rows.push(["Zäune, Mauern, Tore", `${fn?`${fn} ${ar?"im Areal":"im Umkreis von 500 m"} kartiert`:`keine ${ar?"im Areal":"in 500 m"} kartiert`}${fd!=null&&!fn?` · nächste ${fm(fd)}`:fd!=null?` · nächste ${fm(fd)}`:""}`]);
+  rows.push(["Farmen und Plantagen", e.ag!=null?`nächste ${fm(e.ag)}${ar?" ab der Mitte":""}`:"keine im Umkreis von 3 km"]);
+  if(e.pw!=null) rows.push(["Stromleitung", `in ${fm(e.pw)}`]);
+  rows.push(["Nächste Straße", `Asphalt ${fm(e.rd[0])||"über 10 km"} · Piste ${fm(e.rd[1])||"über 5 km"}`]);
+  const lc=e.lc.filter(x=>LCN[x[0]]), bar=lc.map(x=>`<span style="flex:${x[1]};background:${LCN[x[0]][1]}" title="${LCN[x[0]][0]} ${x[1]} %"></span>`).join("");
+  return `<div class="sec"><h2>Umgebung laut Kartendaten</h2><p class="lead" style="margin:0 0 10px">${esc(envVerdict(e))}</p>
+    <div class="lcbar" role="img" aria-label="Boden ${ar?"im Areal":"im Umkreis von 250 m"}: ${lc.map(x=>`${LCN[x[0]][0]} ${x[1]} Prozent`).join(", ")}">${bar}</div>
+    <p class="small" style="margin:6px 0 4px">Boden ${ar?"im Areal":"im Umkreis von 250 m"}: ${lc.map(x=>`<span class="lcdot" style="background:${LCN[x[0]][1]}"></span>${LCN[x[0]][0]} ${x[1]} %`).join(" · ")}</p>
+    <dl class="facts">${rows.map(([t,d])=>`<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>
+    <p class="small mute" style="margin:8px 0 0">Gebäude, Zäune, Farmen, Leitungen und Straßen: Overture Maps (OpenStreetMap, Microsoft u. a.), Stand 11/2026. Boden: ESA WorldCover 2021, 10-m-Raster (CC BY 4.0) – einzelne Bäume und neue Bauten fehlen oft. Was hier fehlt, kann trotzdem da sein; die Buttons oben zeigen das echte Bild.</p></div>`; }
 
 /* ---------- map tools: search, layers, measuring ---------- */
 let PIN=null, MSR=[];
