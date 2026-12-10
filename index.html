@@ -160,6 +160,9 @@ h3{font:600 15px/1.25 var(--sans);margin:0 0 6px}
 .hhero.glon .hgl{opacity:1}
 .hhero.glwait{background:linear-gradient(#2B3A4C,#1F4560 38%,#2A4E66 52%,#B98E5E 64%,#C98A4E)}
 .hhero.glwait .hmap{visibility:hidden}
+.hpre{position:absolute;left:0;top:50%;width:100%;height:auto;transform:translateY(-50%);display:none;opacity:0;pointer-events:none}
+.hhero.hpo .hpre{display:block}.hpre.in{opacity:1}
+.hhero.glon .hpre{visibility:hidden;transition:visibility 0s .5s}
 .hhero.glwait .hscrim{opacity:1}
 .hhero.glwait .htitle{color:#fff;text-shadow:0 1px 14px rgb(0 0 0/.35)}
 .hhero.glon .hmap{visibility:hidden;transition:visibility 0s .8s}
@@ -1340,7 +1343,7 @@ function renderHome(){
   const up=S.trips.filter(t=>t.d>=td).sort((a,b)=>a.d.localeCompare(b.d)||a.t.localeCompare(b.t))[0];
   const dr=R.filter(r=>isDone(r.id)).length, dc=C.filter(c=>isDone(c.id)).length, dh=HK.filter(x=>isDone(x.id)).length;
   // first screen = only the map with the title; the three boxes and everything else start below the fold
-  let h=`<div class="hfirst"><div class="hhero${typeof heroWait==="function"&&heroWait()?" glwait":""}" data-tab="map" role="link" tabindex="0" aria-label="Zur Karte">${heroMap()}<div class="hscrim"></div><div class="htitle"><h1>Offroad<br>UAE</h1><p>Wüste, Wadis und Camps – von Liwa bis in den Nord-Oman</p></div><button class="hmore" data-act="hmore" aria-label="Nach unten: Wochenende, Empfehlungen, Fortschritt">${ic("chev")}<span>Mehr</span></button><span class="hcta">${ic("karte")}Karte öffnen</span></div></div>
+  let h=`<div class="hfirst"><div class="hhero${typeof heroWait==="function"&&heroWait()?" glwait":""}" data-tab="map" role="link" tabindex="0" aria-label="Zur Karte">${heroMap()}<img class="hpre" alt="" aria-hidden="true" decoding="async"><div class="hscrim"></div><div class="htitle"><h1>Offroad<br>UAE</h1><p>Wüste, Wadis und Camps – von Liwa bis in den Nord-Oman</p></div><button class="hmore" data-act="hmore" aria-label="Nach unten: Wochenende, Empfehlungen, Fortschritt">${ic("chev")}<span>Mehr</span></button><span class="hcta">${ic("karte")}Karte öffnen</span></div></div>
     <div class="wrap hk"><div class="kpis"><button class="kpi" data-ex="routes"><b>${R.length}</b><span>Strecken</span></button><button class="kpi" data-ex="camps"><b>${NC}<small> +${NA}</small></b><span>Camps + Areale</span></button><button class="kpi" data-act="plog"><b>${dr}<small> /${R.length}</small></b><span>gefahren</span></button></div></div><div class="wrap">`;
   HT=todayHTML(); h+=`<div id="htoday">${HT}</div>`;
   if(PWA&&navigator.geolocation&&(LIGHT.mode==="night"||LIGHT.mode==="blue"||carGet())) h+=carCard();
@@ -2303,6 +2306,13 @@ let HGL=null, HGLel=null, hglTried=false, hglBad=false;
 // while the satellite map loads, the drawn map stays hidden (no flash of the old map); it only shows if WebGL is missing, fails or takes over 8 s
 const heroWait=()=>!hglBad&&!(HGLel&&HGLel.dataset.on)&&webgl();
 function heroUnwait(){ document.querySelector("#homew .hhero")?.classList.remove("glwait"); }
+// instant picture: the same satellite map rendered at build time (c2/hero_shot.py: 390 x 897 px at zoom for 390 px, centre HPC), shown on portrait screens until the live map is there
+const HPRE_AR=897/390; let hpreURL=null, hpreP=null;
+function heroPre(hh){ const r=hh.clientHeight/Math.max(1,hh.clientWidth), on=r>1.3&&r<=HPRE_AR; hh.classList.toggle("hpo",on); if(!on||(HGLel&&HGLel.dataset.on)) return;
+  const img=hh.querySelector(".hpre"); if(!img) return; const put=u=>{ img.onload=()=>img.classList.add("in"); img.src=u; };
+  if(hpreURL) return put(hpreURL);
+  if(!hpreP) hpreP=LE.bytes("hero_sat").then(b=>hpreURL=URL.createObjectURL(new Blob([b],{type:"image/webp"})));
+  hpreP.then(u=>{ const i=document.querySelector("#homew .hpre"); if(i){ i.onload=()=>i.classList.add("in"); i.src=u; } }).catch(()=>{}); }
 // portrait: Liwa to the Hajar across the width, only a strip of Iran above and of desert below Liwa; wide screens: the routes fill the height
 const HBOX=[[52.4,22.75],[56.6,26.05]], HPC=[54.97,24.6], HPSPAN=3.1;
 const heroPortrait=()=>{ const el=HGLel||{}; return (el.clientHeight||700)/(el.clientWidth||390)>1.3; };
@@ -2334,7 +2344,7 @@ function heroStyle(){ const EMPTY={type:"FeatureCollection",features:[]}, is=(k,
       {id:"twd",type:"circle",source:"hx",filter:is("k","t"),paint:{"circle-radius":2.6,"circle-color":"#FFFFFF","circle-stroke-color":"rgba(15,20,32,.7)","circle-stroke-width":1}}]}; }
 async function heroJSON(id,f){ if(GJ[id]) return GJ[id]; const r=await fetch(BASEURL+f); if(!r.ok) throw new Error(f); return GJ[id]=await r.json(); }
 function heroFit(){ if(!HGL) return; try{ HGL.resize(); if(heroPortrait()) HGL.jumpTo(heroCam()); else HGL.fitBounds(HBOX,{padding:heroPad(),animate:false}); }catch(_){} }
-function heroGL(){ const hh=document.querySelector("#homew .hhero"); if(!hh) return;
+function heroGL(){ const hh=document.querySelector("#homew .hhero"); if(!hh) return; try{ heroPre(hh); }catch(_){}
   if(HGLel){ hh.insertBefore(HGLel,hh.querySelector(".hscrim")); if(HGLel.dataset.on){ hh.classList.add("glon"); hh.classList.remove("glwait"); } requestAnimationFrame(heroFit); return; }
   if(hglTried||!webgl()){ heroUnwait(); return; } hglTried=true;
   HGLel=document.createElement("div"); HGLel.className="hgl"; HGLel.setAttribute("aria-hidden","true"); hh.insertBefore(HGLel,hh.querySelector(".hscrim"));
@@ -2348,7 +2358,7 @@ function heroGL(){ const hh=document.querySelector("#homew .hhero"); if(!hh) ret
     let shown=false; const show=()=>{ if(shown||!HGLel) return; shown=true; HGLel.dataset.on="1"; const h=document.querySelector("#homew .hhero"); if(h){ h.classList.add("glon"); h.classList.remove("glwait"); } };
     HGL.once("idle",show); setTimeout(()=>{ if(HGL&&HGL.loaded()) show(); },8000);
   }).catch(fail); }
-window.__app={get REC(){return REC},get TGT(){return TGT},get Sx(){return S},get tab(){return tab},get MS(){return MS},openDetail,measStart,planWith,shareText,renderPlanOut,setPF:(k,v)=>{PF[k]=v;},get GLM(){return GLM},get glReady(){return glReady},get sel(){return sel},get mapMode(){return mapMode},get S(){return S},get PF(){return PF},get LIGHT(){return LIGHT},get UIMODE(){return UIMODE},R,RID,mapFocus,tripCalc,lstate,LDAY}; // test hook
+window.__app={get HGL(){return HGL},get REC(){return REC},get TGT(){return TGT},get Sx(){return S},get tab(){return tab},get MS(){return MS},openDetail,measStart,planWith,shareText,renderPlanOut,setPF:(k,v)=>{PF[k]=v;},get GLM(){return GLM},get glReady(){return glReady},get sel(){return sel},get mapMode(){return mapMode},get S(){return S},get PF(){return PF},get LIGHT(){return LIGHT},get UIMODE(){return UIMODE},R,RID,mapFocus,tripCalc,lstate,LDAY}; // test hook
 
 function goInfo(id){ goTab("info"); requestAnimationFrame(()=>{ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }); }
 function showPick(L,n,ll){ const nm=o=>o.t==="c"?CID[o.id]:o.t==="h"?HID[o.id]:RID[o.id];
