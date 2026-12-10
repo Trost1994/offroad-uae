@@ -156,10 +156,14 @@ h3{font:600 15px/1.25 var(--sans);margin:0 0 6px}
 .hk{flex:none;width:100%}
 .hk{scroll-margin-top:calc(12px + env(safe-area-inset-top))}
 .hk .kpis{margin:16px 0 6px}
-.hgl{position:absolute;inset:0;opacity:0;transition:opacity .7s ease}
+.hgl{position:absolute;inset:0;opacity:0;transition:opacity .35s ease}
 .hhero.glon .hgl{opacity:1}
+.hhero.glwait{background:linear-gradient(#2B3A4C,#1F4560 38%,#2A4E66 52%,#B98E5E 64%,#C98A4E)}
+.hhero.glwait .hmap{visibility:hidden}
+.hhero.glwait .hscrim{opacity:1}
+.hhero.glwait .htitle{color:#fff;text-shadow:0 1px 14px rgb(0 0 0/.35)}
 .hhero.glon .hmap{visibility:hidden;transition:visibility 0s .8s}
-.hscrim{position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(rgb(12 18 30/.5),rgb(12 18 30/.18) 60%,rgb(12 18 30/0));opacity:0;transition:opacity .7s ease;pointer-events:none}
+.hscrim{position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(rgb(12 18 30/.5),rgb(12 18 30/.18) 60%,rgb(12 18 30/0));opacity:0;transition:opacity .35s ease;pointer-events:none}
 .hhero.glon .hscrim{opacity:1}
 .hhero.glon .htitle{color:#fff;text-shadow:0 1px 14px rgb(0 0 0/.35)}
 .hmore{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 15px 0 11px;border:0;border-radius:21px;background:rgb(255 255 255/.93);color:#1B2230;font:600 14.5px/1 var(--sans);box-shadow:var(--sh);cursor:pointer}
@@ -1336,7 +1340,7 @@ function renderHome(){
   const up=S.trips.filter(t=>t.d>=td).sort((a,b)=>a.d.localeCompare(b.d)||a.t.localeCompare(b.t))[0];
   const dr=R.filter(r=>isDone(r.id)).length, dc=C.filter(c=>isDone(c.id)).length, dh=HK.filter(x=>isDone(x.id)).length;
   // first screen = only the map with the title; the three boxes and everything else start below the fold
-  let h=`<div class="hfirst"><div class="hhero" data-tab="map" role="link" tabindex="0" aria-label="Zur Karte">${heroMap()}<div class="hscrim"></div><div class="htitle"><h1>Offroad<br>UAE</h1><p>Wüste, Wadis und Camps – von Liwa bis in den Nord-Oman</p></div><button class="hmore" data-act="hmore" aria-label="Nach unten: Wochenende, Empfehlungen, Fortschritt">${ic("chev")}<span>Mehr</span></button><span class="hcta">${ic("karte")}Karte öffnen</span></div></div>
+  let h=`<div class="hfirst"><div class="hhero${typeof heroWait==="function"&&heroWait()?" glwait":""}" data-tab="map" role="link" tabindex="0" aria-label="Zur Karte">${heroMap()}<div class="hscrim"></div><div class="htitle"><h1>Offroad<br>UAE</h1><p>Wüste, Wadis und Camps – von Liwa bis in den Nord-Oman</p></div><button class="hmore" data-act="hmore" aria-label="Nach unten: Wochenende, Empfehlungen, Fortschritt">${ic("chev")}<span>Mehr</span></button><span class="hcta">${ic("karte")}Karte öffnen</span></div></div>
     <div class="wrap hk"><div class="kpis"><button class="kpi" data-ex="routes"><b>${R.length}</b><span>Strecken</span></button><button class="kpi" data-ex="camps"><b>${NC}<small> +${NA}</small></b><span>Camps + Areale</span></button><button class="kpi" data-act="plog"><b>${dr}<small> /${R.length}</small></b><span>gefahren</span></button></div></div><div class="wrap">`;
   HT=todayHTML(); h+=`<div id="htoday">${HT}</div>`;
   if(PWA&&navigator.geolocation&&(LIGHT.mode==="night"||LIGHT.mode==="blue"||carGet())) h+=carCard();
@@ -2295,7 +2299,10 @@ function glTheme(){ const k=isDark(); if(k===themeKey) return; themeKey=k; if(!G
   const re=()=>{ try{ glLoadData(); glDraw(); pinDraw(); measDraw(); meDraw(); recDraw(); }catch(_){ GLM.once("idle",re); } }; re(); }
 setTimeout(()=>{ if(!mapMode && webgl()) loadGL().catch(()=>{}); },1500);
 // Heute: full-screen satellite map (Sentinel-2 + relief, routes, camps, towns); the drawn SVG map stays underneath until it has loaded or if WebGL is missing
-let HGL=null, HGLel=null, hglTried=false;
+let HGL=null, HGLel=null, hglTried=false, hglBad=false;
+// while the satellite map loads, the drawn map stays hidden (no flash of the old map); it only shows if WebGL is missing, fails or takes over 8 s
+const heroWait=()=>!hglBad&&!(HGLel&&HGLel.dataset.on)&&webgl();
+function heroUnwait(){ document.querySelector("#homew .hhero")?.classList.remove("glwait"); }
 // portrait: Liwa to the Hajar across the width, only a strip of Iran above and of desert below Liwa; wide screens: the routes fill the height
 const HBOX=[[52.4,22.75],[56.6,26.05]], HPC=[54.97,24.6], HPSPAN=3.1;
 const heroPortrait=()=>{ const el=HGLel||{}; return (el.clientHeight||700)/(el.clientWidth||390)>1.3; };
@@ -2328,16 +2335,17 @@ function heroStyle(){ const EMPTY={type:"FeatureCollection",features:[]}, is=(k,
 async function heroJSON(id,f){ if(GJ[id]) return GJ[id]; const r=await fetch(BASEURL+f); if(!r.ok) throw new Error(f); return GJ[id]=await r.json(); }
 function heroFit(){ if(!HGL) return; try{ HGL.resize(); if(heroPortrait()) HGL.jumpTo(heroCam()); else HGL.fitBounds(HBOX,{padding:heroPad(),animate:false}); }catch(_){} }
 function heroGL(){ const hh=document.querySelector("#homew .hhero"); if(!hh) return;
-  if(HGLel){ hh.insertBefore(HGLel,hh.querySelector(".hscrim")); if(HGLel.dataset.on) hh.classList.add("glon"); requestAnimationFrame(heroFit); return; }
-  if(hglTried||!webgl()) return; hglTried=true;
+  if(HGLel){ hh.insertBefore(HGLel,hh.querySelector(".hscrim")); if(HGLel.dataset.on){ hh.classList.add("glon"); hh.classList.remove("glwait"); } requestAnimationFrame(heroFit); return; }
+  if(hglTried||!webgl()){ heroUnwait(); return; } hglTried=true;
   HGLel=document.createElement("div"); HGLel.className="hgl"; HGLel.setAttribute("aria-hidden","true"); hh.insertBefore(HGLel,hh.querySelector(".hscrim"));
-  const fail=e=>{ console.warn("Heute-Karte: einfache Karte", e&&e.message||e); try{ HGL&&HGL.remove(); }catch(_){} HGL=null; if(HGLel) HGLel.remove(); HGLel=null; document.querySelector("#homew .hhero")?.classList.remove("glon"); };
+  const fail=e=>{ console.warn("Heute-Karte: einfache Karte", e&&e.message||e); hglBad=true; try{ HGL&&HGL.remove(); }catch(_){} HGL=null; if(HGLel) HGLel.remove(); HGLel=null; const h=document.querySelector("#homew .hhero"); if(h){ h.classList.remove("glon"); h.classList.remove("glwait"); } };
+  setTimeout(()=>{ if(!(HGLel&&HGLel.dataset.on)){ hglBad=true; heroUnwait(); } },8000);
   loadGL().then(glFontsLoad).then(()=>Promise.all([heroJSON("land","land.json"),heroJSON("bounds","bounds.json"),heroJSON("roads","roads.json")])).then(()=>{
     if(!HGLel) return; glProtos();
     HGL=new maplibregl.Map({container:HGLel,style:heroStyle(),...(heroPortrait()?heroCam():{bounds:HBOX,fitBoundsOptions:{padding:heroPad()}}),interactive:false,attributionControl:false,
       pixelRatio:Math.min(devicePixelRatio||1,2),fadeDuration:0,maxBounds:[[49.25,19.35],[61.85,28.3]]});   // the satellite mosaic is complete up to zoom 8 inside this box
     HGL.on("error",e=>console.warn("Heute-Karte:", e&&e.error&&e.error.message||e));
-    let shown=false; const show=()=>{ if(shown||!HGLel) return; shown=true; HGLel.dataset.on="1"; document.querySelector("#homew .hhero")?.classList.add("glon"); };
+    let shown=false; const show=()=>{ if(shown||!HGLel) return; shown=true; HGLel.dataset.on="1"; const h=document.querySelector("#homew .hhero"); if(h){ h.classList.add("glon"); h.classList.remove("glwait"); } };
     HGL.once("idle",show); setTimeout(()=>{ if(HGL&&HGL.loaded()) show(); },8000);
   }).catch(fail); }
 window.__app={get REC(){return REC},get TGT(){return TGT},get Sx(){return S},get tab(){return tab},get MS(){return MS},openDetail,measStart,planWith,shareText,renderPlanOut,setPF:(k,v)=>{PF[k]=v;},get GLM(){return GLM},get glReady(){return glReady},get sel(){return sel},get mapMode(){return mapMode},get S(){return S},get PF(){return PF},get LIGHT(){return LIGHT},get UIMODE(){return UIMODE},R,RID,mapFocus,tripCalc,lstate,LDAY}; // test hook
