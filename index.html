@@ -2305,7 +2305,7 @@ function heroData(){ const F=[];
   for(const r of R){ const l=rLine(r); if(r.line&&l.length>1) F.push(Ftx("LineString",l.map(q=>[q[1],q[0]]),{k:"r",col:LCL[r.lvl],cat:r.cat})); }
   for(const c of C) F.push(Ftx("Point",[c.lng,c.lat],{k:"c"}));
   for(const r of R){ const w=r.wp[0]; F.push(Ftx("Point",[w[2],w[1]],{k:"s",col:LCL[r.lvl]})); }
-  for(const c of CITIES.filter(c=>c[3]===1)) F.push(Ftx("Point",[c[2],c[1]],{k:"t",n:c[0],e:c[2]>55.8?1:0}));   // towns near the east coast: label to the left
+  for(const c of CITIES.filter(c=>c[3]===1)) F.push(Ftx("Point",[c[2],c[1]],{k:"t",n:c[0]==="Ras Al Khaimah"?"RAK":c[0],e:c[2]>55.8?1:0}));   // towns near the east coast: label to the left
   return FCx(F); }
 function heroStyle(){ const EMPTY={type:"FeatureCollection",features:[]}, is=(k,v)=>["==",["get",k],v];
   return {version:8, glyphs:"glyphs://{fontstack}/{range}",
