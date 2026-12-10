@@ -159,7 +159,7 @@ h3{font:600 15px/1.25 var(--sans);margin:0 0 6px}
 .hgl{position:absolute;inset:0;opacity:0;transition:opacity .7s ease}
 .hhero.glon .hgl{opacity:1}
 .hhero.glon .hmap{visibility:hidden;transition:visibility 0s .8s}
-.hscrim{position:absolute;left:0;right:0;top:0;height:48%;background:linear-gradient(rgb(12 18 30/.66),rgb(12 18 30/.3) 55%,rgb(12 18 30/0));opacity:0;transition:opacity .7s ease;pointer-events:none}
+.hscrim{position:absolute;left:0;right:0;top:0;height:36%;background:linear-gradient(rgb(12 18 30/.5),rgb(12 18 30/.18) 60%,rgb(12 18 30/0));opacity:0;transition:opacity .7s ease;pointer-events:none}
 .hhero.glon .hscrim{opacity:1}
 .hhero.glon .htitle{color:#fff;text-shadow:0 1px 14px rgb(0 0 0/.35)}
 .hmore{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 15px 0 11px;border:0;border-radius:21px;background:rgb(255 255 255/.93);color:#1B2230;font:600 14.5px/1 var(--sans);box-shadow:var(--sh);cursor:pointer}
@@ -2296,14 +2296,16 @@ function glTheme(){ const k=isDark(); if(k===themeKey) return; themeKey=k; if(!G
 setTimeout(()=>{ if(!mapMode && webgl()) loadGL().catch(()=>{}); },1500);
 // Heute: full-screen satellite map (Sentinel-2 + relief, routes, camps, towns); the drawn SVG map stays underneath until it has loaded or if WebGL is missing
 let HGL=null, HGLel=null, hglTried=false;
-const HBOX=[[51.55,22.9],[56.42,26.15]], HBOXP=[[53.3,22.95],[56.9,26.05]];   // portrait: Liwa to the Hajar, wide screens: the whole country
-const heroBox=()=>{ const el=HGLel||{}; return (el.clientHeight||700)/(el.clientWidth||390)>1.3?HBOXP:HBOX; };
-const heroPad=()=>{ const el=HGLel||{}, h=el.clientHeight||700, w=el.clientWidth||390; return {top:Math.min(170,h*.2),bottom:Math.min(80,h*.1),left:Math.min(14,w*.03),right:Math.min(14,w*.03)}; };
+// portrait: Liwa to the Hajar across the width, only a strip of Iran above and of desert below Liwa; wide screens: the routes fill the height
+const HBOX=[[52.4,22.75],[56.6,26.05]], HPC=[54.97,24.6], HPSPAN=3.1;
+const heroPortrait=()=>{ const el=HGLel||{}; return (el.clientHeight||700)/(el.clientWidth||390)>1.3; };
+const heroCam=()=>{ const w=(HGLel&&HGLel.clientWidth)||390; return {center:HPC,zoom:Math.log2(w*360/(HPSPAN*512))}; };
+const heroPad=()=>{ const el=HGLel||{}, h=el.clientHeight||700, w=el.clientWidth||390; return {top:Math.min(90,h*.1),bottom:Math.min(40,h*.06),left:Math.min(14,w*.03),right:Math.min(14,w*.03)}; };
 function heroData(){ const F=[];
   for(const r of R){ const l=rLine(r); if(r.line&&l.length>1) F.push(Ftx("LineString",l.map(q=>[q[1],q[0]]),{k:"r",col:LCL[r.lvl],cat:r.cat})); }
   for(const c of C) F.push(Ftx("Point",[c.lng,c.lat],{k:"c"}));
   for(const r of R){ const w=r.wp[0]; F.push(Ftx("Point",[w[2],w[1]],{k:"s",col:LCL[r.lvl]})); }
-  for(const c of CITIES.filter(c=>c[3]===1)) F.push(Ftx("Point",[c[2],c[1]],{k:"t",n:c[0]}));
+  for(const c of CITIES.filter(c=>c[3]===1)) F.push(Ftx("Point",[c[2],c[1]],{k:"t",n:c[0],e:c[2]>55.8?1:0}));   // towns near the east coast: label to the left
   return FCx(F); }
 function heroStyle(){ const EMPTY={type:"FeatureCollection",features:[]}, is=(k,v)=>["==",["get",k],v];
   return {version:8, glyphs:"glyphs://{fontstack}/{range}",
@@ -2312,7 +2314,7 @@ function heroStyle(){ const EMPTY={type:"FeatureCollection",features:[]}, is=(k,
     layers:[
       {id:"bg",type:"background",paint:{"background-color":"#1D4A63"}},
       {id:"land",type:"fill",source:"land",paint:{"fill-color":"#C9AE84"}},
-      {id:"sat",type:"raster",source:"s10",paint:{"raster-fade-duration":250,"raster-resampling":"linear","raster-contrast":.12,"raster-saturation":.12}},
+      {id:"sat",type:"raster",source:"s10",paint:{"raster-fade-duration":250,"raster-resampling":"linear","raster-brightness-min":.14,"raster-saturation":.1,"raster-contrast":-.04}},
       {id:"emir",type:"line",source:"bounds",filter:is("k","emirate"),paint:{"line-color":"#FFFFFF","line-width":.7,"line-dasharray":[3,3],"line-opacity":.35}},
       {id:"ctry",type:"line",source:"bounds",filter:is("k","country"),paint:{"line-color":"#FFFFFF","line-width":1.2,"line-dasharray":[5,2,1,2],"line-opacity":.6}},
       {id:"mw",type:"line",source:"roads",filter:["<=",["get","c"],2],layout:{"line-join":"round","line-cap":"round"},paint:{"line-color":"#FFF4DE","line-width":["match",["get","c"],1,1.1,.7],"line-opacity":.55}},
@@ -2321,10 +2323,10 @@ function heroStyle(){ const EMPTY={type:"FeatureCollection",features:[]}, is=(k,
       {id:"rr",type:"line",source:"hx",filter:["all",is("k","r"),is("cat","rock")],layout:{"line-join":"round"},paint:{"line-color":["get","col"],"line-width":3,"line-dasharray":[2.2,1.4]}},
       {id:"cp",type:"circle",source:"hx",filter:is("k","c"),paint:{"circle-radius":3,"circle-color":"#1B2230","circle-stroke-color":"#FFFFFF","circle-stroke-width":1.3}},
       {id:"st",type:"circle",source:"hx",filter:is("k","s"),paint:{"circle-radius":4.6,"circle-color":["get","col"],"circle-stroke-color":"#FFFFFF","circle-stroke-width":1.6}},
-      {id:"tw",type:"symbol",source:"hx",filter:is("k","t"),layout:{"text-field":["get","n"],"text-font":["Plex-Sans-SemiBold"],"text-size":13,"text-variable-anchor":["left","right"],"text-radial-offset":.55,"text-padding":2},paint:{"text-color":"#FFFFFF","text-halo-color":"rgba(15,20,32,.75)","text-halo-width":1.4}},
+      {id:"tw",type:"symbol",source:"hx",filter:is("k","t"),layout:{"text-field":["get","n"],"text-font":["Plex-Sans-SemiBold"],"text-size":13,"text-anchor":["case",is("e",1),"right","left"],"text-offset":["case",is("e",1),["literal",[-.6,0]],["literal",[.6,0]]],"text-padding":2},paint:{"text-color":"#FFFFFF","text-halo-color":"rgba(15,20,32,.75)","text-halo-width":1.4}},
       {id:"twd",type:"circle",source:"hx",filter:is("k","t"),paint:{"circle-radius":2.6,"circle-color":"#FFFFFF","circle-stroke-color":"rgba(15,20,32,.7)","circle-stroke-width":1}}]}; }
 async function heroJSON(id,f){ if(GJ[id]) return GJ[id]; const r=await fetch(BASEURL+f); if(!r.ok) throw new Error(f); return GJ[id]=await r.json(); }
-function heroFit(){ if(!HGL) return; try{ HGL.resize(); HGL.fitBounds(heroBox(),{padding:heroPad(),animate:false}); }catch(_){} }
+function heroFit(){ if(!HGL) return; try{ HGL.resize(); if(heroPortrait()) HGL.jumpTo(heroCam()); else HGL.fitBounds(HBOX,{padding:heroPad(),animate:false}); }catch(_){} }
 function heroGL(){ const hh=document.querySelector("#homew .hhero"); if(!hh) return;
   if(HGLel){ hh.insertBefore(HGLel,hh.querySelector(".hscrim")); if(HGLel.dataset.on) hh.classList.add("glon"); requestAnimationFrame(heroFit); return; }
   if(hglTried||!webgl()) return; hglTried=true;
@@ -2332,7 +2334,7 @@ function heroGL(){ const hh=document.querySelector("#homew .hhero"); if(!hh) ret
   const fail=e=>{ console.warn("Heute-Karte: einfache Karte", e&&e.message||e); try{ HGL&&HGL.remove(); }catch(_){} HGL=null; if(HGLel) HGLel.remove(); HGLel=null; document.querySelector("#homew .hhero")?.classList.remove("glon"); };
   loadGL().then(glFontsLoad).then(()=>Promise.all([heroJSON("land","land.json"),heroJSON("bounds","bounds.json"),heroJSON("roads","roads.json")])).then(()=>{
     if(!HGLel) return; glProtos();
-    HGL=new maplibregl.Map({container:HGLel,style:heroStyle(),bounds:heroBox(),fitBoundsOptions:{padding:heroPad()},interactive:false,attributionControl:false,
+    HGL=new maplibregl.Map({container:HGLel,style:heroStyle(),...(heroPortrait()?heroCam():{bounds:HBOX,fitBoundsOptions:{padding:heroPad()}}),interactive:false,attributionControl:false,
       pixelRatio:Math.min(devicePixelRatio||1,2),fadeDuration:0,maxBounds:[[49.25,19.35],[61.85,28.3]]});   // the satellite mosaic is complete up to zoom 8 inside this box
     HGL.on("error",e=>console.warn("Heute-Karte:", e&&e.error&&e.error.message||e));
     let shown=false; const show=()=>{ if(shown||!HGLel) return; shown=true; HGLel.dataset.on="1"; document.querySelector("#homew .hhero")?.classList.add("glon"); };
