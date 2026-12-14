@@ -563,6 +563,16 @@ html.phlock,html.phlock body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.rdot{animation:none}}
 .tgt{display:flex;align-items:center;gap:12px}.tgt .ta{width:58px;height:58px;flex:none}.tgt .tm{flex:1;min-width:0}.tgt .tm b{display:block;font:600 22px/1.1 var(--cond)}.tgt .tm span{display:block;font-size:12.5px;color:var(--mute);line-height:1.35}
 #zrec[aria-pressed=true]{background:#D22F27;color:#fff}
+#zmy[aria-pressed=true]{background:#7B3FB8;color:#fff}
+.mted{position:absolute;left:calc(10px + env(safe-area-inset-left));right:calc(10px + env(safe-area-inset-right));bottom:10px;max-width:560px;margin:0 auto;border-radius:22px;padding:10px 14px 12px;z-index:6;background:var(--glass2);max-height:calc(100% - 120px);overflow:auto}
+.mted .teh{display:flex;align-items:center;justify-content:space-between;gap:8px}.mted .teh b{font:600 17px/1.2 var(--sans)}
+.mted .tename{width:100%;margin:6px 0 4px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surf);color:var(--ink);font:500 15px/1.2 var(--sans)}
+.mted .ter{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px}.mted .ter .tl{color:var(--mute);min-width:52px}.mted .ter b{flex:1;font-weight:600;font-variant-numeric:tabular-nums}
+.mted .ib.s{width:36px;height:36px}
+.mted .tdot{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgb(0 0 0/.25);flex:none}.mted .tdot.a{background:#1F8A4C}.mted .tdot.b{background:#D22F27}
+.mted input[type=range]{width:100%;margin:4px 0 0;accent-color:#7B3FB8;height:28px}
+.mted .tst{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px;color:var(--mute)}.mted .tst .chip{font-size:13px}
+.mted .tsum{margin:8px 0 0;font-size:13.5px;line-height:1.4}
 .trk{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.trk .m{flex:1;min-width:0}.trk .m b{display:block;font-weight:600;font-size:15px}.trk .m span{font-size:13px;color:var(--mute)}
 .cb2{display:flex;gap:6px;flex:none}
 .lookg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lookg .btn{min-height:46px;font-size:14.5px;padding:0 10px}
@@ -610,6 +620,7 @@ html.phlock,html.phlock body{overflow:hidden}
     <button id="zlay" class="glonly" aria-label="Kartenebenen und Ausschnitte" aria-expanded="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="m12 4 8.5 4.3L12 12.6 3.5 8.3z"/><path d="m3.5 12.2 8.5 4.3 8.5-4.3"/><path d="m3.5 16 8.5 4.3 8.5-4.3"/></svg></button>
     <button id="zsat" class="glonly" aria-label="Satellitenbild" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="m9.2 9.2 5.6 5.6"/><path d="m3.6 8.4 4.8-4.8 3.2 3.2-4.8 4.8z"/><path d="m12.4 17.2 4.8-4.8 3.2 3.2-4.8 4.8z"/><path d="M15 3.6a5.4 5.4 0 0 1 5.4 5.4M15 6.6a2.4 2.4 0 0 1 2.4 2.4"/></svg></button>
     <button id="zrec" aria-label="Spur aufzeichnen" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.8" fill="currentColor" stroke="none"/></svg></button>
+    <button id="zmy" class="glonly" aria-label="Eigene Spuren ein- oder ausblenden" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="M5.5 18.5c2.2-4.6 5.6 1.2 7.6-3.6s2.4-6.6 5.4-9.4"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="5.5" r="2"/></svg></button>
     <button id="zmeas" class="glonly" aria-label="Distanz messen" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3.8 16.2 16.2 3.8l4 4L7.8 20.2z"/><path d="m7.5 12.5 2 2M10.5 9.5l2 2M13.5 6.5l2 2"/></svg></button>
     <button id="zin" aria-label="Hineinzoomen"><svg class="i" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg></button>
     <button id="zout" aria-label="Herauszoomen"><svg class="i" viewBox="0 0 24 24"><path d="M5.5 12h13"/></svg></button>
@@ -617,6 +628,7 @@ html.phlock,html.phlock body{overflow:hidden}
     <button id="zgps" aria-label="Mein Standort" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="M20 4 4 10.6l6.8 2.6 2.6 6.8z"/></svg></button>
   </div>
   <div class="mrec glass" id="mrec" hidden></div>
+  <div class="mted glass" id="mted" hidden></div>
   <div class="mcard glass" id="mcard" hidden></div>
 </section>
 
@@ -2176,8 +2188,10 @@ function glStyle(){
       {id:"ov-ht",type:"symbol",source:"ovh",layout:{"text-field":["get","txt"],"text-font":["Plex-Sans-Bold"],"text-size":L(5,["case",is("t","pt"),9.5,is("on",1),10,7.5],8.5,["case",is("t","pt"),9.5,10]),"text-allow-overlap":true},paint:{"text-color":p.cas,"text-opacity":["get","op"]}},
       {id:"ov-hl",type:"symbol",source:"ovh",filter:is("t","h"),layout:{"text-field":["get","lab"],"text-font":["Plex-Cond-SemiBold"],"text-size":11.5,"text-anchor":"left","text-offset":[1.15,0],"text-allow-overlap":true},paint:{"text-color":["get","col"],"text-halo-color":p.halo,"text-halo-width":1.6,"text-opacity":["get","op"]}},
       {id:"om-l",type:"symbol",source:"om",minzoom:5.6,layout:{"text-field":["get","n"],"text-font":["Plex-Sans-SemiBold"],"text-size":L(5.6,11,9,13),"text-max-width":14,"text-line-height":1.25,"text-allow-overlap":false},paint:{"text-color":dk?"#AEB8CC":"#5B5348","text-halo-color":dk?"#0F1420":"#FBF8F1","text-halo-width":1.6}},
+      {id:"trk-cut",type:"line",source:"trk",filter:is("k","cut"),layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#7A808A","line-width":L(6,2,14,4),"line-dasharray":[1.2,1.6],"line-opacity":.9}},
       {id:"trk-old",type:"line",source:"trk",filter:is("k","old"),layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":dk?"#C9A2F0":"#7B3FB8","line-width":L(6,2,14,4.5),"line-opacity":.9}},
       {id:"trk-rec",type:"line",source:"trk",filter:is("k","rec"),layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#D22F27","line-width":L(6,2.4,14,5)}},
+      {id:"trk-h",type:"circle",source:"trk",filter:is("k","h"),paint:{"circle-radius":9,"circle-color":["match",["get","e"],"a","#1F8A4C","#D22F27"],"circle-stroke-color":"#FFFFFF","circle-stroke-width":3}},
       {id:"trk-tgt",type:"circle",source:"trk",filter:is("k","tgt"),paint:{"circle-radius":9,"circle-color":"rgba(0,0,0,0)","circle-stroke-color":"#D22F27","circle-stroke-width":3}},
       {id:"me-acc",type:"fill",source:"me",filter:is("k","acc"),paint:{"fill-color":"#1a73e8","fill-opacity":.13,"fill-outline-color":"#1a73e8"}},
       {id:"me-pt",type:"circle",source:"me",filter:is("k","pt"),paint:{"circle-radius":8,"circle-color":"#1a73e8","circle-stroke-color":"#fff","circle-stroke-width":3}},
@@ -2241,9 +2255,10 @@ function glHits(pt){ const fs=GLM.queryRenderedFeatures([[pt.x-15,pt.y-15],[pt.x
   const rank=f=>{ const g=HITL.indexOf(f.layer.id), grp=g<2?0:g<6?1:2; let d=0; if(f.geometry.type==="Point"){ const q=GLM.project(f.geometry.coordinates); d=Math.hypot(q.x-pt.x,q.y-pt.y); } return grp*1000+d; };
   return fs.sort((a,b)=>rank(a)-rank(b)); }
 function glClick(e){ if(!$("#mlayers").hidden){ closeLayers(); return; }
+  if(TE){ teTap(e); return; }
   if(MS.on){ MS.pts.push([+e.lngLat.lng.toFixed(5),+e.lngLat.lat.toFixed(5)]); measDraw(); return; }
   const fs=glHits(e.point), f=fs[0];
-  if(!f){ if(sel){ sel=null; showCard(); draw(); } return; }
+  if(!f){ if(trkTap(e)) return; if(sel){ sel=null; showCard(); draw(); } else mcard.hidden=true; return; }
   const q=f.properties;
   if(q.k==="om"){ goInfo("i-oman"); return; }
   // several different objects under the finger: let the user pick instead of guessing
@@ -2267,7 +2282,7 @@ function glCt(){ if(GJ.ct){ try{ GLM.getSource("ct").setData(GJ.ct); }catch(_){}
     for(const l of j.l){ let x=l[1], y=l[2]; const c=[[x/s,y/s]]; for(let i=3;i<l.length;i+=2){ x+=l[i]; y+=l[i+1]; c.push([x/s,y/s]); } f.push(Ftx("LineString",c,{e:l[0]})); }
     GJ.ct=FCx(f); try{ GLM.getSource("ct").setData(GJ.ct); }catch(_){} }).catch(e=>{ ctOn=false; console.warn("Karte:",e&&e.message); }); }
 function glOnReady(){ if(glReady) return; glReady=true; GLM.once("render",()=>{ $("#mload").hidden=true; }); glZoomed=GLM.getZoom()>=ZT; $("#attr").hidden=false; satUI();
-  glLoadData(); glScale(); glMinor(); document.querySelectorAll(".glonly").forEach(b=>b.hidden=false); pinDraw(); measDraw(); meDraw(); recDraw(); if(view==="map"){ const auto=!pendingFocus; glFitted=true; showCard(); glDraw(); applyPending(); meAutoOpen(auto); } else glDraw(); }
+  glLoadData(); glScale(); glMinor(); document.querySelectorAll(".glonly").forEach(b=>b.hidden=b.id==="zmy"&&!GEO); pinDraw(); measDraw(); meDraw(); recDraw(); if(view==="map"){ const auto=!pendingFocus; glFitted=true; showCard(); glDraw(); applyPending(); meAutoOpen(auto); } else glDraw(); }
 // glyphs (IBM Plex, Latin 0–255) ship as base64 in glyphs.json and are served through a custom protocol
 let glFonts=null, glProto=false;
 async function glFontsLoad(){ if(glFonts) return; const r=await fetch(BASEURL+"glyphs.json"); if(!r.ok) throw new Error("glyphs "+r.status); const j=await r.json(); const out={};
@@ -2358,7 +2373,7 @@ function heroGL(){ const hh=document.querySelector("#homew .hhero"); if(!hh) ret
     let shown=false; const show=()=>{ if(shown||!HGLel) return; shown=true; HGLel.dataset.on="1"; const h=document.querySelector("#homew .hhero"); if(h){ h.classList.add("glon"); h.classList.remove("glwait"); } };
     HGL.once("idle",show); setTimeout(()=>{ if(HGL&&HGL.loaded()) show(); },8000);
   }).catch(fail); }
-window.__app={get HGL(){return HGL},get REC(){return REC},get TGT(){return TGT},get Sx(){return S},get tab(){return tab},get MS(){return MS},openDetail,measStart,planWith,shareText,renderPlanOut,setPF:(k,v)=>{PF[k]=v;},get GLM(){return GLM},get glReady(){return glReady},get sel(){return sel},get mapMode(){return mapMode},get S(){return S},get PF(){return PF},get LIGHT(){return LIGHT},get UIMODE(){return UIMODE},R,RID,mapFocus,tripCalc,lstate,LDAY}; // test hook
+window.__app={get HGL(){return HGL},get IDB(){return IDB},goTab,get TE(){return TE},get REC(){return REC},get TGT(){return TGT},get Sx(){return S},get tab(){return tab},get MS(){return MS},openDetail,measStart,planWith,shareText,renderPlanOut,setPF:(k,v)=>{PF[k]=v;},get GLM(){return GLM},get glReady(){return glReady},get sel(){return sel},get mapMode(){return mapMode},get S(){return S},get PF(){return PF},get LIGHT(){return LIGHT},get UIMODE(){return UIMODE},R,RID,mapFocus,tripCalc,lstate,LDAY}; // test hook
 
 function goInfo(id){ goTab("info"); requestAnimationFrame(()=>{ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); }); }
 function showPick(L,n,ll){ const nm=o=>o.t==="c"?CID[o.id]:o.t==="h"?HID[o.id]:RID[o.id];
@@ -2495,11 +2510,12 @@ async function recStop(save){ if(REC.w!==null){ try{ navigator.geolocation.clear
   if(save&&pts.length>1){ const tr={id:uid("t"),name:trkName(pts),d:uaeToday(),t0:pts[0][2],t1:pts[pts.length-1][2],km:+trkKm(pts).toFixed(2),pts};
     try{ await IDB.put("tracks",tr); msg=`Spur gespeichert: ${fmtDist(tr.km)} – in Planung › Logbuch`; SHOWTRK=tr; }catch(e){ msg="Spur konnte nicht gespeichert werden – GPX bleibt im Zwischenspeicher"; return say(msg,4000); } }
   else if(save) msg="Zu wenige Punkte – nichts gespeichert";
-  Object.assign(REC,{on:false,pause:false,pts:[]}); try{ localStorage.removeItem(RECK); }catch(_){} say(msg,3500); recUI(); recDraw(); }
+  Object.assign(REC,{on:false,pause:false,pts:[]}); try{ localStorage.removeItem(RECK); }catch(_){} say(msg,3500); recUI(); mytRefresh(); }
 let SHOWTRK=null;   // a saved track shown on the map
 function recDraw(){ if(!GLM||!glReady||!GLM.getSource("trk")) return; const f=[];
+  if(TE) f.push(...teFeatures());
+  else { f.push(...mytFeatures()); if(SHOWTRK&&SHOWTRK.pts.length>1) f.push(Ftx("LineString",SHOWTRK.pts.map(p=>[p[0],p[1]]),{k:"old",id:SHOWTRK.id})); }
   if(REC.pts.length>1) f.push(Ftx("LineString",REC.pts.map(p=>[p[0],p[1]]),{k:"rec"}));
-  if(SHOWTRK&&SHOWTRK.pts.length>1) f.push(Ftx("LineString",SHOWTRK.pts.map(p=>[p[0],p[1]]),{k:"old"}));
   if(TGT) f.push(Ftx("Point",[TGT.lng,TGT.lat],{k:"tgt",n:TGT.name}));
   GLM.getSource("trk").setData(FCx(f)); }
 function recUI(){ const el=$("#mrec"); if(!el) return; const show=REC.on||TGT; el.hidden=!show; $("#zrec")&&$("#zrec").setAttribute("aria-pressed",String(REC.on)); if(!show){ el.innerHTML=""; return; }
@@ -2531,7 +2547,7 @@ function tgtOff(){ TGT=null; HEAD=null; recUI(); recDraw(); }
 async function tracksHTML(){ let L=[]; try{ L=(await IDB.all("tracks")).sort((a,b)=>b.t0-a.t0); }catch(_){}
   if(!L.length) return `<p class="empty">Noch keine Spur. Auf der Karte auf ${ic("rec",' style="width:15px;height:15px;vertical-align:-2px"')} tippen, um eine Fahrt aufzuzeichnen.</p>`;
   return L.map(t=>`<div class="trk"><div class="m"><b>${esc(t.name)}</b><span>${esc(fmtDate(t.d))} · ${fmtDist(t.km)} · ${fmtDur((t.t1-t.t0)/60)}</span></div>
-    <button class="ib" data-trk="map:${t.id}" aria-label="Spur auf der Karte">${ic("karte")}</button><button class="ib" data-trk="gpx:${t.id}" aria-label="Spur als GPX teilen">${ic("share")}</button><button class="ib" data-trk="del:${t.id}" aria-label="Spur löschen">${ic("x")}</button></div>`).join(""); }
+    <button class="ib" data-trk="map:${t.id}" aria-label="Spur auf der Karte">${ic("karte")}</button><button class="ib" data-trk="edit:${t.id}" aria-label="Spur bearbeiten (Anfang oder Ende kürzen)">${ic("edit")}</button><button class="ib" data-trk="gpx:${t.id}" aria-label="Spur als GPX teilen">${ic("share")}</button><button class="ib" data-trk="del:${t.id}" aria-label="Spur löschen">${ic("x")}</button></div>`).join(""); }
 async function tracksFill(){ const b=$("#mytrk"); if(b) b.innerHTML=await tracksHTML(); }
 const xmlEsc = s => String(s).replace(/[<>&"']/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;","'":"&apos;"}[c]));
 const gpxOf = t => `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Offroad UAE" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${xmlEsc(t.name)}</name><trkseg>\n${t.pts.map(p=>`<trkpt lat="${p[1]}" lon="${p[0]}"><time>${new Date(p[2]*1000).toISOString()}</time></trkpt>`).join("\n")}\n</trkseg></trk></gpx>\n`;
@@ -2540,9 +2556,10 @@ async function gpxShare(t){ const fn=t.name.replace(/[^\wäöüÄÖÜß -]+/g,""
   const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fn; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },4000); say("GPX-Datei gespeichert"); }
 async function trkAct(a,id){ const L=await IDB.all("tracks"), t=L.find(x=>x.id===id); if(!t) return;
   if(a==="gpx") return gpxShare(t);
+  if(a==="edit") return teOpen(id);
   if(a==="map"){ SHOWTRK=t; tab="map"; detail=null; stack=[]; showView("map"); mapShown(); const ll=t.pts.map(p=>[p[1],p[0]]); setTimeout(()=>{ recDraw(); focusLL(ll); },350); return; }
   if(a==="del"){ const b=document.querySelector(`[data-trk="del:${id}"]`); if(b&&b.dataset.sure!=="1"){ b.dataset.sure="1"; say("Noch einmal tippen zum Löschen",2500); return; }
-    await IDB.del("tracks",id); if(SHOWTRK&&SHOWTRK.id===id) SHOWTRK=null; say("Spur gelöscht"); tracksFill(); } }
+    await IDB.del("tracks",id); if(SHOWTRK&&SHOWTRK.id===id) SHOWTRK=null; if(TE&&TE.t.id===id) teClose(); say("Spur gelöscht"); tracksFill(); mytRefresh(); } }
 const navR=(lat,lng,label,name)=>GEO?`<div class="nb2"><button class="navr s" data-tgt="${f6(lat)},${f6(lng)}" data-tgtn="${esc(name)}" aria-label="Pfeil zu ${esc(name)}">${ic("compass")}</button>${ext(gNav(lat,lng),"navr",ic("nav"),label)}</div>`:ext(gNav(lat,lng),"navr",ic("nav"),label);
 // ---- Vor Ort ansehen (A): genaue Koordinate in Google Earth (3D), Google Maps (Luftbild), Apple Karten und Street View.
 // Die scharfen, lizenzierten Bilder bleiben bei den Anbietern; die App öffnet nur die Stelle.
@@ -2583,6 +2600,100 @@ function envHTML(o){ const e=(C2.env||{})[o.id]; if(!e) return ""; const ar=!!e.
     <p class="small" style="margin:6px 0 4px">Boden ${ar?"im Areal":"im Umkreis von 250 m"}: ${lc.map(x=>`<span class="lcdot" style="background:${LCN[x[0]][1]}"></span>${LCN[x[0]][0]} ${x[1]} %`).join(" · ")}</p>
     <dl class="facts">${rows.map(([t,d])=>`<div><dt>${t}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>
     <p class="small mute" style="margin:8px 0 0">Gebäude, Zäune, Farmen, Leitungen und Straßen: Overture Maps (OpenStreetMap, Microsoft u. a.), Stand 11/2026. Boden: ESA WorldCover 2021, 10-m-Raster (CC BY 4.0) – einzelne Bäume und neue Bauten fehlen oft. Was hier fehlt, kann trotzdem da sein; die Buttons oben zeigen das echte Bild.</p></div>`; }
+
+/* my recorded tracks on the map: show/hide all, tap one for its card, trim start and end (e.g. forgot to press stop) */
+const MYTK="offroad-uae-mytrk";
+const MYT={on:(()=>{ try{ return localStorage.getItem(MYTK)==="1"; }catch(_){ return false; } })(), L:[]};
+let TE=null;   // track being edited: {t, a, b, stops}
+async function mytLoad(){ try{ MYT.L=(await IDB.all("tracks")).sort((a,b)=>a.t0-b.t0); }catch(_){ MYT.L=[]; } }
+function mytBtn(){ const b=$("#zmy"); if(b) b.setAttribute("aria-pressed",String(MYT.on)); }
+async function mytToggle(){ MYT.on=!MYT.on; try{ localStorage.setItem(MYTK,MYT.on?"1":"0"); }catch(_){} mytBtn();
+  if(MYT.on){ await mytLoad(); say(MYT.L.length?`${MYT.L.length} eigene ${MYT.L.length===1?"Spur":"Spuren"} eingeblendet`:"Noch keine eigene Spur aufgezeichnet",2500); }
+  else say("Eigene Spuren ausgeblendet",1800);
+  recDraw(); }
+async function mytRefresh(){ if(MYT.on||TE) await mytLoad(); recDraw(); }
+const thm = (t,ref) => { const d=new Date(t*1000), o={hour:"2-digit",minute:"2-digit",timeZone:"Asia/Dubai"};
+  if(ref&&new Date(ref*1000).toLocaleDateString("de-DE",{timeZone:"Asia/Dubai"})!==d.toLocaleDateString("de-DE",{timeZone:"Asia/Dubai"})) o.weekday="short";
+  return d.toLocaleString("de-DE",o); };
+// longer stops: at least 10 min within 150 m, or a gap in the recording of 10 min or more
+function trkStops(p){ const S=[], n=p.length; let i=0;
+  while(i<n-1){ let j=i+1; while(j<n&&hav(p[i][1],p[i][0],p[j][1],p[j][0])<.15) j++; const last=j-1;
+    if(last>i&&p[last][2]-p[i][2]>=600){ S.push({a:i,b:last,min:(p[last][2]-p[i][2])/60}); i=last+1; } else i++; }
+  return S; }
+const trkSub = (pts,a,b) => trkKm(pts.slice(a,b+1));
+// features for the map while editing: kept part, removed parts, start and end handle
+function teFeatures(){ const p=TE.t.pts, F=[], ll=q=>[q[0],q[1]];
+  if(TE.a>0) F.push(Ftx("LineString",p.slice(0,TE.a+1).map(ll),{k:"cut"}));
+  if(TE.b<p.length-1) F.push(Ftx("LineString",p.slice(TE.b).map(ll),{k:"cut"}));
+  F.push(Ftx("LineString",p.slice(TE.a,TE.b+1).map(ll),{k:"old",id:TE.t.id}));
+  F.push(Ftx("Point",ll(p[TE.a]),{k:"h",e:"a"}),Ftx("Point",ll(p[TE.b]),{k:"h",e:"b"}));
+  return F; }
+function mytFeatures(){ const F=[]; if(!MYT.on) return F;
+  for(const t of MYT.L) if(t.pts&&t.pts.length>1&&!(SHOWTRK&&SHOWTRK.id===t.id)) F.push(Ftx("LineString",t.pts.map(q=>[q[0],q[1]]),{k:"old",id:t.id}));
+  return F; }
+function trkInfo(t){ return `${esc(fmtDate(t.d))} · ${fmtDist(t.km)} · ${fmtDur((t.t1-t.t0)/60)}${t.orig?" · bearbeitet":""}`; }
+// tap on one of my tracks: small card with edit and share
+function trkTap(e){ if(TE||!GLM||!GLM.getLayer("trk-old")) return false; const pt=e.point;
+  const fs=GLM.queryRenderedFeatures([[pt.x-12,pt.y-12],[pt.x+12,pt.y+12]],{layers:["trk-old"]}); const id=fs[0]&&fs[0].properties.id; if(!id) return false;
+  const t=MYT.L.find(x=>x.id===id)||(SHOWTRK&&SHOWTRK.id===id?SHOWTRK:null); if(!t) return false;
+  sel=null; draw();
+  mcard.innerHTML=`<button class="mclose glass" data-act="mclose" aria-label="Schließen">${ic("x")}</button><div class="mh np"><div class="m"><div class="k">${ic("rec",' style="width:12px;height:12px;stroke-width:2"')}<span>Meine Spur</span></div><b>${esc(t.name)}</b><span class="d">${trkInfo(t)}</span></div></div>
+    <div class="btns"><button class="btn p sm" data-trk="edit:${t.id}">${ic("edit")}Bearbeiten</button><button class="btn s sm" data-trk="gpx:${t.id}">${ic("share")}Als GPX teilen</button></div>`;
+  mcard.hidden=false; return true; }
+
+/* editor */
+async function teOpen(id){ await mytLoad(); const t=MYT.L.find(x=>x.id===id); if(!t||!t.pts||t.pts.length<2) return say("Spur nicht gefunden");
+  if(MS.on) measStop(); TE={t,a:0,b:t.pts.length-1,stops:trkStops(t.pts)}; sel=null; mcard.hidden=true;
+  if(view!=="map"){ tab="map"; detail=null; stack=[]; showView("map"); mapShown(); }
+  teRender(); setTimeout(()=>{ recDraw(); teFit(); },350); }
+function teFit(){ if(!GLM||!TE) return; let x0=180,y0=90,x1=-180,y1=-90; for(const q of TE.t.pts){ x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); y0=Math.min(y0,q[1]); y1=Math.max(y1,q[1]); }
+  const el=$("#mted"), h=el&&!el.hidden?el.offsetHeight:0, H=GLM.getContainer().clientHeight;
+  try{ GLM.fitBounds([[x0-.003,y0-.003],[x1+.003,y1+.003]],{padding:{top:Math.min(110,H*.15),bottom:Math.min(h+24,H*.62),left:24,right:72},maxZoom:15,duration:glDur()}); }catch(_){} }
+function teRender(){ const el=$("#mted"); if(!el) return; if(!TE){ el.hidden=true; el.innerHTML=""; return; }
+  const t=TE.t, n=t.pts.length, S=TE.stops.filter(s=>s.b<n-1||s.a>0).slice(-6);
+  el.innerHTML=`<div class="teh"><b>Spur bearbeiten</b><button class="ib" data-te="close" aria-label="Bearbeiten beenden">${ic("x")}</button></div>
+    <input class="tename" id="tename" value="${esc(t.name)}" aria-label="Name der Spur" maxlength="80">
+    <div class="ter"><span class="tdot a"></span><span class="tl">Anfang</span><b id="tea"></b><button class="ib s" data-te="a-" aria-label="Anfang einen Punkt früher">${ic("chl")}</button><button class="ib s" data-te="a+" aria-label="Anfang einen Punkt später">${ic("chr")}</button></div>
+    <input type="range" id="tesa" min="0" max="${n-1}" value="${TE.a}" aria-label="Anfang der Spur">
+    <div class="ter"><span class="tdot b"></span><span class="tl">Ende</span><b id="teb"></b><button class="ib s" data-te="b-" aria-label="Ende einen Punkt früher">${ic("chl")}</button><button class="ib s" data-te="b+" aria-label="Ende einen Punkt später">${ic("chr")}</button></div>
+    <input type="range" id="tesb" min="0" max="${n-1}" value="${TE.b}" aria-label="Ende der Spur">
+    ${S.length?`<div class="tst"><span>Ende bei einem Halt:</span>${S.map(s=>`<button class="chip" data-te="stop:${s.a}">${thm(t.pts[s.a][2],t.pts[0][2])} · ${fmtDur(s.min)}</button>`).join("")}</div>`:""}
+    <p class="tsum" id="tesum"></p>
+    <div class="btns">${t.orig?`<button class="btn s sm" data-te="restore">Original wiederherstellen</button>`:""}<button class="btn s sm" data-te="close">Abbrechen</button><button class="btn p sm" data-te="save">Speichern</button></div>`;
+  el.hidden=false; teVals(); }
+function teVals(){ if(!TE) return; const p=TE.t.pts, t0=p[0][2], A=p[TE.a], B=p[TE.b];
+  $("#tea").textContent=`${thm(A[2],t0)} · ${fmtDist(trkSub(p,0,TE.a))} ab Start`;
+  $("#teb").textContent=`${thm(B[2],t0)} · ${fmtDist(trkSub(p,0,TE.b))} ab Start`;
+  $("#tesa").value=TE.a; $("#tesb").value=TE.b;
+  const keep=trkSub(p,TE.a,TE.b), all=TE.t.km, full=TE.a===0&&TE.b===p.length-1;
+  $("#tesum").innerHTML=full?`Ganze Spur: ${fmtDist(all)} · ${fmtDur((B[2]-A[2])/60)}. Tippe auf die Spur, um Anfang (grün) oder Ende (rot) dorthin zu setzen.`
+    :`Bleibt: <b>${fmtDist(keep)} · ${fmtDur((B[2]-A[2])/60)}</b> (vorher ${fmtDist(all)}). Grau gestrichelt wird entfernt.`;
+  recDraw(); }
+function teSet(a,b){ const n=TE.t.pts.length; a=Math.max(0,Math.min(a,n-2)); b=Math.max(1,Math.min(b,n-1)); if(b<=a){ if(a!==TE.a) b=a+1; else a=b-1; } TE.a=a; TE.b=b; teVals(); }
+function teTap(e){ const p=TE.t.pts; let best=-1, bd=1e9;
+  for(let i=0;i<p.length;i++){ const q=GLM.project([p[i][0],p[i][1]]), d=Math.hypot(q.x-e.point.x,q.y-e.point.y); if(d<bd){ bd=d; best=i; } }
+  if(best<0||bd>36) return say("Tippe direkt auf die Spur",1800);
+  if(best<TE.a) teSet(best,TE.b); else if(best>TE.b) teSet(TE.a,best); else if(best-TE.a<=TE.b-best) teSet(best,TE.b); else teSet(TE.a,best); }
+function teClose(){ TE=null; teRender(); recDraw(); }
+async function teSave(){ const t=TE.t, p=t.pts, nm=($("#tename").value||"").trim()||t.name, full=TE.a===0&&TE.b===p.length-1;
+  if(full&&nm===t.name){ teClose(); return say("Keine Änderung",1500); }
+  const before=t.km;
+  if(!full){ if(!t.orig) t.orig={pts:p,t0:t.t0,t1:t.t1,km:t.km}; t.pts=p.slice(TE.a,TE.b+1); t.t0=t.pts[0][2]; t.t1=t.pts[t.pts.length-1][2]; t.km=+trkKm(t.pts).toFixed(2); }
+  t.name=nm;
+  try{ await IDB.put("tracks",t); }catch(_){ return say("Speichern fehlgeschlagen",3000); }
+  if(SHOWTRK&&SHOWTRK.id===t.id) SHOWTRK=t;
+  say(full?"Name gespeichert":`Spur gespeichert: ${fmtDist(t.km)} (vorher ${fmtDist(before)}) – Original bleibt wiederherstellbar`,3500);
+  TE=null; teRender(); await mytRefresh(); tracksFill(); }
+async function teRestore(){ const t=TE.t; if(!t.orig) return; Object.assign(t,{pts:t.orig.pts,t0:t.orig.t0,t1:t.orig.t1,km:t.orig.km}); delete t.orig;
+  try{ await IDB.put("tracks",t); }catch(_){ return say("Speichern fehlgeschlagen",3000); }
+  say("Original wiederhergestellt",2200); TE={t,a:0,b:t.pts.length-1,stops:trkStops(t.pts)}; teRender(); teFit(); tracksFill(); mytRefresh(); }
+(()=>{ const el=$("#mted"); if(!el) return;
+  el.addEventListener("click",e=>{ const b=e.target.closest("[data-te]"); if(!b||!TE) return; const v=b.dataset.te;
+    if(v==="close") teClose(); else if(v==="save") teSave(); else if(v==="restore") teRestore();
+    else if(v==="a-") teSet(TE.a-1,TE.b); else if(v==="a+") teSet(TE.a+1,TE.b); else if(v==="b-") teSet(TE.a,TE.b-1); else if(v==="b+") teSet(TE.a,TE.b+1);
+    else if(v.startsWith("stop:")) teSet(TE.a,+v.slice(5)); });
+  el.addEventListener("input",e=>{ if(!TE) return; if(e.target.id==="tesa") teSet(+e.target.value,TE.b); else if(e.target.id==="tesb") teSet(TE.a,+e.target.value); }); })();
+const zmy=$("#zmy"); if(zmy&&GEO){ zmy.onclick=mytToggle; mytBtn(); if(MYT.on) mytLoad().then(recDraw); }   // shown with the other map tools once the map is ready
 
 /* ---------- map tools: search, layers, measuring ---------- */
 let PIN=null, MSR=[];
