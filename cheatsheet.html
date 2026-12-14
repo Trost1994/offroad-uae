@@ -66,7 +66,9 @@ ol.steps li{display:flex;gap:7px;align-items:flex-start}
 .lkt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .ln{display:flex;gap:4px}
 .tag{flex:none;width:2em;font-weight:700}
-.on{color:var(--ok)}.off{color:var(--warn)}
+.on{color:var(--ok)}.off{color:var(--warn)}.inf{color:var(--mut)}
+.step-n{color:var(--acc)}
+.lkd{font-weight:400;color:var(--mut)}
 .safe{background:#F4E5DA;border:1px solid #DDB29C;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:5px}
 .safe .gh{color:var(--warn)}
 .gh{margin:0;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:1.08rem;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
@@ -144,19 +146,20 @@ ul.cl li{display:flex;align-items:center;gap:6px}
 </section>
 
 <section class="o3">
-<h2 class="sh"><span class="num">03</span>Sperren &amp; SDM<span class="sub">wann an, wann aus</span><span class="rule"></span></h2>
+<h2 class="sh"><span class="num">03</span>Sperren &amp; SDM<span class="sub">der Reihe nach zuschalten</span><span class="rule"></span></h2>
 <div class="lks">
-<div class="lk"><div class="lkn">Mitteldiff-Sperre</div><div class="lkt">
-<div class="ln"><span class="tag on">An</span><span>Weicher Sand, Dünen, Räder drehen durch</span></div>
-<div class="ln"><span class="tag off">Aus</span><span>Asphalt &amp; harter Boden (Verspannung)</span></div>
+<div class="lk"><div class="lkn"><span class="g step-n">1</span> Mitteldiff-Sperre</div><div class="lkt">
+<div class="ln"><span class="tag on">An</span><span>Sand &amp; Dünen (H4); reicht’s nicht&nbsp;→&nbsp;L4</span></div>
+<div class="ln"><span class="tag off">Aus</span><span>Asphalt &amp; Schotter (Verspannung)</span></div>
 </div></div>
-<div class="lk"><div class="lkn">Hinterachs-Sperre</div><div class="lkt">
-<div class="ln"><span class="tag on">An</span><span>Nur festgefahren / Hinterrad dreht frei – L4, im Stand einlegen, geradeaus</span></div>
-<div class="ln"><span class="tag off">Aus</span><span>Sobald frei (ABS/VSC/TRAC/DAC aus)</span></div>
+<div class="lk"><div class="lkn"><span class="g step-n">2</span> SDM<br><span class="lkd">Verschränkung, keine Traktion</span></div><div class="lkt">
+<div class="ln"><span class="tag on">An</span><span>Wadi-Geröll, Stufen: L4 + Crawl/MTS&nbsp;Rock</span></div>
+<div class="ln"><span class="tag off">Aus</span><span>Dünen mit Tempo &amp; Schräglagen</span></div>
+<div class="ln"><span class="tag inf">Info</span><span>≤ 30 km/h; darüber koppelt er selbst&nbsp;an</span></div>
 </div></div>
-<div class="lk"><div class="lkn">SDM (Stabi entkoppelt)</div><div class="lkt">
-<div class="ln"><span class="tag on">An</span><span>Ruppige Piste, Wadi, Verschränkung</span></div>
-<div class="ln"><span class="tag off">Aus</span><span>Dünen &amp; Schräglagen; koppelt ab 30 km/h selbst wieder</span></div>
+<div class="lk"><div class="lkn"><span class="g step-n">3</span> Hinterachs-Sperre</div><div class="lkt">
+<div class="ln"><span class="tag on">An</span><span>Rad dreht trotz L4 + Mitte: im Stand rein, max.&nbsp;8&nbsp;km/h; ABS/VSC/TRAC/DAC aus</span></div>
+<div class="ln"><span class="tag off">Aus</span><span>Sofort wenn frei &amp; vor steiler Abfahrt</span></div>
 </div></div>
 </div>
 </section>
